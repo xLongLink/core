@@ -1,0 +1,10 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": "docs",
+        "outDir": "dist/docs"
+    },
+    "include": [
+        "docs/components.tsx"
+    ]
+}

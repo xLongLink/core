@@ -19,13 +19,13 @@
         "./drawing": "./dist/drawing.js",
         "./ink": "./dist/brand/ink.js",
         "./react": "./dist/brand/react.js",
-        "./docs": "./dist/docs/index.js",
+        "./docs": "./dist/docs/components.js",
         "./styles.css": "./styles.css",
         "./brand/styles.css": "./dist/brand.css",
         "./assets/*": "./assets/*"
     },
     "scripts": {
-        "build": "tsc && node scripts/styles.js",
+        "build": "tsc && tsc -p tsconfig.docs.json && node scripts/styles.js",
         "dev": "npm --prefix docs run dev",
         "prepack": "npm run build"
     },
