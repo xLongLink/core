@@ -1,8 +1,8 @@
 import { createRoot } from 'react-dom/client';
-import { DocsLayout, Documentation, createPages, type DocumentModule } from '@xlonglink/docs';
-import logo from '@xlonglink/brand/assets/longlink-logo-dark.svg';
+import { DocsLayout, Documentation, createPages, type DocumentModule } from '@xlonglink/core/docs';
+import logo from '@xlonglink/core/assets/longlink-logo-dark.svg';
 import Home from './index';
-import '@xlonglink/docs/styles.css';
+import '@xlonglink/core/styles.css';
 import './style.css';
 
 const github = 'https://github.com/xLongLink/core';

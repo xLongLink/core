@@ -1,5 +1,5 @@
 import { isValidElement, useEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType, type ElementType, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clipboard, ExternalLink, FileText, Github, Moon, Palette, Search, Sun, Terminal, Type, Workflow, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clipboard, ExternalLink, FileText, Github, Moon, Palette, Search, Sun, Terminal, Type, Workflow, X } from '@xlonglink/core/icons';
 
 const icons = { book: BookOpen, file: FileText, palette: Palette, terminal: Terminal, type: Type, workflow: Workflow };
 

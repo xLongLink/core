@@ -1,6 +1,0 @@
-packages:
-  - packages/*
-  - docs
-minimumReleaseAgeExclude:
-  - fumadocs-core@17.0.1
-  - fumadocs-mdx@16.1.4

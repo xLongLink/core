@@ -1,15 +1,57 @@
 {
-    "name": "longlink-core",
-    "private": true,
-    "packageManager": "pnpm@12.29.0",
+    "name": "@xlonglink/core",
+    "version": "0.1.0",
+    "description": "LongLink brand assets, drawing tools and React documentation components.",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/xLongLink/core.git"
+    },
+    "license": "UNLICENSED",
+    "type": "module",
+    "files": [
+        "dist",
+        "assets",
+        "styles.css",
+        "LICENSE.vitetheme"
+    ],
+    "exports": {
+        "./brand": "./dist/brand/index.js",
+        "./drawing": "./dist/drawing.js",
+        "./ink": "./dist/brand/ink.js",
+        "./react": "./dist/brand/react.js",
+        "./icons": "./dist/icons.js",
+        "./docs": "./dist/docs/index.js",
+        "./styles.css": "./styles.css",
+        "./brand/styles.css": "./dist/brand.css",
+        "./assets/*": "./assets/*"
+    },
     "scripts": {
-        "build": "pnpm -r run build",
-        "dev": "pnpm --filter './packages/*' run build && pnpm --filter './docs' dev",
-        "changeset": "changeset",
-        "release": "pnpm build && changeset publish"
+        "build": "node scripts/icons.js && tsc && node scripts/styles.js",
+        "dev": "npm --prefix docs run dev",
+        "prepack": "npm run build"
+    },
+    "dependencies": {
+        "@fontsource-variable/caveat": "^5.3.1",
+        "@fontsource-variable/geist": "^5.3.1",
+        "@fontsource-variable/geist-mono": "^5.3.1",
+        "lucide-react": "0.468.0",
+        "roughjs": "^4.6.6"
+    },
+    "peerDependencies": {
+        "react": "^18.0.0 || ^19.0.0"
+    },
+    "peerDependenciesMeta": {
+        "react": {
+            "optional": true
+        }
     },
     "devDependencies": {
-        "@changesets/cli": "^3.2.0",
+        "@types/react": "^19.2.0",
+        "lucide": "0.468.0",
+        "react": "^19.2.0",
         "typescript": "^5.9.3"
+    },
+    "publishConfig": {
+        "access": "public"
     }
 }

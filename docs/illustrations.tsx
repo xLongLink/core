@@ -1,7 +1,7 @@
-import { amber } from '@xlonglink/brand/colors';
-import { Hatch, Sketch, Stroke } from '@xlonglink/brand/react';
+import { amber } from '@xlonglink/core/brand';
+import { paper } from '@xlonglink/core/ink';
+import { Hatch, Sketch, Stroke } from '@xlonglink/core/react';
 
-const paper = 'light-dark(#fafafa, #191919)';
 const drawings = {
     book: <>
         <Stroke d="M15 62V45h31l8 8h50v55H15zM21 60l6-24 50 4-1 16M13 62l87-3 7 48-88 2z" />

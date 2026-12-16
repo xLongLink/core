@@ -4,11 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      package:
-        type: choice
-        options: [brand, docs]
-        required: true
 
 permissions:
   contents: read
@@ -18,18 +13,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm --filter './packages/*' pack --pack-destination .
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            docs/package-lock.json
+      - run: npm ci
+      - run: npm pack
+      - run: npm --prefix docs ci
+      - run: npm --prefix docs run build
       - uses: actions/upload-artifact@v4
         with:
-          name: packages
-          path: '*.tgz'
+          name: core
+          path: 'xlonglink-core-*.tgz'
   publish:
     needs: verify
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -40,8 +38,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: packages
+          name: core
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: npm publish ./xlonglink-${{ inputs.package }}-*.tgz --access public
+      - run: npm publish ./xlonglink-core-*.tgz --access public

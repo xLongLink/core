@@ -1,15 +1,15 @@
 ---
 title: Docs
-section: Packages
+section: Modules
 icon: file
 order: 2
 updated: '2026-12-16'
 ---
 
-In a Vite project with React 19.2, install Docs and the Markdown tools:
+In a Vite project with React 19.2, install Core and the Markdown tools:
 
 ```sh
-npm install @xlonglink/docs
+npm install @xlonglink/core
 npm install -D fumadocs-core fumadocs-mdx shiki
 ```
 
@@ -45,8 +45,8 @@ In `src/main.tsx`, load the pages and render the reader at `/`.
 
 ```tsx
 import { createRoot } from 'react-dom/client';
-import { Documentation, createPages, type DocumentModule } from '@xlonglink/docs';
-import '@xlonglink/docs/styles.css';
+import { Documentation, createPages, type DocumentModule } from '@xlonglink/core/docs';
+import '@xlonglink/core/styles.css';
 
 const files = import.meta.glob<DocumentModule>('./**/*.{md,mdx}', {
     eager: true,
@@ -67,7 +67,7 @@ For example, add this to `src/content/brand.md`:
 ```yaml
 ---
 title: Brand
-section: Packages
+section: Modules
 icon: palette
 order: 2
 ---

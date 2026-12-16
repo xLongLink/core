@@ -1,3 +1,9 @@
+import { amber, chalk } from './colors.js';
+
+export const paper = 'light-dark(#fafafa, #191919)';
+export const pencil = `light-dark(#242322, ${chalk})`;
+export const accent = `light-dark(#b56c00, ${amber})`;
+
 /** Arrow pointing to the origin, with the tail on the upper right. */
 export const arrow = 'M152 -38 C111 -55 46 -51 0 0 Q6 -18 9 -31 Q6 -18 0 0 L34 -6';
 export const underline = 'M0 0 Q114 -12 254 -5 Q200 -5 175 2';

@@ -1,10 +1,10 @@
 import { writeFile } from 'node:fs/promises';
-import * as colors from '../dist/colors.js';
-import { handwriting } from '../dist/index.js';
+import * as colors from '../dist/brand/colors.js';
+import { handwriting } from '../dist/brand/index.js';
 
 const palette = Object.entries(colors).map(([name, value]) => `    --longlink-${name}: ${value};`);
 
-await writeFile('dist/styles.css', `@import '@fontsource-variable/caveat/index.css';
+await writeFile('dist/brand.css', `@import '@fontsource-variable/caveat/index.css';
 
 :root {
 ${palette.join('\n')}

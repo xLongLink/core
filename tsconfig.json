@@ -6,6 +6,11 @@
         "declaration": true,
         "noEmitOnError": true,
         "jsx": "react-jsx",
-        "skipLibCheck": true
-    }
+        "skipLibCheck": true,
+        "rootDir": "src",
+        "outDir": "dist"
+    },
+    "include": [
+        "src"
+    ]
 }

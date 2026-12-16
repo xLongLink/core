@@ -1,3 +1,3 @@
 .PHONY: docs
 docs:
-	pnpm dev
+	npm run dev

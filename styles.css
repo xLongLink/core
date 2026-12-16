@@ -1,5 +1,5 @@
 /* Landing and sketch frames adapted from xLongLink/vitetheme (Apache-2.0). */
-@import '@xlonglink/brand/styles.css';
+@import './dist/brand.css';
 @import '@fontsource-variable/geist/index.css';
 @import '@fontsource-variable/geist-mono/index.css';
 
@@ -22,7 +22,8 @@
     &, * { box-sizing: border-box; }
     a { color: inherit; text-decoration: none; }
     a:hover, [aria-current] { color: var(--accent); }
-    svg { flex-shrink: 0; stroke-width: 1.65; }
+    svg { flex-shrink: 0; }
+    svg:not([stroke-width]) { stroke-width: 1.65; }
     button, input { background: none; border: none; color: inherit; font: inherit; }
     button { display: grid; place-items: center; width: 36px; height: 36px; cursor: pointer; }
     button:hover { color: var(--accent); }

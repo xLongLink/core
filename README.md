@@ -1,48 +1,43 @@
 # LongLink Core
 
-| Package | Purpose |
+```sh
+npm install @xlonglink/core
+```
+
+| Import | Purpose |
 | --- | --- |
-| [@xlonglink/brand](packages/brand) | Colors, fonts, sketch paths and assets |
-| [@xlonglink/docs](packages/docs) | Embeddable React documentation |
+| [`@xlonglink/core/brand`](src/brand) | Colors and typography |
+| `@xlonglink/core/drawing` | Hand-drawn SVG and Canvas paths |
+| `@xlonglink/core/react` | React illustrations |
+| `@xlonglink/core/icons` | Hand-drawn Lucide icons for React |
+| [`@xlonglink/core/docs`](src/docs) | Embeddable React documentation |
+| `@xlonglink/core/styles.css` | Docs and Brand styles |
 
 ## Develop
 
-Use Node.js 24 and pnpm 12.29.0.
+Use Node.js 24 and npm.
 
 ```sh
-pnpm install
+npm ci
+npm run build
+npm --prefix docs ci
 make docs
 ```
 
-The [React example](docs/main.tsx) uses `@xlonglink/docs` to render both package guides.
-Edit pages in `docs/content`. Restart `make docs` after changing package source.
-Run `pnpm build` to type-check and build both packages and the site.
+The [React example](docs/README.md) links to the local build. Edit pages in `docs/content`.
+Run `npm run build` after changing Core. Run `npm --prefix docs run build` to build the example.
 
 ## Install locally
 
-Pack both packages from the workspace root:
+Run `npm pack` at the repository root. Install the resulting archive in your application:
 
 ```sh
-pnpm --filter './packages/*' pack --pack-destination .
-```
-
-From a React application, install both archives together. Match the versions in the filenames.
-
-```sh
-npm install ~/Documents/core/xlonglink-{brand,docs}-0.0.0.tgz
+npm install /path/to/xlonglink-core-0.1.0.tgz
 ```
 
 ## Release
 
-Run `pnpm changeset` to record changes. Run `pnpm changeset version` and `pnpm install` to update versions and the lockfile. Commit the changes.
+Run `npm version patch --no-git-tag-version` for a patch release. Use `minor` or `major` for larger changes.
+Run `npm --prefix docs install --package-lock-only` and commit the version and both lockfiles.
 
-Publish Brand before the first Docs release. Use an npm account with access to `@xlonglink`.
-
-```sh
-npm login
-pnpm --filter @xlonglink/brand publish --dry-run
-pnpm --filter @xlonglink/brand publish
-pnpm --filter @xlonglink/docs publish
-```
-
-`pnpm release` builds the workspace and publishes all unreleased versions. The GitHub workflow also supports manual single-package releases from `main` with npm trusted publishing.
+Run the Core workflow manually from `main` to publish the verified archive with npm trusted publishing.
