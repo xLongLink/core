@@ -9,7 +9,6 @@ npm install @xlonglink/core
 | [`@xlonglink/core/brand`](src/brand) | Colors and typography |
 | `@xlonglink/core/drawing` | Hand-drawn SVG and Canvas paths |
 | `@xlonglink/core/react` | React illustrations |
-| `@xlonglink/core/icons` | Hand-drawn Lucide icons for React |
 | [`@xlonglink/core/docs`](src/docs) | Embeddable React documentation |
 | `@xlonglink/core/styles.css` | Docs and Brand styles |
 

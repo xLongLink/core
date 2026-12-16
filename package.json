@@ -19,14 +19,13 @@
         "./drawing": "./dist/drawing.js",
         "./ink": "./dist/brand/ink.js",
         "./react": "./dist/brand/react.js",
-        "./icons": "./dist/icons.js",
         "./docs": "./dist/docs/index.js",
         "./styles.css": "./styles.css",
         "./brand/styles.css": "./dist/brand.css",
         "./assets/*": "./assets/*"
     },
     "scripts": {
-        "build": "node scripts/icons.js && tsc && node scripts/styles.js",
+        "build": "tsc && node scripts/styles.js",
         "dev": "npm --prefix docs run dev",
         "prepack": "npm run build"
     },
@@ -47,7 +46,6 @@
     },
     "devDependencies": {
         "@types/react": "^19.2.0",
-        "lucide": "0.468.0",
         "react": "^19.2.0",
         "typescript": "^5.9.3"
     },
