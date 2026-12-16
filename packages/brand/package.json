@@ -1,0 +1,23 @@
+{
+    "name": "@longlink/brand",
+    "version": "0.1.0",
+    "description": "LongLink colors, handwriting, sketch paths, logos and loaders.",
+    "license": "UNLICENSED",
+    "type": "module",
+    "files": ["dist", "assets"],
+    "exports": {
+        ".": "./dist/index.js",
+        "./colors": "./dist/colors.js",
+        "./ink": "./dist/ink.js",
+        "./styles.css": "./dist/styles.css",
+        "./assets/*": "./assets/*"
+    },
+    "scripts": {
+        "build": "tsc && node scripts/styles.js",
+        "prepack": "pnpm run build"
+    },
+    "dependencies": {
+        "@fontsource-variable/caveat": "^5.3.1"
+    },
+    "publishConfig": { "access": "public" }
+}

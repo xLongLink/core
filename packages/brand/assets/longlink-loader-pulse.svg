@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-129.5 -127 256 256" role="img" aria-labelledby="ll-pulse-title" color="#eeeee8">
+  <title id="ll-pulse-title">LongLink loading</title>
+  <style>
+    .ll-pulse { fill: currentColor; }
+    .ll-pulse path { animation: ll-pulse-signal 1.6s ease-in-out infinite; }
+    .ll-pulse path:nth-child(1) { animation-delay: -1.6s; }
+    .ll-pulse path:nth-child(2) { animation-delay: -1.2s; }
+    .ll-pulse path:nth-child(3) { animation-delay: -.8s; }
+    .ll-pulse path:nth-child(4) { animation-delay: -.4s; }
+    @keyframes ll-pulse-signal {
+      0%, 100% { opacity: .45; }
+      25% { opacity: 1; }
+      60% { opacity: .6; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ll-pulse path { animation: none; }
+    }
+  </style>
+  <g class="ll-pulse">
+    <path d="M-82 70 2-98 14-74-58 70Z"/>
+    <path d="M-28 36 20-60 32-36-4 36Z"/>
+    <path d="M-34 48 68 48 79 70-45 70Z"/>
+    <path d="M-88 82 85 82 94 100-97 100Z"/>
+  </g>
+</svg>

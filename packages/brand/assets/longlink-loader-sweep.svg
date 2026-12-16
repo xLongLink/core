@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-129.5 -127 256 256" role="img" aria-labelledby="ll-sweep-title" color="#eeeee8">
+  <title id="ll-sweep-title">LongLink loading</title>
+  <style>
+    .ll-sweep-base { fill: currentColor; opacity: .45; }
+    .ll-sweep-light { animation: ll-sweep-pass 2s ease-in-out infinite; }
+    @keyframes ll-sweep-pass {
+      0%, 100% { transform: translateX(-65px); }
+      50% { transform: translateX(65px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ll-sweep-base { opacity: 1; }
+      .ll-sweep-light { animation: none; display: none; }
+    }
+  </style>
+  <defs>
+    <clipPath id="ll-sweep-clip">
+      <path id="ll-sweep-one" d="M-82 70 2-98 14-74-58 70Z"/>
+      <path id="ll-sweep-two" d="M-28 36 20-60 32-36-4 36Z"/>
+      <path id="ll-sweep-three" d="M-34 48 68 48 79 70-45 70Z"/>
+      <path id="ll-sweep-four" d="M-88 82 85 82 94 100-97 100Z"/>
+    </clipPath>
+    <linearGradient id="ll-sweep-gradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+      <stop offset=".5" stop-color="currentColor" stop-opacity="1"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g class="ll-sweep-base">
+    <use href="#ll-sweep-one"/>
+    <use href="#ll-sweep-two"/>
+    <use href="#ll-sweep-three"/>
+    <use href="#ll-sweep-four"/>
+  </g>
+  <g clip-path="url(#ll-sweep-clip)">
+    <rect class="ll-sweep-light" x="-75" y="-127" width="150" height="256" fill="url(#ll-sweep-gradient)"/>
+  </g>
+</svg>

@@ -1,0 +1,37 @@
+{
+    "name": "@longlink/docs",
+    "version": "0.1.0",
+    "description": "Embeddable React documentation for Markdown and MDX.",
+    "license": "UNLICENSED",
+    "type": "module",
+    "files": [
+        "dist",
+        "styles.css",
+        "*.svg",
+        "contours.webp",
+        "LICENSE.vitetheme"
+    ],
+    "exports": {
+        ".": "./dist/index.js",
+        "./styles.css": "./styles.css"
+    },
+    "scripts": {
+        "build": "tsc",
+        "prepack": "pnpm run build"
+    },
+    "dependencies": {
+        "@fontsource-variable/geist": "^5.3.1",
+        "@fontsource-variable/geist-mono": "^5.3.1",
+        "@longlink/brand": "workspace:^",
+        "lucide-react": "0.468.0"
+    },
+    "peerDependencies": {
+        "react": "^19.2.0"
+    },
+    "devDependencies": {
+        "@types/react": "^19.2.0"
+    },
+    "publishConfig": {
+        "access": "public"
+    }
+}

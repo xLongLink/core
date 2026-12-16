@@ -1,0 +1,25 @@
+{
+    "name": "docs",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "tsc --noEmit && vite build"
+    },
+    "dependencies": {
+        "@longlink/brand": "workspace:*",
+        "@longlink/docs": "workspace:*",
+        "fumadocs-core": "^17.0.1",
+        "fumadocs-mdx": "^16.1.4",
+        "mermaid": "^12.4.1",
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0",
+        "shiki": "^4.6.1"
+    },
+    "devDependencies": {
+        "@types/mdx": "^2.0.13",
+        "@types/react": "^19.2.0",
+        "@types/react-dom": "^19.2.0",
+        "vite": "^8.4.4"
+    }
+}

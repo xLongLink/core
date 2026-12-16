@@ -1,0 +1,275 @@
+/* Landing and sketch frames adapted from xLongLink/vitetheme (Apache-2.0). */
+@import '@longlink/brand/styles.css';
+@import '@fontsource-variable/geist/index.css';
+@import '@fontsource-variable/geist-mono/index.css';
+
+.ll-docs {
+    color-scheme: dark;
+    --text: light-dark(#181818, #f7f7f7);
+    --muted: light-dark(#525252, #aaa);
+    --panel: light-dark(#f6f6f6, #101010);
+    --border: light-dark(#ddd, #333);
+    --accent: var(--ll-accent, light-dark(#43556b, #b6c6d8));
+    --frame: color-mix(in srgb, var(--muted) 55%, transparent);
+    background: light-dark(white, black);
+    color: var(--text);
+    font: 400 16px/1.6 'Geist Variable', sans-serif;
+    min-height: 100svh;
+    isolation: isolate;
+    position: relative;
+
+    &[data-theme=light] { color-scheme: light; }
+    &, * { box-sizing: border-box; }
+    a { color: inherit; text-decoration: none; }
+    a:hover, [aria-current] { color: var(--accent); }
+    svg { flex-shrink: 0; stroke-width: 1.65; }
+    button, input { background: none; border: none; color: inherit; font: inherit; }
+    button { display: grid; place-items: center; width: 36px; height: 36px; cursor: pointer; }
+    button:hover { color: var(--accent); }
+    button svg { width: 16px; height: 16px; }
+    header, header a, dialog div { display: flex; align-items: center; }
+    header { height: 80px; padding: 0 28px; gap: 18px; }
+    header a:first-child { margin-right: auto; gap: 8px; font-weight: 600; font-size: 20px; letter-spacing: -.04em; }
+    header img { width: 28px; max-height: 32px; }
+    &[data-theme=light] header img { filter: invert(1); }
+    .ll-search {
+        display: flex;
+        gap: 8px;
+        width: 200px;
+        height: 40px;
+        border-radius: 24px;
+        padding: 12px;
+        background: var(--panel);
+        font-size: 13px;
+        color: var(--muted);
+    }
+    dialog {
+        width: min(540px, 92vw);
+        margin-top: 12vh;
+        background: var(--panel);
+        color: inherit;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
+    dialog::backdrop { background: #0009; }
+    dialog input { flex: 1; min-width: 0; padding: 10px; }
+    dialog a, dialog span { display: block; padding: 10px; }
+    h1, h2, h3 { font-weight: 400; letter-spacing: -.04em; color: var(--text); line-height: 1.25; }
+    .ll-reader { display: grid; grid-template-columns: 1fr minmax(0, 640px) 1fr; gap: 40px; padding: 0 28px; }
+    .ll-reader nav {
+        display: grid;
+        gap: 18px;
+        position: sticky;
+        top: 24px;
+        align-self: start;
+        max-height: calc(100vh - 48px);
+        overflow: auto;
+        color: var(--muted);
+        font-size: 14px;
+    }
+    .ll-reader nav span { display: block; margin: 6px 0 10px; font-size: 12px; }
+    .ll-reader nav a { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+    .ll-reader nav a { padding-left: 14px; border-left: 1px solid var(--border); }
+    .ll-reader nav [aria-current] { border-color: var(--accent); }
+    article { min-width: 0; color: var(--muted); font-size: 18px; line-height: 1.78; padding: 72px 0; overflow-wrap: anywhere; }
+    article a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+    article h1 { font-size: 40px; text-align: center; margin: 20px 0 32px; }
+    article h1::after { content: ''; display: block; width: 48px; height: 1px; background: var(--muted); margin: 20px auto; }
+    .ll-section { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--text); font: 500 12px/20px 'Geist Variable', sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+    h2 { font-size: 32px; margin: 70px 0 16px; }
+    h2, h3 { scroll-margin-top: 24px; }
+    .ll-table { overflow-x: auto; margin: 24px -4px; padding: 4px; }
+    .ll-table table { margin: 0; overflow-wrap: normal; }
+    table {
+        position: relative;
+        width: 100%;
+        margin: 28px 0;
+        border-spacing: 0;
+        border-radius: 10px;
+        background: var(--panel);
+        color: var(--text);
+        font: 600 clamp(21px, 3vw, 24px)/1.25 var(--longlink-handwriting);
+        font-variant-numeric: tabular-nums;
+    }
+    thead, tr, th { position: relative; }
+    thead { --frame: var(--muted); }
+    td, th { padding: 11px clamp(12px, 2.4vw, 19.2px); text-align: start; }
+    th { font-size: clamp(23px, 3.5vw, 28px); font-weight: inherit; }
+    th:first-child { min-width: min(6em, 32vw); }
+    th:first-child:nth-last-child(2) { width: 40%; }
+    table :is(td, th) code { font: inherit; color: inherit; background: none; padding: 0; }
+    tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+    tr + tr td:first-child::before, thead::after {
+        content: '';
+        position: absolute;
+        inset: -2px 0 auto;
+        height: 4px;
+        background: var(--frame);
+        clip-path: polygon(0 36%, 35% 50%, 100% 18%, 100% 43%, 35% 75%, 0 61%);
+        pointer-events: none;
+    }
+    tr:nth-child(odd) td:first-child::before { transform: scaleX(-1); }
+    thead::after {
+        top: calc(100% - 2px);
+        background: var(--muted);
+        opacity: .6;
+        clip-path: polygon(0 45%, 34% 0, 100% 38%, 100% 70%, 34% 92%, 0 75%);
+    }
+    footer { margin-top: 64px; font-size: 14px; line-height: 20px; }
+    .ll-pagination, .ll-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .ll-pagination a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        background: light-dark(#eee, #27272a);
+        border-radius: 10px;
+        color: var(--text);
+        font-weight: 500;
+        text-decoration: none;
+    }
+    .ll-pagination a:hover { background: var(--border); }
+    [rel=next] { margin-left: auto; }
+    .ll-meta { margin-top: 13px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .ll-meta :is(a, button) {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: auto;
+        padding: 0;
+        width: auto;
+        height: auto;
+        color: var(--text);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .ll-meta svg { width: 12px; height: 12px; }
+    .ll-meta :is(a, button):hover { color: var(--accent); }
+    code { font: 400 15px/24px 'Geist Mono Variable', monospace; }
+    :not(pre) > code { background: var(--panel); color: var(--accent); padding: 2px 6px; border-radius: 4px; }
+    .ll-example { position: relative; background: var(--panel); border-radius: 8px; margin: 28px 0; }
+    .ll-example > svg, .ll-home .ll-example > span { display: none; }
+    .ll-example > span { position: absolute; top: 0; left: 16px; font-size: 12px; line-height: 42px; }
+    .ll-example button { position: absolute; right: 4px; top: 3px; color: var(--muted); }
+    pre { margin: 0; overflow: auto; padding: 16px; counter-reset: line; line-height: 24px; }
+    pre span { color: light-dark(var(--shiki-light, #24292e), var(--shiki-dark, #e1e4e8)); }
+    article pre { border-top: 1px solid var(--border); }
+    article .ll-example { padding-top: 42px; }
+    article .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 40px; text-align: center; color: var(--muted); }
+    .ll-frame { position: relative; }
+    .ll-example::after, table::after, .ll-frame::after {
+        content: '';
+        position: absolute;
+        inset: -4px;
+        pointer-events: none;
+        background: var(--frame);
+        mask: var(--frame-mask, url('./sketch-border.svg')) center / 100% 100% no-repeat;
+    }
+    &[data-layout=home] {
+        background-image: radial-gradient(ellipse at 75% 30%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 50%),
+            radial-gradient(ellipse at 8% 80%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 45%);
+    }
+    &[data-layout=home]::before, .ll-contours {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        color: var(--accent);
+        stroke-width: 1;
+        pointer-events: none;
+    }
+    &[data-layout=home]::before {
+        content: '';
+        background: currentColor;
+        mask: url('./contours.webp') center / 100% 100%, radial-gradient(ellipse 34% 28% at 30% 30%, #0001, black);
+        mask-composite: intersect;
+    }
+    .ll-home { width: min(1390px, 100% - 48px); margin: auto; padding: clamp(88px, 11vh, 136px) 0 84px; }
+    .ll-home h1 {
+        font-size: min(5.85vw, 72px);
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -.055em;
+        margin: 0;
+        width: fit-content;
+        background: linear-gradient(110deg, var(--text) 45%, var(--accent));
+        background-clip: text;
+        color: transparent;
+    }
+    .ll-home p { margin: 16px 0 0; max-width: 460px; font-size: clamp(17px, 2vw, 20px); line-height: 1.5; color: var(--muted); }
+    .ll-home .ll-example { --frame-mask: url('./command-border.svg'); width: fit-content; max-width: 100%; margin-bottom: clamp(60px, 11vh, 124px); }
+    .ll-home .ll-example > svg { display: block; position: absolute; left: 14px; top: 19px; color: var(--accent); }
+    .ll-home .ll-example button { top: 9px; right: 8px; }
+    .ll-home button svg { width: 20px; height: 20px; }
+    .ll-home pre { padding: 15px 60px 15px 40px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .ll-home nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+    .ll-guide {
+        flex: 1 1 340px;
+        max-width: 450px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: clamp(22px, 2vw, 32px);
+        background: radial-gradient(ellipse at 50% 32%, light-dark(#fff, #202020), var(--panel) 88%);
+        border: 1px solid light-dark(#ddd, #2b2b2b);
+        border-radius: 18px;
+        color: light-dark(#555, #bcbcbc);
+        text-wrap: pretty;
+    }
+    .ll-guide strong { font-size: 24px; letter-spacing: -.035em; line-height: 1.25; color: var(--text); }
+    .ll-guide:is(:hover, :focus-visible) { border-color: var(--muted); color: var(--text); }
+    .ll-art { width: min(100%, 264px); height: 174px; align-self: center; margin-bottom: 24px; color: light-dark(#242322, var(--longlink-chalk)); }
+    .ll-art .shade { fill: var(--hatch); }
+    .ll-art .paper { fill: light-dark(#fafafa, #191919); }
+    .ll-art .gold { stroke: light-dark(#b56c00, var(--longlink-amber)); stroke-width: 3; }
+    .ll-art text { fill: currentColor; stroke: none; font: 500 14px 'Geist Mono Variable', monospace; }
+    thead::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 10px 10px 0 0;
+        pointer-events: none;
+        background: var(--frame);
+        mask: linear-gradient(135deg, #000b, #0001 36% 68%, #0009),
+            repeating-linear-gradient(135deg, #0009 0 .6px, transparent 1px 2.6px),
+            repeating-linear-gradient(139deg, #0006 0 .5px, transparent .9px 4.3px);
+        mask-composite: intersect, add;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .ll-guide { transition: transform .2s; }
+        .ll-guide:is(:hover, :focus-visible) { transform: translateY(-3px); }
+        .ll-contours path {
+            stroke: currentColor;
+            opacity: .65;
+            stroke-dasharray: 4 96;
+            animation: ll-trace 16s linear infinite;
+        }
+        .ll-contours path:nth-child(even) { animation-delay: -8s; }
+    }
+    @media (max-width: 1100px) {
+        .ll-reader { grid-template-columns: 180px minmax(0, 640px); justify-content: center; }
+    }
+    @media (max-width: 800px) {
+        .ll-reader { grid-template-columns: minmax(0, 640px); padding-inline: 20px; gap: 0; }
+        .ll-reader nav { position: static; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+        .ll-reader nav span { margin-bottom: 4px; }
+        .ll-reader nav a { padding: 0 8px; }
+        article { padding-top: 44px; }
+        .ll-home h1 { font-size: min(10vw, 48px); }
+    }
+    @media (max-width: 640px) {
+        header { padding: 0 16px; gap: 8px; height: 64px; }
+        header a:first-child { font-size: 17px; }
+        .ll-search { width: 36px; padding: 10px; background: none; }
+        .ll-search span, .ll-home .ll-example > svg { display: none; }
+        &[data-layout=home]::before, .ll-contours { height: 700px; opacity: .45; }
+        .ll-home { padding-block: 56px; }
+        .ll-home nav { gap: 14px; }
+        .ll-home pre { padding-inline: 12px 48px; }
+        .ll-home code { font-size: 13px; }
+        .ll-home .ll-example { margin-bottom: 48px; }
+    }
+}
+@keyframes ll-trace { to { stroke-dashoffset: -100; } }
