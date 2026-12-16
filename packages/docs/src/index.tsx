@@ -1,4 +1,4 @@
-import { isValidElement, useEffect, useRef, useState, type ComponentProps, type ComponentType, type ElementType, type ReactNode } from 'react';
+import { isValidElement, useEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType, type ElementType, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clipboard, ExternalLink, FileText, Github, Moon, Palette, Search, Sun, Terminal, Type, Workflow, X } from 'lucide-react';
 
 const icons = { book: BookOpen, file: FileText, palette: Palette, terminal: Terminal, type: Type, workflow: Workflow };
@@ -12,17 +12,18 @@ export interface DocumentModule {
         icon?: keyof typeof icons;
         updated?: string;
     };
-    toc: { title: ReactNode; url: string; depth: number }[];
+    toc?: { title: ReactNode; url: string; depth: number }[];
     structuredData?: { contents: { content: string }[]; headings: { content: string }[] };
     default: ComponentType<{ components?: Record<string, ElementType> }>;
 }
 
 export function createPages(files: Record<string, DocumentModule>, base = '/docs') {
     const paths = new Set<string>();
+    const prefix = base.replace(/\/$/, '');
     return Object.entries(files).map(([file, doc]) => {
         const source = file.replace(/^\.?\//, '');
         const path = source.replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '');
-        const url = `${base.replace(/\/$/, '')}/${path}`.replace(/\/$/, '') || '/';
+        const url = `${prefix}/${path}`.replace(/\/$/, '') || '/';
         if (!doc.frontmatter?.title) throw new Error(`Missing title: ${file}`);
         if (paths.has(url)) throw new Error(`Duplicate document: ${url}`);
         paths.add(url);
@@ -44,17 +45,26 @@ export function CodeBlock({ children, ...props }: ComponentProps<'pre'>) {
     const language = classes?.match(/\blanguage-(\S+)/)?.[1];
     const block = useRef<HTMLPreElement>(null);
     const [status, setStatus] = useState('Copy');
+    const reset = useRef<number | undefined>(undefined);
+    useEffect(() => () => window.clearTimeout(reset.current), []);
     async function copy() {
+        const element = block.current;
+        if (!element) return;
+        let result: string;
         try {
-            await navigator.clipboard.writeText(block.current?.textContent ?? '');
-            setStatus('Copied');
+            await navigator.clipboard.writeText(element.textContent ?? '');
+            result = 'Copied';
         } catch {
-            setStatus('Copy failed');
+            result = 'Copy failed';
         }
+        if (block.current !== element) return;
+        setStatus(result);
+        window.clearTimeout(reset.current);
+        reset.current = window.setTimeout(() => setStatus('Copy'), 2000);
     }
     return <div className="ll-example">
         {language && <span>{language}</span>}
-        <button type="button" onClick={copy} onBlur={() => setStatus('Copy')} aria-label={status} title={status}>
+        <button type="button" onClick={copy} aria-label={status} title={status}>
             {status === 'Copied' ? <Check /> : status === 'Copy failed' ? <X /> : <Clipboard />}
         </button>
         <pre {...props} ref={block}>{children}</pre>
@@ -77,7 +87,8 @@ export interface DocumentationProps extends LayoutProps {
 function SearchDocs({ pages }: Pick<DocumentationProps, 'pages'>) {
     const dialog = useRef<HTMLDialogElement>(null);
     const [query, setQuery] = useState('');
-    const matches = pages.filter(item => item.text.includes(query.trim().toLowerCase()));
+    const term = query.trim().toLowerCase();
+    const matches = pages.filter(item => item.text.includes(term));
     return <>
         <button className="ll-search" aria-label="Search docs" onClick={() => dialog.current?.showModal()}>
             <Search /><span>Search docs</span>
@@ -95,16 +106,29 @@ function SearchDocs({ pages }: Pick<DocumentationProps, 'pages'>) {
 }
 
 export function DocsLayout({ pages, home, logo, github, children }: LayoutProps & { children: ReactNode }) {
-    const [light, setLight] = useState(() => typeof window !== 'undefined' && localStorage.getItem('ll-theme') === 'light');
+    const [light, setLight] = useState(() => {
+        try {
+            return typeof window !== 'undefined' && localStorage.getItem('ll-theme') === 'light';
+        } catch {
+            return false;
+        }
+    });
+    function toggleTheme() {
+        setLight(!light);
+        try {
+            localStorage.setItem('ll-theme', light ? 'dark' : 'light');
+        } catch {
+            // Keep the theme in memory when storage is unavailable.
+        }
+    }
     return <div className="ll-docs" data-theme={light ? 'light' : 'dark'}>
         <header>
             <a href={home?.href ?? pages[0]?.url ?? '/'}>{logo}{home?.title ?? 'Documentation'}</a>
             <SearchDocs pages={pages} />
             {github && <a href={github} aria-label="GitHub"><Github size={20} /></a>}
-            <button aria-label={`Switch to ${light ? 'dark' : 'light'} theme`} onClick={() => {
-                setLight(!light);
-                localStorage.setItem('ll-theme', light ? 'dark' : 'light');
-            }}>{light ? <Moon /> : <Sun />}</button>
+            <button aria-label={`Switch to ${light ? 'dark' : 'light'} theme`} onClick={toggleTheme}>
+                {light ? <Moon /> : <Sun />}
+            </button>
         </header>
         {children}
     </div>;
@@ -112,9 +136,12 @@ export function DocsLayout({ pages, home, logo, github, children }: LayoutProps 
 
 export function Documentation({ pathname, components, editPage, ...layout }: DocumentationProps) {
     const { pages } = layout;
-    const index = pages.findIndex(page => page.url === (pathname.replace(/\/+$/, '') || '/'));
+    const url = pathname.replace(/\/+$/, '') || '/';
+    const index = pages.findIndex(page => page.url === url);
     const page = pages[index];
-    if (!page) return <p>Page not found.</p>;
+    if (!page) return <DocsLayout {...layout}>
+        <main><article><h1>Page not found</h1></article></main>
+    </DocsLayout>;
     const { default: Content, frontmatter } = page;
     return <DocsLayout {...layout}>
         <Reader pages={pages} index={index} editPage={editPage}>
@@ -139,12 +166,15 @@ function Reader({ pages, index, children, editPage }: {
     const updated = page.frontmatter.updated;
     const edit = editPage?.(page.source);
     const editLabel = <>Edit this page <ExternalLink size={12} aria-hidden /></>;
-    const sections = new Map<string, typeof pages>();
-    for (const item of pages) {
-        const group = sections.get(item.section);
-        if (group) group.push(item);
-        else sections.set(item.section, [item]);
-    }
+    const sections = useMemo(() => {
+        const groups = new Map<string, typeof pages>();
+        for (const item of pages) {
+            const group = groups.get(item.section);
+            if (group) group.push(item);
+            else groups.set(item.section, [item]);
+        }
+        return groups;
+    }, [pages]);
     useEffect(() => {
         const hash = location.hash.slice(1);
         if (!hash) return;

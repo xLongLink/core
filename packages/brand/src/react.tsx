@@ -1,8 +1,19 @@
-import { useId, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from 'react';
+import { useId, useMemo, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import rough from 'roughjs';
 import * as colors from './colors.js';
 
 type SketchProps = ComponentPropsWithoutRef<'svg'> & { overlay?: ReactNode };
-type PathProps = ComponentPropsWithoutRef<'path'>;
+type DrawingProps = Omit<ComponentPropsWithoutRef<'g'>, 'children' | 'd'> & { d: string };
+
+// Rough.js declares an ESM default but ships module.exports to Node.
+const pen = (rough as unknown as typeof rough.default).generator();
+
+function draw(d: string, hatch = false) {
+    const { sets } = pen.path(d, {
+        seed: 42, roughness: .65, hachureGap: 4, fill: hatch ? 'currentColor' : undefined
+    });
+    return sets.map(set => pen.opsToPath(set, 2));
+}
 
 export function Sketch({ children, overlay, ...props }: SketchProps) {
     const id = useId();
@@ -12,24 +23,27 @@ export function Sketch({ children, overlay, ...props }: SketchProps) {
                 <feTurbulence type="fractalNoise" baseFrequency=".46" numOctaves="3" result="grain" />
                 <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G" />
             </filter>
-            <pattern id={`${id}-lines`} width="5" height="5" patternUnits="userSpaceOnUse">
-                <path d="M0 5 5 0" stroke="currentColor" strokeWidth=".9" opacity=".6" />
-            </pattern>
         </defs>
-        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"
-            style={{ '--longlink-hatch': `url(#${id}-lines)` } as CSSProperties}>
-            <g id={`${id}-drawing`} filter={`url(#${id}-chalk)`}>{children}</g>
-            <use href={`#${id}-drawing`} x="-1.5" y="1" opacity=".28" />
+        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${id}-chalk)`}>
+            {children}
         </g>
         {overlay}
     </svg>;
 }
 
-export function Hatch(props: PathProps) {
-    return <path fill="var(--longlink-hatch)" {...props} />;
+export function Hatch({ d, fill = 'currentColor', ...props }: DrawingProps) {
+    const [lines, outline] = useMemo(() => draw(d, true), [d]);
+    return <g fill="none" stroke="currentColor" {...props}>
+        <path d={lines} stroke={fill} strokeWidth=".9" opacity=".6" />
+        <path d={outline} />
+    </g>;
 }
 
-export function Stroke({ color, ...props }: Omit<PathProps, 'color'> & { color?: keyof typeof colors }) {
+export function Stroke({ d, color, fill, ...props }: Omit<DrawingProps, 'color'> & { color?: keyof typeof colors }) {
     const stroke = color === 'amber' ? `light-dark(#b56c00, ${colors.amber})` : color && colors[color];
-    return <path fill="none" stroke={stroke ?? 'currentColor'} strokeWidth={color ? 3 : undefined} {...props} />;
+    const [outline] = useMemo(() => draw(d), [d]);
+    return <g stroke={stroke ?? 'currentColor'} strokeWidth={color ? 3 : undefined} {...props}>
+        {fill && <path d={d} fill={fill} stroke="none" />}
+        <path d={outline} fill="none" />
+    </g>;
 }

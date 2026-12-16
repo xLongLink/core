@@ -17,12 +17,23 @@ const layout = {
     github
 };
 
+async function openEditor(source: string) {
+    const file = `content/${source}`;
+    try {
+        const response = await fetch(`/__open-in-editor?file=${encodeURIComponent(file)}`);
+        if (response.ok) return;
+    } catch {
+        // A disconnected dev server needs the same fallback.
+    }
+    window.alert(`Could not open the editor. Open docs/${file} manually.`);
+}
+
 createRoot(document.getElementById('root')!).render(
     location.pathname === '/'
         ? <DocsLayout {...layout}><Home /></DocsLayout>
         : <Documentation {...layout} pathname={location.pathname}
             editPage={source => import.meta.env.DEV
-                ? () => fetch(`/__open-in-editor?file=${encodeURIComponent(`content/${source}`)}`)
+                ? () => openEditor(source)
                 : `${github}/edit/main/docs/content/${source}`}
         />
 );

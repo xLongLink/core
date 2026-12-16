@@ -76,7 +76,6 @@
     .ll-guide strong { font-size: 24px; letter-spacing: -.035em; line-height: 1.25; color: var(--text); }
     .ll-guide:is(:hover, :focus-visible) { border-color: var(--muted); color: var(--text); }
     .ll-art { width: min(100%, 264px); height: 174px; align-self: center; margin-bottom: 24px; }
-    .ll-art .paper { fill: light-dark(#fafafa, #191919); }
     .ll-art text { fill: currentColor; stroke: none; font: 500 14px 'Geist Mono Variable', monospace; }
     @media (prefers-reduced-motion: no-preference) {
         .ll-guide { transition: transform .2s; }
