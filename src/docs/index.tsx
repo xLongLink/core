@@ -1,7 +1,14 @@
 import { isValidElement, useEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType, type ElementType, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clipboard, ExternalLink, FileText, Github, Moon, Palette, Search, Sun, Terminal, Type, Workflow, X } from 'lucide-react';
+import {
+    ArrowLeft, ArrowRight, Bell, BookOpen, Check, Clipboard, ExternalLink, FileText, Folder, Github, Heart,
+    House, Link, Moon, Palette, Pencil, Search, Settings, Star, Sun, Terminal, Type, Workflow, X
+} from 'lucide-react';
 
-const icons = { book: BookOpen, file: FileText, palette: Palette, terminal: Terminal, type: Type, workflow: Workflow };
+export const sidebarIcons = {
+    bell: Bell, book: BookOpen, file: FileText, folder: Folder, heart: Heart, house: House,
+    link: Link, moon: Moon, palette: Palette, pencil: Pencil, search: Search, settings: Settings,
+    star: Star, sun: Sun, terminal: Terminal, type: Type, workflow: Workflow
+};
 
 export interface DocumentModule {
     frontmatter: {
@@ -9,7 +16,7 @@ export interface DocumentModule {
         section?: string;
         order?: number;
         description?: string;
-        icon?: keyof typeof icons;
+        icon?: keyof typeof sidebarIcons;
         updated?: string;
     };
     toc?: { title: ReactNode; url: string; depth: number }[];
@@ -20,7 +27,7 @@ export interface DocumentModule {
 export function createPages(files: Record<string, DocumentModule>, base = '/docs') {
     const paths = new Set<string>();
     const prefix = base.replace(/\/$/, '');
-    return Object.entries(files).map(([file, doc]) => {
+    const pages = Object.entries(files).map(([file, doc]) => {
         const source = file.replace(/^\.?\//, '');
         const path = source.replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '');
         const url = `${prefix}/${path}`.replace(/\/$/, '') || '/';
@@ -31,9 +38,24 @@ export function createPages(files: Record<string, DocumentModule>, base = '/docs
         const text = [doc.frontmatter.title, doc.frontmatter.description,
             ...data?.headings.map(item => item.content) ?? [],
             ...data?.contents.map(item => item.content) ?? []].join(' ').toLowerCase();
-        return { ...doc, url, text, source, section: doc.frontmatter.section ?? 'Guide' };
+        const folder = source.split('/')[0].replace(/[-_]+/g, ' ');
+        const section = doc.frontmatter.section ?? (source.includes('/')
+            ? folder.charAt(0).toUpperCase() + folder.slice(1)
+            : 'Guide');
+        return { ...doc, url, text, source, section };
     }).sort((a, b) => (a.frontmatter.order ?? Infinity) - (b.frontmatter.order ?? Infinity)
         || a.url.localeCompare(b.url));
+    return Array.from(groupSections(pages).values()).flat();
+}
+
+function groupSections<T extends { section: string }>(pages: T[]) {
+    const groups = new Map<string, T[]>();
+    for (const page of pages) {
+        const group = groups.get(page.section);
+        if (group) group.push(page);
+        else groups.set(page.section, [page]);
+    }
+    return groups;
 }
 
 function Table(props: ComponentProps<'table'>) {
@@ -153,7 +175,7 @@ export function Documentation({ pathname, components, editPage, ...layout }: Doc
 }
 
 function PageIcon({ page, size = 16 }: { page: DocumentationProps['pages'][number]; size?: number }) {
-    const Icon = icons[page.frontmatter.icon ?? 'book'] ?? icons.book;
+    const Icon = sidebarIcons[page.frontmatter.icon ?? 'book'] ?? sidebarIcons.book;
     return <Icon size={size} aria-hidden />;
 }
 
@@ -166,15 +188,7 @@ function Reader({ pages, index, children, editPage }: {
     const updated = page.frontmatter.updated;
     const edit = editPage?.(page.source);
     const editLabel = <>Edit this page <ExternalLink size={12} aria-hidden /></>;
-    const sections = useMemo(() => {
-        const groups = new Map<string, typeof pages>();
-        for (const item of pages) {
-            const group = groups.get(item.section);
-            if (group) group.push(item);
-            else groups.set(item.section, [item]);
-        }
-        return groups;
-    }, [pages]);
+    const sections = useMemo(() => groupSections(pages), [pages]);
     useEffect(() => {
         const hash = location.hash.slice(1);
         if (!hash) return;

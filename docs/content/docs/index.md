@@ -1,6 +1,5 @@
 ---
-title: Docs
-section: Modules
+title: React setup
 icon: file
 order: 2
 updated: '2026-12-16'
@@ -57,22 +56,5 @@ createRoot(document.getElementById('root')!).render(
     <Documentation pages={createPages(files, '/')} pathname={location.pathname} />
 );
 ```
-
-## Sidebar navigation
-
-Set `section` to group pages in the sidebar. Pages without a section appear under **Guide**.
-Use `order` to sort pages, with lower numbers first.
-For example, add this to `src/content/brand.md`:
-
-```yaml
----
-title: Brand
-section: Modules
-icon: palette
-order: 2
----
-```
-
-Pages without an `icon` use the book icon. Pages without an `order` appear last, sorted by URL.
 
 Configure your host to serve `index.html` for page URLs such as `/brand`.

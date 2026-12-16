@@ -15,7 +15,7 @@ export default function Home() {
                 Build a React guide with Markdown and MDX.
             </Guide>
             <Guide href="/brand" icon="palette" title="Brand">
-                Draw diagrams in LongLink’s style.
+                Use LongLink colors, fonts and logos.
             </Guide>
         </nav>
     </main>;

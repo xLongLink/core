@@ -6,10 +6,10 @@ npm install @xlonglink/core
 
 | Import | Purpose |
 | --- | --- |
-| [`@xlonglink/core/brand`](src/brand) | Colors and typography |
+| [`@xlonglink/core/brand`](docs/content/brand/index.md) | Colors and typography |
 | `@xlonglink/core/drawing` | Hand-drawn SVG and Canvas paths |
 | `@xlonglink/core/react` | React illustrations |
-| [`@xlonglink/core/docs`](src/docs) | Embeddable React documentation |
+| [`@xlonglink/core/docs`](docs/content/docs/index.md) | Embeddable React documentation |
 | `@xlonglink/core/styles.css` | Docs and Brand styles |
 
 ## Develop

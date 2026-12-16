@@ -12,4 +12,4 @@ npm install @xlonglink/core
 
 Follow the [React setup](/docs) to render your first page.
 
-Use [Brand](/brand) to draw illustrations or import logos from the same package.
+Use [brand colors](/brand), [logos](/brand/assets) and [drawing tools](/drawing) from the same package.
