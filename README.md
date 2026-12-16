@@ -32,7 +32,7 @@ pnpm --filter './packages/*' pack --pack-destination .
 From a React application, install both archives together. Match the versions in the filenames.
 
 ```sh
-npm install ~/Documents/core/longlink-{brand,docs}-0.1.0.tgz
+npm install ~/Documents/core/longlink-{brand,docs}-0.0.0.tgz
 ```
 
 ## Release

@@ -1,6 +1,6 @@
 {
     "name": "@longlink/docs",
-    "version": "0.1.0",
+    "version": "0.0.0",
     "description": "Embeddable React documentation for Markdown and MDX.",
     "license": "UNLICENSED",
     "type": "module",

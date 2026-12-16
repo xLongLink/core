@@ -15,7 +15,7 @@ pnpm --filter @longlink/brand pack
 From the consuming project, install the resulting archive:
 
 ```sh
-npm install ~/Documents/core/packages/brand/longlink-brand-0.1.0.tgz
+npm install ~/Documents/core/packages/brand/longlink-brand-0.0.0.tgz
 ```
 
 For live development, run `npm install ~/Documents/core/packages/brand` instead. Rebuild after editing the source.
