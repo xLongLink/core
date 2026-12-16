@@ -7,7 +7,7 @@
         "build": "tsc --noEmit && vite build"
     },
     "dependencies": {
-        "@xlonglink/core": "file:..",
+        "@xlonglink/core": "file:../core",
         "fumadocs-core": "^17.0.1",
         "fumadocs-mdx": "^16.1.4",
         "react": "^19.2.0",

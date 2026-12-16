@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { DocsLayout, Documentation, createPages, type DocumentModule } from '@xlonglink/core/docs';
-import logo from '@xlonglink/core/brand/assets/longlink-logo-dark.svg';
+import { Logo } from '@xlonglink/core/react';
 import Home from './index';
 import '@xlonglink/core/styles.css';
 import './style.css';
@@ -13,7 +13,7 @@ const files = import.meta.glob<DocumentModule>('./**/*.{md,mdx}', {
 const layout = {
     pages: createPages(files, '/'),
     home: { title: 'LongLink Core', href: '/' },
-    logo: <img src={logo} alt="" />,
+    logo: <Logo size={28} aria-hidden />,
     github
 };
 

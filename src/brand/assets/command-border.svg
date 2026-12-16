@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 308 62" preserveAspectRatio="none">
-  <path fill="none" stroke="black" stroke-width="1.2" vector-effect="non-scaling-stroke" d="
-    M15 4 Q3 3 4 15 L3 47 Q4 59 15 58 C92 59 210 56 293 59
-    Q305 59 304 47 L304 15 Q304 3 293 4 C222 3 96 6 15 4 Z
-    M15 3 Q4 4 4 15 L5 47 Q4 58 15 58 C119 56 187 60 293 58
-    Q304 57 303 47 L305 15 Q304 4 293 4 C173 6 88 2 15 3 Z"/>
-</svg>

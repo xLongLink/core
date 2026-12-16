@@ -2,6 +2,24 @@ import { useId, useMemo, type ComponentPropsWithoutRef, type ReactNode } from 'r
 import * as colors from './colors.js';
 import { draw, hatchOpacity, strokeWidth } from '../drawing.js';
 import { accent, pencil } from './ink.js';
+import { logoPaths } from './logo.js';
+import { wordmarkPath } from './wordmark.js';
+
+export { Loader } from './loader.js';
+
+type SvgProps = ComponentPropsWithoutRef<'svg'>;
+
+export function Logo({ size = 32, ...props }: SvgProps & { size?: number | string }) {
+    return <svg viewBox="0 0 256 256" width={size} height={size} fill="currentColor" role="img" aria-label="LongLink" {...props}>
+        <path d={logoPaths.join(' ')} />
+    </svg>;
+}
+
+export function Wordmark({ width = 180, ...props }: SvgProps) {
+    return <svg viewBox="0 0 1939 291" width={width} fill="currentColor" role="img" aria-label="LongLink" {...props}>
+        <path transform="scale(.25)" fillRule="evenodd" d={wordmarkPath} />
+    </svg>;
+}
 
 type SketchProps = ComponentPropsWithoutRef<'svg'> & { overlay?: ReactNode };
 type DrawingProps = Omit<ComponentPropsWithoutRef<'g'>, 'children' | 'd'> & { d: string };

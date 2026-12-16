@@ -1,3 +1,3 @@
 .PHONY: docs
 docs:
-	npm run dev
+	npm --prefix docs run dev

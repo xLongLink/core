@@ -1,0 +1,14 @@
+@import '@fontsource-variable/caveat/index.css';
+
+:root {
+    --longlink-amber: #ffb020;
+    --longlink-black: #070708;
+    --longlink-chalk: #f5efdd;
+    --longlink-ink: #f6f6f6;
+    --longlink-silver: #c4cdd0;
+    --longlink-handwriting: 'Caveat Variable', cursive;
+    --longlink-sketch-border: url('./assets/sketch-border.svg');
+    --longlink-command-border: url('./assets/command-border.svg');
+    --longlink-hatching: repeating-linear-gradient(135deg, #0009 0 .6px, transparent 1px 2.6px),
+        repeating-linear-gradient(139deg, #0006 0 .5px, transparent .9px 4.3px);
+}

@@ -4,13 +4,41 @@ icon: folder
 order: 5
 ---
 
-Use the dark variant on a dark background and the light variant on a light background.
+## React
+
+The logo, wordmark and loaders inherit the text color. Set `color` to override it.
 
 ```tsx
-import darkLogo from '@xlonglink/core/brand/assets/longlink-logo-dark.svg';
-import lightLogo from '@xlonglink/core/brand/assets/longlink-logo-light.svg';
+import { Loader, Logo, Wordmark } from '@xlonglink/core/react';
 
-<img src={dark ? darkLogo : lightLogo} alt="LongLink" width={32} />
+<>
+    <Logo size={48} />
+    <Wordmark width={180} />
+    <Loader variant="intro" />
+    <Loader variant="outro" />
+</>
 ```
 
-For a logo with the name included, use `longlink-wordmark-dark.svg` or `longlink-wordmark-light.svg`.
+The intro shades the logo in pencil. The outro assembles it along construction lines.
+Both show a static logo when reduced motion is enabled.
+
+## Canvas
+
+Use `logoPaths` to draw or animate the four pieces in a 256 × 256 coordinate system.
+
+```ts
+import { logoPaths } from '@xlonglink/core/brand';
+
+const pieces = logoPaths.map(path => new Path2D(path));
+for (const piece of pieces) ctx.fill(piece);
+```
+
+## Standalone SVGs
+
+The build also generates SVG files for image tags and CSS. Use `dark` on dark backgrounds and `light` on light backgrounds.
+
+```tsx
+import logo from '@xlonglink/core/brand/assets/longlink-logo-dark.svg';
+
+<img src={logo} alt="LongLink" width={32} />
+```

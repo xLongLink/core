@@ -17,21 +17,21 @@ npm install @xlonglink/core
 Use Node.js 24 and npm.
 
 ```sh
-npm ci
-npm run build
+npm --prefix core ci
+npm --prefix core run build
 npm --prefix docs ci
 make docs
 ```
 
 The [React example](docs/README.md) links to the local build. Edit pages in `docs/content`.
-Run `npm run build` after changing Core. Run `npm --prefix docs run build` to build the example.
+Run `npm --prefix core run build` after changing Core. Run `npm --prefix docs run build` to build the example.
 
 ## Install locally
 
-Run `npm pack` at the repository root. Install the resulting archive in your application:
+Run `npm pack` in `core/`. Install the resulting archive in your application:
 
 ```sh
-npm install /path/to/xlonglink-core-0.1.0.tgz
+npm install /path/to/core/xlonglink-core-0.3.0.tgz
 ```
 
 ## Release
@@ -39,10 +39,10 @@ npm install /path/to/xlonglink-core-0.1.0.tgz
 From a clean `main`, run the following for a patch release. Use `minor` or `major` for larger changes.
 
 ```sh
-npm version patch --no-git-tag-version
+npm --prefix core version patch --no-git-tag-version
 npm --prefix docs install --package-lock-only
-tag="v$(node -p "require('./package.json').version")"
-git add package.json package-lock.json docs/package-lock.json
+tag="v$(node -p "require('./core/package.json').version")"
+git add core/package.json core/package-lock.json docs/package-lock.json
 git commit -m "Release $tag"
 git tag "$tag"
 git push --atomic origin main "$tag"

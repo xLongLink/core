@@ -1,16 +1,16 @@
 {
     "name": "@xlonglink/core",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "LongLink brand assets, drawing tools and React documentation components.",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/xLongLink/core.git"
+        "url": "git+https://github.com/xLongLink/core.git",
+        "directory": "core"
     },
     "license": "UNLICENSED",
     "type": "module",
     "files": [
         "dist",
-        "src/brand/assets",
         "styles.css",
         "LICENSE.vitetheme"
     ],
@@ -21,13 +21,12 @@
         "./react": "./dist/brand/react.js",
         "./docs": "./dist/docs/components.js",
         "./styles.css": "./styles.css",
-        "./brand/styles.css": "./dist/brand.css",
-        "./brand/assets/*": "./src/brand/assets/*",
-        "./assets/*": "./src/brand/assets/*"
+        "./brand/styles.css": "./dist/brand/styles.css",
+        "./brand/assets/*": "./dist/brand/assets/*",
+        "./assets/*": "./dist/brand/assets/*"
     },
     "scripts": {
-        "build": "tsc && tsc -p tsconfig.docs.json && node scripts/styles.js",
-        "dev": "npm --prefix docs run dev",
+        "build": "tsc && node scripts/assets.ts",
         "prepack": "npm run build"
     },
     "dependencies": {
@@ -48,6 +47,7 @@
     "devDependencies": {
         "@types/react": "^19.2.0",
         "react": "^19.2.0",
+        "react-dom": "^19.3.1",
         "typescript": "^5.9.3"
     },
     "publishConfig": {
