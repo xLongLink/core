@@ -106,11 +106,11 @@ export interface DocumentationProps extends LayoutProps {
     editPage?: (source: string) => string | (() => void);
 }
 
-function SearchDocs({ pages }: Pick<DocumentationProps, 'pages'>) {
+function SearchDocs({ pages }: Pick<LayoutProps, 'pages'>) {
     const dialog = useRef<HTMLDialogElement>(null);
     const [query, setQuery] = useState('');
     const term = query.trim().toLowerCase();
-    const matches = pages.filter(item => item.text.includes(term));
+    const matches = term ? pages.filter(item => item.text.includes(term)) : pages;
     return <>
         <button className="ll-search" aria-label="Search docs" onClick={() => dialog.current?.showModal()}>
             <Search /><span>Search docs</span>
@@ -128,28 +128,29 @@ function SearchDocs({ pages }: Pick<DocumentationProps, 'pages'>) {
 }
 
 export function DocsLayout({ pages, home, logo, github, children }: LayoutProps & { children: ReactNode }) {
-    const [light, setLight] = useState(() => {
+    const [theme, setTheme] = useState<'light' | 'dark'>(() => {
         try {
-            return typeof window !== 'undefined' && localStorage.getItem('ll-theme') === 'light';
+            return typeof window !== 'undefined' && localStorage.getItem('ll-theme') === 'light' ? 'light' : 'dark';
         } catch {
-            return false;
+            return 'dark';
         }
     });
+    const nextTheme = theme === 'light' ? 'dark' : 'light';
     function toggleTheme() {
-        setLight(!light);
+        setTheme(nextTheme);
         try {
-            localStorage.setItem('ll-theme', light ? 'dark' : 'light');
+            localStorage.setItem('ll-theme', nextTheme);
         } catch {
             // Keep the theme in memory when storage is unavailable.
         }
     }
-    return <div className="ll-docs" data-theme={light ? 'light' : 'dark'}>
+    return <div className="ll-docs" data-theme={theme}>
         <header>
             <a href={home?.href ?? pages[0]?.url ?? '/'}>{logo}{home?.title ?? 'Documentation'}</a>
             <SearchDocs pages={pages} />
             {github && <a href={github} aria-label="GitHub"><Github size={20} /></a>}
-            <button aria-label={`Switch to ${light ? 'dark' : 'light'} theme`} onClick={toggleTheme}>
-                {light ? <Moon /> : <Sun />}
+            <button aria-label={`Switch to ${nextTheme} theme`} onClick={toggleTheme}>
+                {nextTheme === 'dark' ? <Moon /> : <Sun />}
             </button>
         </header>
         {children}
@@ -160,43 +161,37 @@ export function Documentation({ pathname, components, editPage, ...layout }: Doc
     const { pages } = layout;
     const url = pathname.replace(/\/+$/, '') || '/';
     const index = pages.findIndex(page => page.url === url);
-    const page = pages[index];
-    if (!page) return <DocsLayout {...layout}>
-        <main><article><h1>Page not found</h1></article></main>
-    </DocsLayout>;
-    const { default: Content, frontmatter } = page;
     return <DocsLayout {...layout}>
-        <Reader pages={pages} index={index} editPage={editPage}>
-            <h1>{frontmatter.title}</h1>
-            {frontmatter.description && <p>{frontmatter.description}</p>}
-            <Content components={{ pre: CodeBlock, table: Table, ...components }} />
-        </Reader>
+        {index === -1
+            ? <main><article><h1>Page not found</h1></article></main>
+            : <Reader pages={pages} index={index} components={components} editPage={editPage} />}
     </DocsLayout>;
 }
 
-function PageIcon({ page, size = 16 }: { page: DocumentationProps['pages'][number]; size?: number }) {
-    const Icon = sidebarIcons[page.frontmatter.icon ?? 'book'] ?? sidebarIcons.book;
+function PageIcon({ icon = 'book', size = 16 }: { icon?: keyof typeof sidebarIcons; size?: number }) {
+    const Icon = sidebarIcons[icon] ?? sidebarIcons.book;
     return <Icon size={size} aria-hidden />;
 }
 
-function Reader({ pages, index, children, editPage }: {
-    pages: DocumentationProps['pages']; index: number; children: ReactNode; editPage?: DocumentationProps['editPage'];
-}) {
+function Reader({ pages, index, components, editPage }:
+    Pick<DocumentationProps, 'pages' | 'components' | 'editPage'> & { index: number }) {
     const page = pages[index];
+    const { default: Content, frontmatter } = page;
     const previous = pages[index - 1];
     const next = pages[index + 1];
-    const updated = page.frontmatter.updated;
+    const { updated } = frontmatter;
     const edit = editPage?.(page.source);
     const editLabel = <>Edit this page <ExternalLink size={12} aria-hidden /></>;
     const sections = useMemo(() => groupSections(pages), [pages]);
     useEffect(() => {
-        const hash = location.hash.slice(1);
+        let hash = location.hash.slice(1);
         if (!hash) return;
         try {
-            document.getElementById(decodeURIComponent(hash))?.scrollIntoView();
+            hash = decodeURIComponent(hash);
         } catch {
-            document.getElementById(hash)?.scrollIntoView();
+            // Keep malformed fragments as literal IDs.
         }
+        document.getElementById(hash)?.scrollIntoView();
     }, [page.url]);
     return <main className="ll-reader">
         <nav aria-label="Documentation">
@@ -205,13 +200,15 @@ function Reader({ pages, index, children, editPage }: {
                     <span>{section}</span>
                     {items.map(item =>
                         <a key={item.url} href={item.url} aria-current={item === page ? 'page' : undefined}>
-                            <PageIcon page={item} />{item.frontmatter.title}
+                            <PageIcon icon={item.frontmatter.icon} />{item.frontmatter.title}
                         </a>)}
                 </div>)}
         </nav>
         <article key={page.url}>
-            <div className="ll-section"><PageIcon page={page} size={18} />{page.section}</div>
-            {children}
+            <div className="ll-section"><PageIcon icon={frontmatter.icon} size={18} />{page.section}</div>
+            <h1>{frontmatter.title}</h1>
+            {frontmatter.description && <p>{frontmatter.description}</p>}
+            <Content components={{ pre: CodeBlock, table: Table, ...components }} />
             <footer>
                 <div className="ll-pagination">
                     {previous && <a href={previous.url} rel="prev" aria-label={`Previous: ${previous.frontmatter.title}`}>

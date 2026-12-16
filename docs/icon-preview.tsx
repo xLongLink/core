@@ -1,8 +1,8 @@
-import type { ComponentProps, ComponentType } from 'react';
+import { sidebarIcons } from '@xlonglink/core/docs';
 
-export function IconPreview({ icons }: { icons: Record<string, ComponentType<ComponentProps<'svg'> & { size?: number }>> }) {
+export function IconPreview() {
     return <div className="icon-preview">
-        {Object.entries(icons).map(([name, Icon]) => (
+        {Object.entries(sidebarIcons).map(([name, Icon]) => (
             <span key={name}>
                 <Icon size={32} aria-hidden />
                 {name}

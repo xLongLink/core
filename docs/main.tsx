@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { DocsLayout, Documentation, createPages, type DocumentModule } from '@xlonglink/core/docs';
-import logo from '@xlonglink/core/assets/longlink-logo-dark.svg';
+import logo from '@xlonglink/core/brand/assets/longlink-logo-dark.svg';
 import Home from './index';
 import '@xlonglink/core/styles.css';
 import './style.css';

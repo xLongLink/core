@@ -7,8 +7,8 @@ order: 5
 Use the dark variant on a dark background and the light variant on a light background.
 
 ```tsx
-import darkLogo from '@xlonglink/core/assets/longlink-logo-dark.svg';
-import lightLogo from '@xlonglink/core/assets/longlink-logo-light.svg';
+import darkLogo from '@xlonglink/core/brand/assets/longlink-logo-dark.svg';
+import lightLogo from '@xlonglink/core/brand/assets/longlink-logo-light.svg';
 
 <img src={dark ? darkLogo : lightLogo} alt="LongLink" width={32} />
 ```

@@ -69,8 +69,14 @@
         font-size: 14px;
     }
     .ll-reader nav span { display: block; margin: 6px 0 10px; font-size: 12px; }
-    .ll-reader nav a { display: flex; align-items: center; gap: 8px; min-height: 32px; }
-    .ll-reader nav a { padding-left: 14px; border-left: 1px solid var(--border); }
+    .ll-reader nav a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 32px;
+        padding-left: 14px;
+        border-left: 1px solid var(--border);
+    }
     .ll-reader nav [aria-current] { border-color: var(--accent); }
     article { min-width: 0; color: var(--muted); font-size: 18px; line-height: 1.78; padding: 72px 0; overflow-wrap: anywhere; }
     article a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }

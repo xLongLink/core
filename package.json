@@ -10,7 +10,7 @@
     "type": "module",
     "files": [
         "dist",
-        "assets",
+        "src/brand/assets",
         "styles.css",
         "LICENSE.vitetheme"
     ],
@@ -22,7 +22,8 @@
         "./docs": "./dist/docs/components.js",
         "./styles.css": "./styles.css",
         "./brand/styles.css": "./dist/brand.css",
-        "./assets/*": "./assets/*"
+        "./brand/assets/*": "./src/brand/assets/*",
+        "./assets/*": "./src/brand/assets/*"
     },
     "scripts": {
         "build": "tsc && tsc -p tsconfig.docs.json && node scripts/styles.js",

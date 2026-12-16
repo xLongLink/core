@@ -1,12 +1,12 @@
 // Adapted from xLongLink/vitetheme's Contours.vue for React (Apache-2.0).
-import type { ComponentProps, ReactNode } from 'react';
-import { Illustration } from './illustrations';
+import type { ReactNode } from 'react';
+import { drawings } from './illustrations';
 
 export function Guide({ icon, href, title, children }: {
-    icon: ComponentProps<typeof Illustration>['name']; href: string; title: string; children: ReactNode;
+    icon: keyof typeof drawings; href: string; title: string; children: ReactNode;
 }) {
     return <a className="ll-guide" href={href}>
-        <Illustration name={icon} />
+        {drawings[icon]}
         <strong>{title}</strong>
         {children}
     </a>;
