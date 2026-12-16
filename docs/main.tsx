@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { DocsLayout, Documentation, createPages, type DocumentModule } from '@xlonglink/core/docs';
 import { Logo } from '@xlonglink/core/react';
 import Home from './index';
-import '@xlonglink/core/styles.css';
+import '@xlonglink/core/docs/styles.css';
 import './style.css';
 
 const github = 'https://github.com/xLongLink/core';

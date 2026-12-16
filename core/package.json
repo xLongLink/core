@@ -11,7 +11,7 @@
     "type": "module",
     "files": [
         "dist",
-        "styles.css",
+        "src/docs/styles.css",
         "LICENSE.vitetheme"
     ],
     "exports": {
@@ -20,7 +20,8 @@
         "./ink": "./dist/brand/ink.js",
         "./react": "./dist/brand/react.js",
         "./docs": "./dist/docs/components.js",
-        "./styles.css": "./styles.css",
+        "./styles.css": "./src/docs/styles.css",
+        "./docs/styles.css": "./src/docs/styles.css",
         "./brand/styles.css": "./dist/brand/styles.css",
         "./brand/assets/*": "./dist/brand/assets/*",
         "./assets/*": "./dist/brand/assets/*"

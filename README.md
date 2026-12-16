@@ -10,7 +10,8 @@ npm install @xlonglink/core
 | `@xlonglink/core/drawing` | Hand-drawn SVG and Canvas paths |
 | `@xlonglink/core/react` | React illustrations |
 | [`@xlonglink/core/docs`](docs/content/docs/index.md) | Embeddable React documentation |
-| `@xlonglink/core/styles.css` | Docs and Brand styles |
+| `@xlonglink/core/brand/styles.css` | Brand styles |
+| `@xlonglink/core/docs/styles.css` | Documentation styles, including brand styles |
 
 ## Develop
 

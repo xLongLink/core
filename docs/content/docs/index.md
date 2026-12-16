@@ -45,7 +45,7 @@ In `src/main.tsx`, load the pages and render the reader at `/`.
 ```tsx
 import { createRoot } from 'react-dom/client';
 import { Documentation, createPages, type DocumentModule } from '@xlonglink/core/docs';
-import '@xlonglink/core/styles.css';
+import '@xlonglink/core/docs/styles.css';
 
 const files = import.meta.glob<DocumentModule>('./**/*.{md,mdx}', {
     eager: true,
