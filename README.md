@@ -36,7 +36,17 @@ npm install /path/to/xlonglink-core-0.1.0.tgz
 
 ## Release
 
-Run `npm version patch --no-git-tag-version` for a patch release. Use `minor` or `major` for larger changes.
-Run `npm --prefix docs install --package-lock-only` and commit the version and both lockfiles.
+From a clean `main`, run the following for a patch release. Use `minor` or `major` for larger changes.
 
-Run the Core workflow manually from `main` to publish the verified archive with npm trusted publishing.
+```sh
+npm version patch --no-git-tag-version
+npm --prefix docs install --package-lock-only
+tag="v$(node -p "require('./package.json').version")"
+git add package.json package-lock.json docs/package-lock.json
+git commit -m "Release $tag"
+git tag "$tag"
+git push --atomic origin main "$tag"
+```
+
+Pushing a `vX.Y.Z` tag triggers the Core workflow. It checks the package version, builds Core and the example,
+publishes to npm through trusted publishing, and attaches the same archive to a GitHub release.
