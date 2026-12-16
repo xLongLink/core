@@ -12,8 +12,6 @@
     "files": [
         "dist",
         "styles.css",
-        "*.svg",
-        "contours.webp",
         "LICENSE.vitetheme"
     ],
     "exports": {

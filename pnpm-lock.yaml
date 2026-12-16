@@ -194,6 +194,9 @@ importers:
 
   docs:
     dependencies:
+      '@xlonglink/brand':
+        specifier: workspace:*
+        version: link:../packages/brand
       '@xlonglink/docs':
         specifier: workspace:*
         version: link:../packages/docs
@@ -231,6 +234,13 @@ importers:
       '@fontsource-variable/caveat':
         specifier: ^5.3.1
         version: 5.3.1
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      react:
+        specifier: ^19.2.0
+        version: 19.3.1
 
   packages/docs:
     dependencies:

@@ -3,6 +3,7 @@ title: Docs
 section: Packages
 icon: file
 order: 2
+updated: '2026-12-16'
 ---
 
 In a Vite project with React 19.2, install Docs and the Markdown tools:

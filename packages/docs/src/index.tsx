@@ -1,6 +1,7 @@
 import { isValidElement, useEffect, useRef, useState, type ComponentProps, type ComponentType, type ElementType, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Clipboard, ExternalLink, Github, Moon, Search, Sun, X } from 'lucide-react';
-import { Contours, Guide, icons } from './landing.js';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clipboard, ExternalLink, FileText, Github, Moon, Palette, Search, Sun, Terminal, Type, Workflow, X } from 'lucide-react';
+
+const icons = { book: BookOpen, file: FileText, palette: Palette, terminal: Terminal, type: Type, workflow: Workflow };
 
 export interface DocumentModule {
     frontmatter: {
@@ -8,7 +9,6 @@ export interface DocumentModule {
         section?: string;
         order?: number;
         description?: string;
-        layout?: 'home';
         icon?: keyof typeof icons;
         updated?: string;
     };
@@ -39,7 +39,7 @@ function Table(props: ComponentProps<'table'>) {
     return <div className="ll-table"><table {...props} /></div>;
 }
 
-function CodeBlock({ children, ...props }: ComponentProps<'pre'>) {
+export function CodeBlock({ children, ...props }: ComponentProps<'pre'>) {
     const classes = isValidElement<ComponentProps<'code'>>(children) ? children.props.className : props.className;
     const language = classes?.match(/\blanguage-(\S+)/)?.[1];
     const block = useRef<HTMLPreElement>(null);
@@ -54,7 +54,6 @@ function CodeBlock({ children, ...props }: ComponentProps<'pre'>) {
     }
     return <div className="ll-example">
         {language && <span>{language}</span>}
-        <ChevronRight size={16} aria-hidden />
         <button type="button" onClick={copy} onBlur={() => setStatus('Copy')} aria-label={status} title={status}>
             {status === 'Copied' ? <Check /> : status === 'Copy failed' ? <X /> : <Clipboard />}
         </button>
@@ -62,13 +61,16 @@ function CodeBlock({ children, ...props }: ComponentProps<'pre'>) {
     </div>;
 }
 
-export interface DocumentationProps {
+interface LayoutProps {
     pages: ReturnType<typeof createPages>;
+    home?: { href: string; title: string };
+    logo?: ReactNode;
+    github?: string;
+}
+
+export interface DocumentationProps extends LayoutProps {
     pathname: string;
     components?: Record<string, ElementType>;
-    logo?: ReactNode;
-    homeTitle?: ReactNode;
-    github?: string;
     editPage?: (source: string) => string | (() => void);
 }
 
@@ -92,21 +94,11 @@ function SearchDocs({ pages }: Pick<DocumentationProps, 'pages'>) {
     </>;
 }
 
-export function Documentation({ pages, pathname, components, logo, homeTitle, github, editPage }: DocumentationProps) {
+export function DocsLayout({ pages, home, logo, github, children }: LayoutProps & { children: ReactNode }) {
     const [light, setLight] = useState(() => typeof window !== 'undefined' && localStorage.getItem('ll-theme') === 'light');
-    const index = pages.findIndex(page => page.url === (pathname.replace(/\/+$/, '') || '/'));
-    const page = pages[index];
-    if (!page) return <p>Page not found.</p>;
-    const home = pages.find(item => item.frontmatter.layout === 'home');
-    const { default: Content, frontmatter } = page;
-    const content = <>
-        <h1>{page === home ? homeTitle ?? frontmatter.title : frontmatter.title}</h1>
-        {frontmatter.description && <p>{frontmatter.description}</p>}
-        <Content components={{ pre: CodeBlock, table: Table, Guide, ...components }} />
-    </>;
-    return <div className="ll-docs" data-theme={light ? 'light' : 'dark'} data-layout={frontmatter.layout}>
+    return <div className="ll-docs" data-theme={light ? 'light' : 'dark'}>
         <header>
-            <a href={(home ?? pages[0]).url}>{logo}{home?.frontmatter.title ?? 'Documentation'}</a>
+            <a href={home?.href ?? pages[0]?.url ?? '/'}>{logo}{home?.title ?? 'Documentation'}</a>
             <SearchDocs pages={pages} />
             {github && <a href={github} aria-label="GitHub"><Github size={20} /></a>}
             <button aria-label={`Switch to ${light ? 'dark' : 'light'} theme`} onClick={() => {
@@ -114,9 +106,23 @@ export function Documentation({ pages, pathname, components, logo, homeTitle, gi
                 localStorage.setItem('ll-theme', light ? 'dark' : 'light');
             }}>{light ? <Moon /> : <Sun />}</button>
         </header>
-        {page === home ? <main className="ll-home"><Contours />{content}</main> :
-            <Reader pages={pages} index={index} editPage={editPage}>{content}</Reader>}
+        {children}
     </div>;
+}
+
+export function Documentation({ pathname, components, editPage, ...layout }: DocumentationProps) {
+    const { pages } = layout;
+    const index = pages.findIndex(page => page.url === (pathname.replace(/\/+$/, '') || '/'));
+    const page = pages[index];
+    if (!page) return <p>Page not found.</p>;
+    const { default: Content, frontmatter } = page;
+    return <DocsLayout {...layout}>
+        <Reader pages={pages} index={index} editPage={editPage}>
+            <h1>{frontmatter.title}</h1>
+            {frontmatter.description && <p>{frontmatter.description}</p>}
+            <Content components={{ pre: CodeBlock, table: Table, ...components }} />
+        </Reader>
+    </DocsLayout>;
 }
 
 function PageIcon({ page, size = 16 }: { page: DocumentationProps['pages'][number]; size?: number }) {
@@ -135,7 +141,6 @@ function Reader({ pages, index, children, editPage }: {
     const editLabel = <>Edit this page <ExternalLink size={12} aria-hidden /></>;
     const sections = new Map<string, typeof pages>();
     for (const item of pages) {
-        if (item.frontmatter.layout === 'home') continue;
         const group = sections.get(item.section);
         if (group) group.push(item);
         else sections.set(item.section, [item]);

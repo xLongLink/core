@@ -9,5 +9,9 @@ await writeFile('dist/styles.css', `@import '@fontsource-variable/caveat/index.c
 :root {
 ${palette.join('\n')}
     --longlink-handwriting: '${handwriting}', cursive;
+    --longlink-sketch-border: url('../assets/sketch-border.svg');
+    --longlink-command-border: url('../assets/command-border.svg');
+    --longlink-hatching: repeating-linear-gradient(135deg, #0009 0 .6px, transparent 1px 2.6px),
+        repeating-linear-gradient(139deg, #0006 0 .5px, transparent .9px 4.3px);
 }
 `);

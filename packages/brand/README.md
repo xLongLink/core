@@ -53,3 +53,19 @@ ctx.stroke(new Path2D(underline));
 
 Use `arrow`, `underline` and `hatch.path` as SVG path data or with `Path2D`.
 See [assets](assets) for file names.
+
+## React illustrations
+
+With React 18 or 19, import the optional drawing components from `@xlonglink/brand/react`.
+`Sketch` applies a chalk texture to its children. Pass labels as `overlay` to keep them sharp.
+
+```tsx
+import { Sketch, Hatch, Stroke } from '@xlonglink/brand/react';
+
+<Sketch viewBox="0 0 200 100" aria-hidden="true">
+    <Hatch d="M20 20h160v60H20z" />
+    <Stroke color="amber" d="M40 50h120" />
+</Sketch>
+```
+
+For CSS masks, use `--longlink-sketch-border`, `--longlink-command-border` or `--longlink-hatching` from the Brand stylesheet.
