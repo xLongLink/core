@@ -1,6 +1,6 @@
 ---
 title: Mermaid diagrams
-section: '@longlink/core'
+section: '@xlonglink/docs'
 order: 4
 updated: '2026-12-16'
 icon: workflow

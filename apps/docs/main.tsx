@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Documentation, createPages, type DocumentModule } from '@longlink/docs';
-import * as colors from '@longlink/brand/colors';
-import logo from '@longlink/brand/assets/longlink-logo-dark.svg';
-import '@longlink/docs/styles.css';
+import { Documentation, createPages, type DocumentModule } from '@xlonglink/docs';
+import * as colors from '@xlonglink/brand/colors';
+import logo from '@xlonglink/brand/assets/longlink-logo-dark.svg';
+import '@xlonglink/docs/styles.css';
 import './style.css';
 
 const files = import.meta.glob<DocumentModule>('./**/*.{md,mdx}', { eager: true, base: './content' });

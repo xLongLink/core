@@ -9,28 +9,26 @@ Build from the Core workspace with Node.js 24 and pnpm:
 ```sh
 cd ~/Documents/core
 pnpm install
-pnpm --filter @longlink/brand pack
+pnpm --filter @xlonglink/brand pack
 ```
 
 From the consuming project, install the resulting archive:
 
 ```sh
-npm install ~/Documents/core/packages/brand/longlink-brand-0.0.0.tgz
+npm install ~/Documents/core/packages/brand/xlonglink-brand-0.0.0.tgz
 ```
 
 For live development, run `npm install ~/Documents/core/packages/brand` instead. Rebuild after editing the source.
-
-The video workspace already names its private motion package `@longlink/brand`. Rename it and update its imports before installing this package there.
 
 ## Use the brand
 
 Import the stylesheet once in a bundler such as Vite. It includes Caveat and the CSS variables.
 
 ```ts
-import '@longlink/brand/styles.css';
-import logo from '@longlink/brand/assets/longlink-logo-dark.svg';
-import { amber, chalk, handwriting } from '@longlink/brand';
-import { arrow, hatch, underline } from '@longlink/brand/ink';
+import '@xlonglink/brand/styles.css';
+import logo from '@xlonglink/brand/assets/longlink-logo-dark.svg';
+import { amber, chalk, handwriting } from '@xlonglink/brand';
+import { arrow, hatch, underline } from '@xlonglink/brand/ink';
 ```
 
 ```css

@@ -1,5 +1,10 @@
 {
-    "name": "@longlink/brand",
+    "name": "@xlonglink/brand",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/xLongLink/core.git",
+        "directory": "packages/brand"
+    },
     "version": "0.0.0",
     "description": "LongLink colors, handwriting, sketch paths, logos and loaders.",
     "license": "UNLICENSED",

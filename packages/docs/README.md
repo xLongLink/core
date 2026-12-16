@@ -2,7 +2,7 @@
 
 Render Markdown and MDX inside a React 19.2 application. The host owns routing and page layout.
 
-Install `@longlink/docs`, `fumadocs-core`, `fumadocs-mdx` and `shiki`. Add `fumadocsMdx()` from `fumadocs-mdx/vite` before your React plugin.
+Install `@xlonglink/docs`, `fumadocs-core`, `fumadocs-mdx` and `shiki`. Add `fumadocsMdx()` from `fumadocs-mdx/vite` before your React plugin.
 
 Create `content/index.md` next to the route module:
 
@@ -20,8 +20,8 @@ Install the package.
 Mount this route at `/docs/*`:
 
 ```tsx
-import { Documentation, createPages, type DocumentModule } from '@longlink/docs';
-import '@longlink/docs/styles.css';
+import { Documentation, createPages, type DocumentModule } from '@xlonglink/docs';
+import '@xlonglink/docs/styles.css';
 
 const files = import.meta.glob<DocumentModule>('./**/*.{md,mdx}', {
     base: './content',

@@ -1,6 +1,6 @@
 ---
 title: Docs
-section: '@longlink/core'
+section: '@xlonglink/docs'
 icon: file
 order: 3
 updated: '2026-12-16'
@@ -36,8 +36,8 @@ Install the package.
 Mount this component at `/docs/*`. Pass the current pathname from your router.
 
 ```tsx
-import { Documentation, createPages, type DocumentModule } from '@longlink/docs';
-import '@longlink/docs/styles.css';
+import { Documentation, createPages, type DocumentModule } from '@xlonglink/docs';
+import '@xlonglink/docs/styles.css';
 
 const pages = createPages(import.meta.glob<DocumentModule>('./**/*.{md,mdx}', {
     eager: true,
@@ -58,7 +58,7 @@ For example, add this to `content/brand.mdx`:
 ```yaml
 ---
 title: Brand
-section: '@longlink/brand'
+section: '@xlonglink/brand'
 icon: palette
 order: 2
 ---

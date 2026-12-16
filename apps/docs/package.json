@@ -7,8 +7,8 @@
         "build": "tsc --noEmit && vite build"
     },
     "dependencies": {
-        "@longlink/brand": "workspace:*",
-        "@longlink/docs": "workspace:*",
+        "@xlonglink/brand": "workspace:*",
+        "@xlonglink/docs": "workspace:*",
         "fumadocs-core": "^17.0.1",
         "fumadocs-mdx": "^16.1.4",
         "mermaid": "^12.4.1",
