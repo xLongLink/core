@@ -14,12 +14,9 @@ pnpm install
 make docs
 ```
 
-The site in `apps/docs` documents `@xlonglink/brand` and `@xlonglink/docs`.
-Edit pages in `apps/docs/content`. Restart `make docs` after changing package source.
+The [React example](docs/main.tsx) uses `@xlonglink/docs` to render both package guides.
+Edit pages in `docs/content`. Restart `make docs` after changing package source.
 Run `pnpm build` to type-check and build both packages and the site.
-
-During development, **Edit this page** opens the source in your editor.
-For production, set `VITE_DOCS_EDIT_URL` to the repository edit URL ending in `/apps/docs/content/`.
 
 ## Install locally
 

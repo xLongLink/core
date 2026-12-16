@@ -1,14 +1,17 @@
 ---
 title: Brand
-section: '@xlonglink/brand'
+section: Packages
 icon: palette
-order: 2
-updated: '2026-12-16'
+order: 3
 ---
 
 ## Colors
 
-<Palette />
+Import colors by name from `@xlonglink/brand/colors`.
+
+```ts
+import { amber, chalk } from '@xlonglink/brand/colors';
+```
 
 ## Handwriting
 

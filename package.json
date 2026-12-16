@@ -4,7 +4,7 @@
     "packageManager": "pnpm@12.29.0",
     "scripts": {
         "build": "pnpm -r run build",
-        "dev": "pnpm --filter './packages/*' run build && pnpm --filter './apps/docs' dev",
+        "dev": "pnpm --filter './packages/*' run build && pnpm --filter './docs' dev",
         "changeset": "changeset",
         "release": "pnpm build && changeset publish"
     },
