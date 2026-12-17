@@ -75,7 +75,7 @@ export function Diagram({ children }: { children: ReactNode }) {
             </pre>
             {svg && (
                 <div
-                    className="diagram relative my-7 rounded-xl bg-muted px-[4%] py-5"
+                    className="diagram sketch-frame my-7 rounded-xl bg-muted px-[4%] py-5"
                     style={{ '--chalk-filter': `url(#chalk-${id})` } as CSSProperties}
                 >
                     <svg className="absolute" width="0" height="0" aria-hidden="true">

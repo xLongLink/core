@@ -78,6 +78,14 @@ export interface DocumentModule {
     default: ComponentType<{ components?: Record<string, ElementType> }>;
 }
 
+export interface DocumentationPage extends Omit<DocumentModule, 'default'> {
+    url: string;
+    section: string;
+    source?: string;
+    text?: string;
+    default?: DocumentModule['default'];
+}
+
 export function createPages(files: Record<string, DocumentModule>, base = '/docs') {
     const paths = new Set<string>();
     const prefix = base.replace(/\/$/, '');
@@ -178,7 +186,7 @@ export function GuideCards({ children, className }: LandingProps) {
 function Table(props: ComponentProps<'table'>) {
     return (
         <div className="table-scroll overflow-x-auto my-6 -mx-1 p-1">
-            <table {...props} />
+            <table {...props} className={cn('sketch-frame', props.className)} />
         </div>
     );
 }
@@ -215,7 +223,7 @@ function CodeExample({ language, children, ...props }: ComponentProps<'pre'> & {
         reset.current = window.setTimeout(() => setStatus('Copy'), 2000);
     }
     return (
-        <div className="code-block relative my-7 rounded-lg bg-muted [.install-command_&]:my-0">
+        <div className="code-block sketch-frame my-7 rounded-lg bg-muted [.install-command_&]:my-0">
             {language && <span className="absolute top-0 left-4 text-[12px] leading-[42px]">{language}</span>}
             <button
                 className="absolute right-1 top-[3px] [.install-command_&]:right-2 [.install-command_&]:top-[9px]"
@@ -237,7 +245,8 @@ function CodeExample({ language, children, ...props }: ComponentProps<'pre'> & {
 interface LayoutProps {
     className?: string;
     variant?: 'platform' | 'library' | 'solution';
-    pages: ReturnType<typeof createPages>;
+    pages: readonly DocumentationPage[];
+    search?: boolean;
     home?: { href: string; title: string };
     logo?: ReactNode;
     github?: string;
@@ -248,6 +257,7 @@ interface LayoutProps {
 
 export interface DocumentationProps extends LayoutProps {
     pathname: string;
+    children?: (components: Record<string, ElementType>) => ReactNode;
     components?: Record<string, ElementType>;
     editPage?: (source: string) => string | (() => void);
 }
@@ -257,7 +267,9 @@ export function SearchDocs({ pages, link: PageLink = 'a' }: Pick<LayoutProps, 'p
     const dialog = useRef<HTMLDialogElement>(null);
     const [query, setQuery] = useState<string | null>(null);
     const term = query?.trim().toLowerCase();
-    const matches = term ? pages.filter((item) => item.text.includes(term)) : pages;
+    const matches = term
+        ? pages.filter((item) => (item.text ?? item.frontmatter.title).toLowerCase().includes(term))
+        : pages;
     function open() {
         setQuery('');
         dialog.current?.showModal();
@@ -301,6 +313,28 @@ export function SearchDocs({ pages, link: PageLink = 'a' }: Pick<LayoutProps, 'p
 }
 
 // # Layout
+function CustomHeader({ children }: { children: ReactNode }) {
+    const ref = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const header = ref.current;
+        const layout = header?.parentElement;
+        if (!header || !layout) return;
+        const resize = () => layout.style.setProperty('--header-height', `${header.offsetHeight}px`);
+        resize();
+        const observer = new ResizeObserver(resize);
+        observer.observe(header);
+        return () => {
+            observer.disconnect();
+            layout.style.removeProperty('--header-height');
+        };
+    }, []);
+    return (
+        <div className="docs-header" data-docs-unstyled="" ref={ref}>
+            {children}
+        </div>
+    );
+}
+
 export function DocsLayout({
     pages,
     home,
@@ -308,6 +342,7 @@ export function DocsLayout({
     github,
     headerActions,
     renderHeader,
+    search = true,
     link: PageLink = 'a',
     variant = 'platform',
     children,
@@ -315,14 +350,14 @@ export function DocsLayout({
 }: LayoutProps & { children: ReactNode }) {
     const controls = (
         <div className="docs-controls flex items-center gap-2">
-            <SearchDocs pages={pages} link={PageLink} />
+            {search && <SearchDocs pages={pages} link={PageLink} />}
             {headerActions}
         </div>
     );
     return (
         <div className={cn('documentation', className)} data-variant={variant}>
             {renderHeader ? (
-                renderHeader(controls)
+                <CustomHeader>{renderHeader(controls)}</CustomHeader>
             ) : (
                 <header className="sticky top-0 z-1 flex h-(--header-height) items-center gap-4.5 px-7 max-[641px]:gap-2 max-[641px]:px-4">
                     <PageLink
@@ -352,7 +387,7 @@ export function DocsLayout({
 }
 
 // # Reader
-export function Documentation({ pathname, components, editPage, ...layout }: DocumentationProps) {
+export function Documentation({ pathname, components, editPage, children, ...layout }: DocumentationProps) {
     const { pages, link } = layout;
     const url = pathname.replace(/\/index\.html$|\.html$|\/+$/, '') || '/';
     const index = pages.findIndex((page) => page.url === url);
@@ -391,7 +426,9 @@ export function Documentation({ pathname, components, editPage, ...layout }: Doc
                     editPage={editPage}
                     open={open}
                     onNavigate={() => setMenuPage(undefined)}
-                />
+                >
+                    {children}
+                </Reader>
             )}
         </DocsLayout>
     );
@@ -458,15 +495,17 @@ function Reader({
     open,
     onNavigate,
     components,
+    children,
     editPage
-}: NavigationProps & Pick<DocumentationProps, 'components' | 'editPage'>) {
+}: NavigationProps & Pick<DocumentationProps, 'components' | 'editPage' | 'children'>) {
     const PageLink = link ?? 'a';
     const page = pages[index];
     const { default: Content, frontmatter } = page;
     const previous = pages[index - 1];
     const next = pages[index + 1];
     const { updated } = frontmatter;
-    const edit = editPage?.(page.source);
+    const edit = page.source ? editPage?.(page.source) : undefined;
+    const elements = { pre: CodeBlock, table: Table, a: PageLink, ...components };
     const editLabel = (
         <>
             Edit this page <ExternalLink size={12} aria-hidden />
@@ -492,7 +531,7 @@ function Reader({
                 </div>
                 <h1>{frontmatter.title}</h1>
                 {frontmatter.description && <p>{frontmatter.description}</p>}
-                <Content components={{ pre: CodeBlock, table: Table, a: PageLink, ...components }} />
+                {children ? children(elements) : Content && <Content components={elements} />}
                 <footer className="mt-16 text-[14px] leading-5">
                     <div className="flex flex-wrap items-center gap-3">
                         {previous && (

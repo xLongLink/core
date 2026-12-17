@@ -1,6 +1,6 @@
 {
     "name": "@xlonglink/core",
-    "version": "0.7.0",
+    "version": "0.7.1",
     "description": "LongLink brand assets, drawing tools and React documentation components.",
     "repository": {
         "type": "git",
