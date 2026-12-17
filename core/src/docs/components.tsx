@@ -186,7 +186,9 @@ export function DocsLayout({ pages, home, logo, github, variant = 'platform', ch
         <header>
             <a href={home?.href ?? pages[0]?.url ?? '/'}>{logo}{home?.title ?? 'Documentation'}</a>
             <SearchDocs pages={pages} />
-            {github && <a href={github} aria-label="GitHub"><Github size={20} /></a>}
+            {github && <a href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
+                <Github size={20} />
+            </a>}
             <button aria-label={`Switch to ${nextTheme} theme`} onClick={toggleTheme}>
                 {nextTheme === 'dark' ? <Moon /> : <Sun />}
             </button>
