@@ -1,5 +1,15 @@
 {
     "plugins": ["typescript", "react"],
+    "overrides": [
+        {
+            "files": ["**/reui/**/*", "**/mapcn/**/*"],
+            "rules": {
+                "react/refs": "off",
+                "react/set-state-in-effect": "off",
+                "no-restricted-imports": ["error", { "patterns": ["**/views/**"] }]
+            }
+        }
+    ],
     "rules": {
         "react/rules-of-hooks": "error",
         "react/exhaustive-deps": "warn"

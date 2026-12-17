@@ -17,7 +17,6 @@ import {
     ExternalLink,
     FileText,
     Folder,
-    Github,
     Heart,
     House,
     Link,
@@ -34,6 +33,7 @@ import {
     Workflow,
     X
 } from 'lucide-react';
+import { GitHubIcon } from './github.js';
 import { cn } from '../utils.js';
 import { CodeBlock as CodeExample } from '../ui/code-block.js';
 import { Diagram } from './diagram.js';
@@ -336,7 +336,7 @@ export function DocsLayout({
                             rel="noopener noreferrer"
                             aria-label="GitHub (opens in a new tab)"
                         >
-                            <Github size={20} />
+                            <GitHubIcon width={20} height={20} />
                         </a>
                     )}
                 </header>
