@@ -1,22 +1,61 @@
-# LongLink Core
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/xLongLink/longlink/main/banner.png" alt="LongLink banner" />
+
+<h1>LongLink Core</h1>
+
+React components, drawing tools, and brand assets for LongLink applications and documentation.
+
+[![Core build](https://github.com/xLongLink/core/actions/workflows/core.yml/badge.svg)](https://github.com/xLongLink/core/actions/workflows/core.yml)
+[![npm version](https://img.shields.io/npm/v/@xlonglink/core)](https://www.npmjs.com/package/@xlonglink/core)
+
+</div>
+
+<br />
+
+## What it does
+
+- 🧩 **React components**: Build responsive layouts with [Stack](docs/src/components/stack.md) and [Grid](docs/src/components/grid.md), then add forms, tables, charts, and maps.
+- 📚 **Documentation**: Render [Markdown and MDX](docs/src/docs/index.md) in React with search and page navigation.
+- ✏️ **Drawing tools**: Create [sketches](docs/src/drawing/index.md) with SVG or Canvas, or compose [React illustrations](docs/src/drawing/react.md).
+- 🎨 **Brand assets**: Use LongLink’s [colors and typography](docs/src/brand/index.md) and [logos](docs/src/brand/assets.md).
+
+<br />
+
+## Getting started
+
+Install Core in a React 18 or 19 project:
 
 ```sh
 npm install @xlonglink/core
 ```
 
-| Import | Purpose |
-| --- | --- |
-| [`@xlonglink/core/brand`](docs/src/brand/index.md) | Colors and typography |
-| `@xlonglink/core/drawing` | Hand-drawn SVG and Canvas paths |
-| `@xlonglink/core/react` | React illustrations |
-| [`@xlonglink/core/docs`](docs/src/docs/index.md) | Embeddable React documentation |
-| `@xlonglink/core/vite` | Markdown, MDX and static guide routes |
-| `@xlonglink/core/brand/styles.css` | Brand styles |
-| `@xlonglink/core/docs/styles.css` | Documentation styles, including brand styles |
+Import the stylesheet once, then import the components you use:
 
-## Develop
+```jsx
+import '@xlonglink/core/ui/styles.css';
+import { Stack } from '@xlonglink/core/layout/stack';
+import { Button } from '@xlonglink/core/ui/button';
 
-Use Node.js 24 and npm.
+export function FormActions() {
+  return (
+    <Stack direction="horizontal" gap={2}>
+      <Button type="submit">Save</Button>
+      <Button type="reset" variant="outline">Reset</Button>
+    </Stack>
+  );
+}
+```
+
+Browse the [component examples](https://xlonglink.github.io/core/) or follow the [Vite setup](docs/src/docs/index.md) to add documentation to your app.
+
+<br />
+
+## Contribute to LongLink Core
+
+Use Node.js 24 and npm. Run these commands from the repository root:
+
+### Preview the documentation
 
 ```sh
 npm --prefix core ci
@@ -25,7 +64,7 @@ npm --prefix docs ci
 make docs
 ```
 
-Open http://localhost:5173. Edit the landing page in `docs/src/index.jsx` and the Markdown or MDX guides in `docs/src/`.
+Open <http://localhost:5173>. Edit the [landing page](docs/src/index.jsx) or the [guides](docs/src/).
 
 The [React example](docs/) uses the local Core build. Run `npm --prefix core run build` after changing Core.
 Run `npm --prefix docs run build` to generate the site in `docs/dist/`.
@@ -33,15 +72,17 @@ Run `npm --prefix docs run build` to generate the site in `docs/dist/`.
 To use the example outside this repository, replace `file:../core` in `docs/package.json` with a released version or a local tarball path.
 Run `npm install` in `docs/` to update the lockfile.
 
-## Install locally
+### Test a local package
 
-Run `npm pack` in `core/`. Install the resulting archive in your application:
+From your application, set the path to the cloned repository and install a local build:
 
 ```sh
-npm install /path/to/core/xlonglink-core-0.3.0.tgz
+repo=/path/to/clone
+archive=$(npm pack "$repo/core" --silent)
+npm install "./$archive"
 ```
 
-## Release
+### Release
 
 From a clean `main`, run the following for a patch release. Use `minor` or `major` for larger changes.
 
@@ -57,3 +98,15 @@ git push --atomic origin main "$tag"
 
 Pushing a `vX.Y.Z` tag triggers the Core workflow. It checks the package version, builds Core and the example,
 publishes to npm through trusted publishing, and attaches the same archive to a GitHub release.
+
+<br />
+
+---
+
+<div align="center">
+
+[LongLink](https://github.com/xLongLink/longlink) &nbsp; - &nbsp; [Documentation](https://xlonglink.github.io/core/) &nbsp; - &nbsp; [Contact](mailto:info@longlink.dev)
+
+</div>
+
+---
