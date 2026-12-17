@@ -32,13 +32,3 @@ import { logoPaths } from '@xlonglink/core/brand';
 const pieces = logoPaths.map(path => new Path2D(path));
 for (const piece of pieces) ctx.fill(piece);
 ```
-
-## Standalone SVGs
-
-The build also generates SVG files for image tags and CSS. Use `dark` on dark backgrounds and `light` on light backgrounds.
-
-```tsx
-import logo from '@xlonglink/core/brand/assets/longlink-logo-dark.svg';
-
-<img src={logo} alt="LongLink" width={32} />
-```

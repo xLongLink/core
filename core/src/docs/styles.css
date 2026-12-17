@@ -1,5 +1,5 @@
 /* Landing and sketch frames adapted from xLongLink/vitetheme (Apache-2.0). */
-@import '../../dist/brand/styles.css';
+@import '../brand/styles.css';
 @import '@fontsource-variable/geist/index.css';
 @import '@fontsource-variable/geist-mono/index.css';
 

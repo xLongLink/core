@@ -7,8 +7,8 @@
     --longlink-ink: #f6f6f6;
     --longlink-silver: #c4cdd0;
     --longlink-handwriting: 'Caveat Variable', cursive;
-    --longlink-sketch-border: url('./assets/sketch-border.svg');
-    --longlink-command-border: url('./assets/command-border.svg');
+    --longlink-sketch-border: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 808 308' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='black' stroke-width='1.2' vector-effect='non-scaling-stroke' d='M14 3 C165 6 323 7 794 3 Q804 3 803 14 C801 106 802 206 805 294 Q805 305 794 305 C598 307 390 307 14 305 Q3 305 4 294 C7 232 6 158 3 14 Q3 3 14 3 Z M14 4 C241 1 479 1 794 4 Q804 4 804 14 C805 87 806 168 804 294 Q804 304 794 304 C493 301 183 302 14 304 Q4 304 4 294 C1 220 1 136 4 14 Q4 4 14 4 Z'/%3E%3C/svg%3E");
+    --longlink-command-border: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 308 62' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='black' stroke-width='1.2' vector-effect='non-scaling-stroke' d='M15 4 Q3 3 4 15 L3 47 Q4 59 15 58 C92 59 210 56 293 59 Q305 59 304 47 L304 15 Q304 3 293 4 C222 3 96 6 15 4 Z M15 3 Q4 4 4 15 L5 47 Q4 58 15 58 C119 56 187 60 293 58 Q304 57 303 47 L305 15 Q304 4 293 4 C173 6 88 2 15 3 Z'/%3E%3C/svg%3E");
     --longlink-hatching: repeating-linear-gradient(135deg, #0009 0 .6px, transparent 1px 2.6px),
         repeating-linear-gradient(139deg, #0006 0 .5px, transparent .9px 4.3px);
 }

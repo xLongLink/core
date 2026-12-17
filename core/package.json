@@ -10,7 +10,9 @@
     "license": "UNLICENSED",
     "type": "module",
     "files": [
-        "dist",
+        "dist/**/*.js",
+        "dist/**/*.d.ts",
+        "src/brand/styles.css",
         "src/docs/styles.css",
         "LICENSE.vitetheme"
     ],
@@ -22,12 +24,10 @@
         "./docs": "./dist/docs/components.js",
         "./styles.css": "./src/docs/styles.css",
         "./docs/styles.css": "./src/docs/styles.css",
-        "./brand/styles.css": "./dist/brand/styles.css",
-        "./brand/assets/*": "./dist/brand/assets/*",
-        "./assets/*": "./dist/brand/assets/*"
+        "./brand/styles.css": "./src/brand/styles.css"
     },
     "scripts": {
-        "build": "tsc && node scripts/assets.ts",
+        "build": "tsc",
         "prepack": "npm run build"
     },
     "dependencies": {
@@ -48,7 +48,6 @@
     "devDependencies": {
         "@types/react": "^19.2.0",
         "react": "^19.2.0",
-        "react-dom": "^19.3.1",
         "typescript": "^5.9.3"
     },
     "publishConfig": {
