@@ -46,10 +46,12 @@ export function Hatch({ d, fill = 'currentColor', ...props }: DrawingProps) {
     </g>;
 }
 
-export function Stroke({ d, color, fill, ...props }: Omit<DrawingProps, 'color'> & { color?: keyof typeof colors }) {
-    const stroke = color === 'amber' ? accent : color && colors[color];
+const strokeColors = { ...colors, amber: accent, accent: `var(--accent, ${accent})` };
+
+export function Stroke({ d, color, fill, ...props }: Omit<DrawingProps, 'color'> & { color?: keyof typeof strokeColors }) {
+    const stroke = color ? strokeColors[color] : 'currentColor';
     const { outline } = useMemo(() => draw(d), [d]);
-    return <g stroke={stroke ?? 'currentColor'} strokeWidth={color ? strokeWidth.accent : undefined} {...props}>
+    return <g stroke={stroke} strokeWidth={color ? strokeWidth.accent : undefined} {...props}>
         {fill && <path d={d} fill={fill} stroke="none" />}
         <path d={outline} fill="none" />
     </g>;

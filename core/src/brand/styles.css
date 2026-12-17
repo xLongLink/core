@@ -2,6 +2,12 @@
 @import '@fontsource-variable/geist-mono/index.css';
 @import '@fontsource-variable/caveat/index.css';
 
+:root, .ll-docs {
+    --longlink-platform: light-dark(#a65d00, var(--longlink-amber));
+    --longlink-library: light-dark(#1856b5, #79baff);
+    --longlink-solution: light-dark(#087a55, #4adea5);
+}
+
 :root {
     --longlink-amber: #ffb020;
     --longlink-black: #070708;

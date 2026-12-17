@@ -109,6 +109,7 @@ export function CodeBlock({ children, ...props }: ComponentProps<'pre'>) {
 }
 
 interface LayoutProps {
+    variant?: 'platform' | 'library' | 'solution';
     pages: ReturnType<typeof createPages>;
     home?: { href: string; title: string };
     logo?: ReactNode;
@@ -142,7 +143,7 @@ function SearchDocs({ pages }: Pick<LayoutProps, 'pages'>) {
     </>;
 }
 
-export function DocsLayout({ pages, home, logo, github, children }: LayoutProps & { children: ReactNode }) {
+export function DocsLayout({ pages, home, logo, github, variant = 'platform', children }: LayoutProps & { children: ReactNode }) {
     const [theme, setTheme] = useState<'light' | 'dark'>(() => {
         try {
             return typeof window !== 'undefined' && localStorage.getItem('ll-theme') === 'light' ? 'light' : 'dark';
@@ -159,7 +160,7 @@ export function DocsLayout({ pages, home, logo, github, children }: LayoutProps 
             // Keep the theme in memory when storage is unavailable.
         }
     }
-    return <div className="ll-docs" data-theme={theme}>
+    return <div className="ll-docs" data-theme={theme} data-variant={variant}>
         <header>
             <a href={home?.href ?? pages[0]?.url ?? '/'}>{logo}{home?.title ?? 'Documentation'}</a>
             <SearchDocs pages={pages} />

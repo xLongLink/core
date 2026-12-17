@@ -7,7 +7,7 @@
     --muted: light-dark(#525252, #aaa);
     --panel: light-dark(#f6f6f6, #101010);
     --border: light-dark(#ddd, #333);
-    --accent: var(--ll-accent, light-dark(#43556b, #b6c6d8));
+    --accent: var(--ll-accent, var(--longlink-platform));
     --frame: color-mix(in srgb, var(--muted) 55%, transparent);
     --ll-header-height: 80px;
     background: light-dark(white, black);
@@ -17,6 +17,8 @@
     isolation: isolate;
     position: relative;
 
+    &[data-variant=library] { --accent: var(--ll-accent, var(--longlink-library)); }
+    &[data-variant=solution] { --accent: var(--ll-accent, var(--longlink-solution)); }
     &[data-theme=light] { color-scheme: light; }
     &, * { box-sizing: border-box; }
     a { color: inherit; text-decoration: none; }
