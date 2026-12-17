@@ -1,0 +1,67 @@
+@layer components {
+    .sketch-frame {
+        position: relative;
+    }
+    .sketch-frame::after {
+        content: '';
+        position: absolute;
+        inset: -4px;
+        pointer-events: none;
+        background: var(--frame, color-mix(in srgb, var(--muted-foreground) 55%, transparent));
+        mask: var(--frame-mask, var(--longlink-sketch-border)) center / 100% 100% no-repeat;
+    }
+    .code-block {
+        position: relative;
+        min-width: 0;
+        padding-top: 42px;
+        border-radius: 8px;
+        background: var(--muted);
+        font-size: 14px;
+
+        & > span {
+            position: absolute;
+            top: 0;
+            left: 16px;
+            font-size: 12px;
+            line-height: 42px;
+        }
+        & > button {
+            position: absolute;
+            top: 3px;
+            right: 4px;
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            color: var(--muted-foreground);
+        }
+        & > button:hover {
+            color: var(--primary);
+        }
+        pre {
+            font-family: var(--longlink-mono);
+            margin: 0;
+            overflow: auto;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            counter-reset: line;
+            line-height: 24px;
+        }
+        pre span {
+            color: light-dark(var(--shiki-light, #24292e), var(--shiki-dark, #e1e4e8));
+        }
+        &[data-wrap] pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        &[data-line-numbers] .line::before {
+            counter-increment: line;
+            content: counter(line);
+            display: inline-block;
+            width: 40px;
+            text-align: center;
+            color: var(--muted-foreground);
+        }
+    }
+}

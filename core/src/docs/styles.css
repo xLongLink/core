@@ -1,6 +1,7 @@
 /* Landing and sketch frames adapted from xLongLink/vitetheme (Apache-2.0). */
 @layer theme, base, components, utilities;
 @import '../brand/styles.css';
+@import '../ui/code-block.css';
 @import '../../dist/docs/utilities.css' layer(utilities);
 
 @layer components {
@@ -10,22 +11,8 @@
         z-index: 30;
         background: var(--background);
     }
-    .documentation,
-    .sketch-frame {
-        --frame: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
-    }
-    .sketch-frame {
-        position: relative;
-    }
-    .sketch-frame::after {
-        content: '';
-        position: absolute;
-        inset: -4px;
-        pointer-events: none;
-        background: var(--frame);
-        mask: var(--frame-mask, var(--longlink-sketch-border)) center / 100% 100% no-repeat;
-    }
     .documentation {
+        --frame: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
         --header-height: 80px;
         background: var(--background);
         color: var(--foreground);
@@ -297,6 +284,9 @@
                 width: calc((100% - 40px) / 3);
             }
         }
+        .install-command .code-block {
+            padding-top: 0;
+        }
         .install-command .code-block::before {
             content: '';
             position: absolute;
@@ -308,11 +298,16 @@
             border-width: 2px 2px 0 0;
             transform: rotate(45deg);
         }
+        .install-command button {
+            top: 9px;
+            right: 8px;
+        }
         .install-command button svg {
             width: 20px;
             height: 20px;
         }
         .install-command pre {
+            border: none;
             padding: 15px 54px 15px 40px;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
@@ -425,33 +420,6 @@
             stroke-width: 2.5px !important;
             stroke-linecap: round;
             stroke-linejoin: round;
-        }
-        .code-block button {
-            color: var(--muted-foreground);
-        }
-        pre {
-            margin: 0;
-            overflow: auto;
-            padding: 16px;
-            counter-reset: line;
-            line-height: 24px;
-        }
-        pre span {
-            color: light-dark(var(--shiki-light, #24292e), var(--shiki-dark, #e1e4e8));
-        }
-        article pre {
-            border-top: 1px solid var(--border);
-        }
-        article .code-block {
-            padding-top: 42px;
-        }
-        article .line::before {
-            counter-increment: line;
-            content: counter(line);
-            display: inline-block;
-            width: 40px;
-            text-align: center;
-            color: var(--muted-foreground);
         }
         thead::before {
             content: '';

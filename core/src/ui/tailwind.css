@@ -1,4 +1,6 @@
+@import './code-block.css';
 @source "../../dist/ui/*.js";
+@source "../../dist/layout/*.js";
 
 @custom-variant dark {
     @scope ([data-theme='dark']) to ([data-theme]) {

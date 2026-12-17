@@ -14,8 +14,6 @@ import {
     ArrowRight,
     Bell,
     BookOpen,
-    Check,
-    Clipboard,
     ExternalLink,
     FileText,
     Folder,
@@ -37,6 +35,7 @@ import {
     X
 } from 'lucide-react';
 import { cn } from '../utils.js';
+import { CodeBlock as CodeExample } from '../ui/code-block.js';
 import { Diagram } from './diagram.js';
 import { guidePath } from './path.js';
 
@@ -196,48 +195,9 @@ export function CodeBlock({ children, ...props }: ComponentProps<'pre'>) {
     const language = classes?.match(/\blanguage-(\S+)/)?.[1];
     if (language === 'mermaid') return <Diagram>{children}</Diagram>;
     return (
-        <CodeExample {...props} language={language}>
+        <CodeExample {...props} language={language} lineNumbers frameClassName="my-7 [.install-command_&]:my-0">
             {children}
         </CodeExample>
-    );
-}
-
-function CodeExample({ language, children, ...props }: ComponentProps<'pre'> & { language?: string }) {
-    const block = useRef<HTMLPreElement>(null);
-    const [status, setStatus] = useState('Copy');
-    const reset = useRef<number | undefined>(undefined);
-    useEffect(() => () => window.clearTimeout(reset.current), []);
-    async function copy() {
-        const element = block.current;
-        if (!element) return;
-        let result: string;
-        try {
-            await navigator.clipboard.writeText(element.textContent ?? '');
-            result = 'Copied';
-        } catch {
-            result = 'Copy failed';
-        }
-        if (block.current !== element) return;
-        setStatus(result);
-        window.clearTimeout(reset.current);
-        reset.current = window.setTimeout(() => setStatus('Copy'), 2000);
-    }
-    return (
-        <div className="code-block sketch-frame my-7 rounded-lg bg-muted [.install-command_&]:my-0">
-            {language && <span className="absolute top-0 left-4 text-[12px] leading-[42px]">{language}</span>}
-            <button
-                className="absolute right-1 top-[3px] [.install-command_&]:right-2 [.install-command_&]:top-[9px]"
-                type="button"
-                onClick={copy}
-                aria-label={status}
-                title={status}
-            >
-                {status === 'Copied' ? <Check /> : status === 'Copy failed' ? <X /> : <Clipboard />}
-            </button>
-            <pre {...props} ref={block}>
-                {children}
-            </pre>
-        </div>
     );
 }
 
