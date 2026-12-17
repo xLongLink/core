@@ -1,7 +1,7 @@
 import { useId, useMemo, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { black, chalk, ink, logoPath, silver } from './constants.js';
+import { black, chalk, graphite, ink, logoPath, silver } from './constants.js';
 import { draw, hatchOpacity, strokeWidth } from '../drawing.js';
-import { accent, pencil } from './ink.js';
+import { accent, hatch, pencil } from './ink.js';
 
 export { Loader } from './loader.js';
 export { Wordmark } from './wordmark.js';
@@ -29,15 +29,54 @@ export function Logo({ size = 32, ...props }: SvgProps & { size?: number | strin
 type SketchProps = SvgProps & { overlay?: ReactNode };
 type DrawingProps = Omit<ComponentPropsWithoutRef<'g'>, 'children' | 'd'> & { d: string };
 
-export function ChalkFilter({ id }: { id: string }) {
+// # Textures
+type ChalkFilterProps = {
+    id: string;
+    type?: 'fractalNoise' | 'turbulence';
+    baseFrequency?: number;
+    numOctaves?: number;
+    scale?: number;
+};
+
+export function ChalkFilter({
+    id,
+    type = 'fractalNoise',
+    baseFrequency = 0.46,
+    numOctaves = 3,
+    scale = 3
+}: ChalkFilterProps) {
     return (
         <filter id={id} x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency=".46" numOctaves="3" result="grain" />
-            <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G" />
+            <feTurbulence type={type} baseFrequency={baseFrequency} numOctaves={numOctaves} result="grain" />
+            <feDisplacementMap in="SourceGraphic" in2="grain" scale={scale} xChannelSelector="R" yChannelSelector="G" />
         </filter>
     );
 }
 
+export function GraphitePattern({ id }: { id: string }) {
+    return (
+        <pattern id={id} width="12" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+            <rect width="12" height="64" fill={graphite} />
+            <path d="M1 0Q3 26 1 64M6 0L5 41 6 64M10 12V54" stroke={chalk} strokeOpacity=".4" strokeWidth="1.5" />
+        </pattern>
+    );
+}
+
+export function HatchPattern({ id }: { id: string }) {
+    return (
+        <pattern
+            id={id}
+            width={hatch.width}
+            height={hatch.height}
+            patternUnits="userSpaceOnUse"
+            patternTransform={`rotate(${hatch.angle})`}
+        >
+            <path d={hatch.path} stroke={chalk} strokeWidth="1.35" opacity=".32" />
+        </pattern>
+    );
+}
+
+// # Sketch
 export function Sketch({ children, overlay, ...props }: SketchProps) {
     const id = useId();
     return (

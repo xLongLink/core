@@ -1,5 +1,6 @@
 // # Colors
 export const black = '#070708';
+export const graphite = '#202021';
 export const ink = '#f6f6f6';
 export const chalk = '#f5efdd';
 export const amber = '#ffb020';
