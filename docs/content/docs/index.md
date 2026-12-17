@@ -20,8 +20,17 @@ Add the Fumadocs MDX plugin before your React plugin in `vite.config.ts`.
 import { fumadocsMdx } from 'fumadocs-mdx/vite';
 import react from '@vitejs/plugin-react';
 
-export default { plugins: [fumadocsMdx(), react()] };
+export default {
+    plugins: [
+        fumadocsMdx({
+            globalOptions: { mdxOptions: { rehypeCodeOptions: { addLanguageClass: true } } }
+        }),
+        react()
+    ]
+};
 ```
+
+`addLanguageClass` lets Core recognize [Mermaid charts](/charts/mermaid) in code blocks.
 
 ## Write Markdown
 
