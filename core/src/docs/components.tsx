@@ -61,13 +61,16 @@ export const sidebarIcons = {
     workflow: Workflow
 };
 
+type DocumentationIcon = keyof typeof sidebarIcons | ComponentType<{ size: number }>;
+
 export interface DocumentModule {
     frontmatter: {
         title: string;
         section?: string;
         order?: number;
         description?: string;
-        icon?: keyof typeof sidebarIcons;
+        icon?: DocumentationIcon;
+        sectionIcon?: DocumentationIcon;
         updated?: string;
     };
     toc?: { title: ReactNode; url: string; depth: number }[];
@@ -394,8 +397,8 @@ export function Documentation({ pathname, components, editPage, ...layout }: Doc
     );
 }
 
-function PageIcon({ icon, size = 16 }: { icon?: keyof typeof sidebarIcons; size?: number }) {
-    const Icon = (icon && sidebarIcons[icon]) || BookOpen;
+function PageIcon({ icon = 'book', size = 16 }: { icon?: DocumentationIcon; size?: number }) {
+    const Icon = typeof icon === 'string' ? (sidebarIcons[icon] ?? BookOpen) : icon;
     return <Icon size={size} aria-hidden />;
 }
 
@@ -421,7 +424,10 @@ function Sidebar({ pages, index, link: PageLink = 'a', open, onNavigate }: Navig
         if (pages[i + 1]?.section === section) continue;
         sections.push(
             <div key={section} role="group" aria-label={section}>
-                <span className="block mt-1.5 mb-2.5 text-[12px] max-[801px]:mb-1">{section}</span>
+                <span className="mt-1.5 mb-2.5 flex items-center gap-2 text-[12px] max-[801px]:mb-1">
+                    {item.frontmatter.sectionIcon && <PageIcon icon={item.frontmatter.sectionIcon} size={14} />}
+                    {section}
+                </span>
                 {links}
             </div>
         );
@@ -481,7 +487,7 @@ function Reader({
             <Sidebar pages={pages} index={index} link={link} open={open} onNavigate={onNavigate} />
             <article key={page.url}>
                 <div className="section-name flex items-center justify-center gap-2.5 uppercase tracking-[.08em]">
-                    <PageIcon icon={frontmatter.icon} size={18} />
+                    <PageIcon icon={frontmatter.sectionIcon ?? frontmatter.icon} size={18} />
                     {page.section}
                 </div>
                 <h1>{frontmatter.title}</h1>
