@@ -60,6 +60,12 @@ createRoot(document.getElementById('root')).render(
 
 At `/`, the reader displays `src/index.md`. For a custom landing page, see [the JSX example](https://github.com/xLongLink/core/blob/main/docs/src/index.jsx).
 
+## Theme
+
+The stylesheet sets global LongLink defaults for `--background`, `--foreground`, `--muted`, `--muted-foreground`, `--border`, `--card` and `--primary`. Override these variables in your app’s CSS. Use `color-scheme` or the `.dark` class for dark mode.
+
+Pass your theme switcher to `headerActions` on `Documentation` or `DocsLayout`. Set `--primary` on `.documentation` to change the accent only in the docs.
+
 ## Static hosting
 
 Run `vite build` and deploy `dist/`. For each imported guide under `src/`, the plugin copies the application shell to both URL forms.

@@ -1,3 +1,25 @@
+// # Colors
+export const black = '#070708';
+export const ink = '#f6f6f6';
+export const chalk = '#f5efdd';
+export const amber = '#ffb020';
+export const silver = '#c4cdd0';
+
+// # Typography
+export const sans = 'Geist Variable';
+export const mono = 'Geist Mono Variable';
+export const handwriting = 'Caveat Variable';
+
+// # Logo
+export const logoPaths = [
+    'M46 198 130 30 142 54 70 198Z',
+    'M100.416408 164 148.708204 67.416408 160.708204 91.416408 124.416408 164Z',
+    'M94.416408 176H196L207 198H83.416408Z',
+    'M40 210H213L222 228H31Z'
+] as const;
+export const logoPath = logoPaths.join(' ');
+
+// # Borders
 export const borders = {
     sketch: {
         viewBox: '0 0 808 308',

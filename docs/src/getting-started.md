@@ -4,7 +4,7 @@ order: 1
 updated: '2026-12-16'
 ---
 
-[Docs](/docs) renders Markdown and MDX in React. It includes search, page navigation and a theme switcher.
+[Docs](/docs) renders Markdown and MDX in React. It includes search and page navigation. It inherits your app’s theme.
 
 ```sh
 npm install @xlonglink/core

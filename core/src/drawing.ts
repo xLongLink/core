@@ -9,7 +9,10 @@ export const hatchOpacity = 0.6;
 export function pencilPaths() {
     return Array.from({ length: 17 }, (_, i) => {
         const line = pen.line(0, 0, 400, 0, {
-            roughness: 2.1, bowing: 1.45, seed: 291 + 47 * i, preserveVertices: true
+            roughness: 2.1,
+            bowing: 1.45,
+            seed: 291 + 47 * i,
+            preserveVertices: true
         });
         return pen.opsToPath(line.sets[0]);
     });

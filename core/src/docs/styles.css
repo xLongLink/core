@@ -1,340 +1,474 @@
 /* Landing and sketch frames adapted from xLongLink/vitetheme (Apache-2.0). */
+@layer theme, base, components, utilities;
 @import '../brand/styles.css';
+@import '../../dist/docs/utilities.css' layer(utilities);
 
-.ll-docs {
-    color-scheme: dark;
-    --text: light-dark(#181818, #f7f7f7);
-    --muted: light-dark(#525252, #aaa);
-    --panel: light-dark(#f6f6f6, #101010);
-    --border: light-dark(#ddd, #333);
-    --accent: var(--ll-accent, var(--longlink-platform));
-    --frame: color-mix(in srgb, var(--muted) 55%, transparent);
-    --ll-header-height: 80px;
-    background: light-dark(white, black);
-    color: var(--text);
-    font: 400 16px/1.6 var(--longlink-sans);
-    min-height: 100dvh;
-    isolation: isolate;
-    position: relative;
+@layer components {
+    .documentation {
+        --frame: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+        --header-height: 80px;
+        background: var(--background);
+        color: var(--foreground);
+        font: 400 16px/1.6 var(--longlink-sans);
+        min-height: 100dvh;
+        isolation: isolate;
+        position: relative;
 
-    &[data-variant=library] { --accent: var(--ll-accent, var(--longlink-library)); }
-    &[data-variant=solution] { --accent: var(--ll-accent, var(--longlink-solution)); }
-    &[data-theme=light] { color-scheme: light; }
-    &, * { box-sizing: border-box; }
-    a { color: inherit; text-decoration: none; }
-    a:hover, [aria-current] { color: var(--accent); }
-    svg { flex-shrink: 0; }
-    svg:not([stroke-width]) { stroke-width: 1.65; }
-    button, input { background: none; border: none; color: inherit; font: inherit; }
-    button { display: grid; place-items: center; width: 36px; height: 36px; cursor: pointer; }
-    button:hover { color: var(--accent); }
-    button svg { width: 16px; height: 16px; }
-    header, header a, dialog div { display: flex; align-items: center; }
-    > header {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-        height: var(--ll-header-height);
-        padding: 0 28px;
-        gap: 18px;
-        background-color: inherit;
-    }
-    > header:has(~ .ll-landing) {
-        background-color: transparent;
-        backdrop-filter: blur(12px);
-    }
-    header a:first-child { margin-right: auto; gap: 8px; font-weight: 600; font-size: 20px; letter-spacing: -.04em; }
-    header img { width: 28px; max-height: 32px; }
-    &[data-theme=light] header img { filter: invert(1); }
-    .ll-search {
-        display: flex;
-        gap: 8px;
-        width: 200px;
-        height: 40px;
-        border-radius: 24px;
-        padding: 12px;
-        background: var(--panel);
-        font-size: 13px;
-        color: var(--muted);
-    }
-    dialog {
-        width: min(540px, 92vw);
-        margin-top: 12vh;
-        background: var(--panel);
-        color: inherit;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-    }
-    dialog::backdrop { background: #0009; }
-    dialog input { flex: 1; min-width: 0; padding: 10px; }
-    dialog a, dialog span { display: block; padding: 10px; }
-    h1, h2, h3 { font-weight: 400; letter-spacing: -.04em; color: var(--text); line-height: 1.25; }
-    .ll-reader { display: grid; grid-template-columns: 1fr minmax(0, 640px) 1fr; gap: 40px; padding: 0 28px; }
-    .ll-reader nav {
-        display: grid;
-        gap: 18px;
-        position: sticky;
-        top: var(--ll-header-height);
-        align-self: start;
-        max-height: calc(100dvh - var(--ll-header-height) - 24px);
-        overflow: auto;
-        color: var(--muted);
-        font-size: 14px;
-    }
-    .ll-reader nav span { display: block; margin: 6px 0 10px; font-size: 12px; }
-    .ll-reader nav a {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 32px;
-        padding-left: 14px;
-        border-left: 1px solid var(--border);
-    }
-    .ll-reader nav [aria-current] { border-color: var(--accent); }
-    article { min-width: 0; color: var(--muted); font-size: 18px; line-height: 1.78; padding: 72px 0; overflow-wrap: anywhere; }
-    article a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
-    article h1 { font-size: 40px; text-align: center; margin: 20px 0 32px; }
-    article h1::after { content: ''; display: block; width: 48px; height: 1px; background: var(--muted); margin: 20px auto; }
-    .ll-section { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--text); font: 500 12px/20px var(--longlink-sans); text-transform: uppercase; letter-spacing: .08em; }
-    h2 { font-size: 32px; margin: 70px 0 16px; }
-    .ll-reader :is([id], a, button) { scroll-margin-top: calc(var(--ll-header-height) + 24px); }
-    .ll-table { overflow-x: auto; margin: 24px -4px; padding: 4px; }
-    .ll-table table { margin: 0; overflow-wrap: normal; }
-    table {
-        position: relative;
-        width: 100%;
-        margin: 28px 0;
-        border-spacing: 0;
-        border-radius: 10px;
-        background: var(--panel);
-        color: var(--text);
-        font: 600 clamp(21px, 3vw, 24px)/1.25 var(--longlink-handwriting);
-        font-variant-numeric: tabular-nums;
-    }
-    thead, tr, th { position: relative; }
-    thead { --frame: var(--muted); }
-    td, th { padding: 11px clamp(12px, 2.4vw, 19.2px); text-align: start; }
-    th { font-size: clamp(23px, 3.5vw, 28px); font-weight: inherit; }
-    th:first-child { min-width: min(6em, 32vw); }
-    th:first-child:nth-last-child(2) { width: 40%; }
-    table :is(td, th) code { font: inherit; color: inherit; background: none; padding: 0; }
-    tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
-    tr + tr td:first-child::before, thead::after {
-        content: '';
-        position: absolute;
-        inset: -2px 0 auto;
-        height: 4px;
-        background: var(--frame);
-        clip-path: polygon(0 36%, 35% 50%, 100% 18%, 100% 43%, 35% 75%, 0 61%);
-        pointer-events: none;
-    }
-    tr:nth-child(odd) td:first-child::before { transform: scaleX(-1); }
-    thead::after {
-        top: calc(100% - 2px);
-        background: var(--muted);
-        opacity: .6;
-        clip-path: polygon(0 45%, 34% 0, 100% 38%, 100% 70%, 34% 92%, 0 75%);
-    }
-    footer { margin-top: 64px; font-size: 14px; line-height: 20px; }
-    .ll-pagination, .ll-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .ll-pagination a {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 5px 10px;
-        background: light-dark(#eee, #27272a);
-        border-radius: 10px;
-        color: var(--text);
-        font-weight: 500;
-        text-decoration: none;
-    }
-    .ll-pagination a:hover { background: var(--border); }
-    [rel=next] { margin-left: auto; }
-    .ll-meta { margin-top: 13px; border-top: 1px solid var(--border); padding-top: 12px; }
-    .ll-meta :is(a, button) {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        margin-left: auto;
-        padding: 0;
-        width: auto;
-        height: auto;
-        color: var(--text);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
-    .ll-meta svg { width: 12px; height: 12px; }
-    .ll-meta :is(a, button):hover { color: var(--accent); }
-    code { font: 400 15px/24px var(--longlink-mono); }
-    :not(pre) > code { background: var(--panel); color: var(--accent); padding: 2px 6px; border-radius: 4px; }
-    .ll-landing {
-        container-type: inline-size;
-        width: min(1390px, 100% - 48px);
-        margin: auto;
-        padding: clamp(88px, 11vh, 136px) 0 84px;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: clamp(60px, 11vh, 124px);
-    }
-    .ll-hero h1 {
-        margin: 0;
-        width: fit-content;
-        font-size: clamp(48px, 5.85vw, 72px);
-        font-weight: 600;
-        line-height: 1.08;
-        letter-spacing: -.055em;
-        background: linear-gradient(110deg, var(--text) 45%, var(--accent));
-        background-clip: text;
-        color: transparent;
-    }
-    .ll-hero h1 span { color: var(--accent); }
-    .ll-hero p {
-        margin: 16px 0 0;
-        text-wrap: balance;
-        color: var(--muted);
-        font-size: clamp(17px, 2vw, 20px);
-        line-height: 1.5;
-    }
-    .ll-hero .ll-command { margin-top: 28px; }
-    .ll-command {
-        --frame-mask: var(--longlink-command-border);
-        width: 100%;
-        max-width: 450px;
-    }
-    @container (min-width: 700px) {
-        .ll-landing .ll-command { width: calc((100% - 20px) / 2); }
-    }
-    @container (min-width: 1060px) {
-        .ll-landing .ll-command { width: calc((100% - 40px) / 3); }
-    }
-    .ll-command .ll-example { margin: 0; }
-    .ll-command .ll-example::before {
-        content: '';
-        position: absolute;
-        top: 23px;
-        left: 18px;
-        width: 6px;
-        height: 6px;
-        border: solid var(--accent);
-        border-width: 2px 2px 0 0;
-        transform: rotate(45deg);
-    }
-    .ll-command .ll-example button { top: 9px; right: 8px; }
-    .ll-command button svg { width: 20px; height: 20px; }
-    .ll-command pre { padding: 15px 54px 15px 40px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .ll-guides { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
-    .ll-guide {
-        flex: 1 1 340px;
-        max-width: 450px;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        padding: clamp(22px, 2vw, 32px);
-        background: radial-gradient(ellipse at 50% 32%, light-dark(#fff, #202020), var(--panel) 88%);
-        border: 1px solid light-dark(#ddd, #2b2b2b);
-        border-radius: 18px;
-        color: light-dark(#555, #bcbcbc);
-        text-wrap: pretty;
-    }
-    .ll-guide strong { font-size: 24px; letter-spacing: -.035em; line-height: 1.25; color: var(--text); }
-    .ll-guide:is(:hover, :focus-visible) { border-color: var(--muted); color: var(--text); }
-    .ll-guide > svg { width: min(100%, 264px); height: 174px; align-self: center; margin-bottom: 24px; }
-    .ll-guide > svg text { fill: currentColor; stroke: none; font: 500 14px var(--longlink-mono); }
-    @media (prefers-reduced-motion: no-preference) {
-        .ll-guide { transition: transform .2s; }
-        .ll-guide:is(:hover, :focus-visible) { transform: translateY(-3px); }
-    }
-    @media (max-width: 640px) {
-        .ll-landing { padding-block: 56px; gap: 48px; }
-        .ll-hero h1 { font-size: min(10vw, 48px); }
-        .ll-command .ll-example::before { display: none; }
-        .ll-command pre { padding-inline: 12px 48px; }
-        .ll-command code { font-size: 13px; }
-        .ll-guides { gap: 14px; }
-    }
-    @media (max-width: 340px) {
-        .ll-command code { font-size: 12px; }
-    }
-    .ll-diagram {
-        position: relative;
-        margin: 28px 0;
-        padding: 20px 4%;
-        background: var(--panel);
-        border-radius: 12px;
-    }
-    .ll-diagram > svg { position: absolute; }
-    .ll-diagram > div > svg { display: block; height: auto; margin-inline: auto; }
-    .ll-diagram .rough-node { color: var(--muted); }
-    .ll-diagram .rough-node.primary { color: var(--accent); }
-    .ll-diagram :is(.rough-node > g:not(.label), .edgePaths) { filter: var(--ll-chalk); }
-    .ll-diagram .rough-node > g:not(.label) > path { stroke: currentColor; stroke-width: 1.65px; }
-    .ll-diagram .rough-node > g:not(.label) > path:first-child:not(:last-child) {
-        stroke-width: 7px;
-        mask: linear-gradient(135deg, #000b, #0001 36% 68%, #0009), var(--longlink-hatching);
-        mask-origin: fill-box;
-        mask-composite: intersect, add;
-    }
-    .ll-diagram .flowchart :is(text, tspan) {
-        font-family: var(--longlink-handwriting) !important;
-        font-weight: 600;
-        fill: var(--text) !important;
-    }
-    .ll-diagram .primary :is(text, tspan) { fill: var(--accent) !important; }
-    .ll-diagram .edgeLabel rect { fill: var(--panel) !important; }
-    .ll-diagram .edgeLabel text { translate: 0 -18px; }
-    .ll-diagram .flowchart-link { stroke: var(--muted) !important; stroke-width: 1.8px !important; }
-    .ll-diagram marker path { fill: var(--muted) !important; stroke: var(--muted) !important; }
-    .ll-diagram .flowchart marker[id$="-pointEnd"] { overflow: visible; }
-    .ll-diagram .flowchart marker[id$="-pointEnd"] path {
-        d: path("M-9 -4 Q-3 2 5 5 Q-3 8 -8 15");
-        fill: none !important;
-        stroke-width: 2.5px !important;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
-    .ll-example { position: relative; background: var(--panel); border-radius: 8px; margin: 28px 0; }
-    .ll-example > span { position: absolute; top: 0; left: 16px; font-size: 12px; line-height: 42px; }
-    .ll-example button { position: absolute; right: 4px; top: 3px; color: var(--muted); }
-    pre { margin: 0; overflow: auto; padding: 16px; counter-reset: line; line-height: 24px; }
-    pre span { color: light-dark(var(--shiki-light, #24292e), var(--shiki-dark, #e1e4e8)); }
-    article pre { border-top: 1px solid var(--border); }
-    article .ll-example { padding-top: 42px; }
-    article .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 40px; text-align: center; color: var(--muted); }
-    .ll-frame { position: relative; }
-    .ll-example::after, table::after, .ll-frame::after {
-        content: '';
-        position: absolute;
-        inset: -4px;
-        pointer-events: none;
-        background: var(--frame);
-        mask: var(--frame-mask, var(--longlink-sketch-border)) center / 100% 100% no-repeat;
-    }
-    thead::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: 10px 10px 0 0;
-        pointer-events: none;
-        background: var(--frame);
-        mask: linear-gradient(135deg, #000b, #0001 36% 68%, #0009), var(--longlink-hatching);
-        mask-composite: intersect, add;
-    }
-    @media (max-width: 1100px) {
-        .ll-reader { grid-template-columns: 180px minmax(0, 640px); justify-content: center; }
-    }
-    @media (max-width: 800px) {
-        .ll-reader { grid-template-columns: minmax(0, 640px); padding-inline: 20px; gap: 0; }
-        .ll-reader nav { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: 8px 18px; }
-        .ll-reader nav span { margin-bottom: 4px; }
-        .ll-reader nav a { padding: 0 8px; }
-        article { padding-top: 44px; }
-    }
-    @media (max-width: 640px) {
-        & { --ll-header-height: 64px; }
-        > header { padding: 0 16px; gap: 8px; }
-        header a:first-child { font-size: 17px; }
-        .ll-search { width: 36px; padding: 10px; background: none; }
-        .ll-search span { display: none; }
+        &[data-variant='library'] {
+            --primary: var(--longlink-library);
+        }
+        &[data-variant='solution'] {
+            --primary: var(--longlink-solution);
+        }
+        &,
+        * {
+            box-sizing: border-box;
+        }
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+        a:hover,
+        [aria-current] {
+            color: var(--primary);
+        }
+        svg {
+            flex-shrink: 0;
+        }
+        svg:not([stroke-width]) {
+            stroke-width: 1.65;
+        }
+        button,
+        input {
+            background: none;
+            border: none;
+            color: inherit;
+            font: inherit;
+        }
+        button {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+        }
+        button:hover {
+            color: var(--primary);
+        }
+        button svg {
+            width: 16px;
+            height: 16px;
+        }
+        > header {
+            background-color: inherit;
+        }
+        > header:has(~ .landing) {
+            background-color: transparent;
+            backdrop-filter: blur(12px);
+        }
+        header img {
+            width: 28px;
+            max-height: 32px;
+        }
+        .search-trigger {
+            display: flex;
+            gap: 8px;
+            width: 200px;
+            height: 40px;
+            border-radius: 24px;
+            padding: 12px;
+            background: var(--muted);
+            font-size: 13px;
+            color: var(--muted-foreground);
+        }
+        dialog {
+            background: var(--muted);
+            color: inherit;
+            border: 1px solid var(--border);
+        }
+        dialog::backdrop {
+            background: #0009;
+        }
+        dialog a,
+        dialog span {
+            display: block;
+            padding: 10px;
+        }
+        h1,
+        h2,
+        h3 {
+            font-weight: 400;
+            letter-spacing: -0.04em;
+            color: var(--foreground);
+            line-height: 1.25;
+        }
+        .reader {
+            grid-template-columns: 1fr minmax(0, 640px) 1fr;
+        }
+        .reader nav {
+            max-height: calc(100dvh - var(--header-height) - 24px);
+            color: var(--muted-foreground);
+        }
+        .reader nav a {
+            border-left: 1px solid var(--border);
+        }
+        .reader nav [aria-current] {
+            border-color: var(--primary);
+        }
+        article {
+            min-width: 0;
+            color: var(--muted-foreground);
+            font-size: 18px;
+            line-height: 1.78;
+            padding: 72px 0;
+            overflow-wrap: anywhere;
+        }
+        article a {
+            color: var(--primary);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+        article h1 {
+            font-size: 40px;
+            text-align: center;
+            margin: 20px 0 32px;
+        }
+        article h1::after {
+            content: '';
+            display: block;
+            width: 48px;
+            height: 1px;
+            background: var(--muted-foreground);
+            margin: 20px auto;
+        }
+        .section-name {
+            color: var(--foreground);
+            font: 500 12px/20px var(--longlink-sans);
+        }
+        h2 {
+            font-size: 32px;
+            margin: 70px 0 16px;
+        }
+        .reader :is([id], a, button) {
+            scroll-margin-top: calc(var(--header-height) + 24px);
+        }
+        .table-scroll table {
+            margin: 0;
+            overflow-wrap: normal;
+        }
+        table {
+            position: relative;
+            width: 100%;
+            margin: 28px 0;
+            border-spacing: 0;
+            border-radius: 10px;
+            background: var(--muted);
+            color: var(--foreground);
+            font: 600 clamp(21px, 3vw, 24px)/1.25 var(--longlink-handwriting);
+            font-variant-numeric: tabular-nums;
+        }
+        thead,
+        tr,
+        th {
+            position: relative;
+        }
+        thead {
+            --frame: var(--muted-foreground);
+        }
+        td,
+        th {
+            padding: 11px clamp(12px, 2.4vw, 19.2px);
+            text-align: start;
+        }
+        th {
+            font-size: clamp(23px, 3.5vw, 28px);
+            font-weight: inherit;
+        }
+        th:first-child {
+            min-width: min(6em, 32vw);
+        }
+        th:first-child:nth-last-child(2) {
+            width: 40%;
+        }
+        table :is(td, th) code {
+            font: inherit;
+            color: inherit;
+            background: none;
+            padding: 0;
+        }
+        tbody tr:hover {
+            background: color-mix(in srgb, var(--primary) 6%, transparent);
+        }
+        tr + tr td:first-child::before,
+        thead::after {
+            content: '';
+            position: absolute;
+            inset: -2px 0 auto;
+            height: 4px;
+            background: var(--frame);
+            clip-path: polygon(0 36%, 35% 50%, 100% 18%, 100% 43%, 35% 75%, 0 61%);
+            pointer-events: none;
+        }
+        tr:nth-child(odd) td:first-child::before {
+            transform: scaleX(-1);
+        }
+        thead::after {
+            top: calc(100% - 2px);
+            background: var(--muted-foreground);
+            opacity: 0.6;
+            clip-path: polygon(0 45%, 34% 0, 100% 38%, 100% 70%, 34% 92%, 0 75%);
+        }
+        code {
+            font: 400 15px/24px var(--longlink-mono);
+        }
+        :not(pre) > code {
+            background: var(--muted);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .hero h1 {
+            margin: 0;
+            width: fit-content;
+            font-size: clamp(48px, 5.85vw, 72px);
+            font-weight: 600;
+            line-height: 1.08;
+            letter-spacing: -0.055em;
+            background: linear-gradient(110deg, var(--foreground) 45%, var(--primary));
+            background-clip: text;
+            color: transparent;
+        }
+        .hero h1 span {
+            color: var(--primary);
+        }
+        .hero p {
+            margin: 16px 0 0;
+            text-wrap: balance;
+            color: var(--muted-foreground);
+            font-size: clamp(17px, 2vw, 20px);
+            line-height: 1.5;
+        }
+        .hero .install-command {
+            margin-top: 28px;
+        }
+        .install-command {
+            --frame-mask: var(--longlink-command-border);
+        }
+        @container (min-width: 700px) {
+            .landing .install-command {
+                width: calc((100% - 20px) / 2);
+            }
+        }
+        @container (min-width: 1060px) {
+            .landing .install-command {
+                width: calc((100% - 40px) / 3);
+            }
+        }
+        .install-command .code-block::before {
+            content: '';
+            position: absolute;
+            top: 23px;
+            left: 18px;
+            width: 6px;
+            height: 6px;
+            border: solid var(--primary);
+            border-width: 2px 2px 0 0;
+            transform: rotate(45deg);
+        }
+        .install-command button svg {
+            width: 20px;
+            height: 20px;
+        }
+        .install-command pre {
+            padding: 15px 54px 15px 40px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .guide-card {
+            background: radial-gradient(ellipse at 50% 32%, var(--card), var(--muted) 88%);
+            border: 1px solid var(--border);
+            color: var(--muted-foreground);
+        }
+        .guide-card strong {
+            font-size: 24px;
+            letter-spacing: -0.035em;
+            line-height: 1.25;
+            color: var(--foreground);
+        }
+        .guide-card:is(:hover, :focus-visible) {
+            border-color: var(--muted-foreground);
+            color: var(--foreground);
+        }
+        .guide-card > svg {
+            width: min(100%, 264px);
+            height: 174px;
+            align-self: center;
+            margin-bottom: 24px;
+        }
+        .guide-card > svg text {
+            fill: currentColor;
+            stroke: none;
+            font: 500 14px var(--longlink-mono);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .guide-card {
+                transition: transform 0.2s;
+            }
+            .guide-card:is(:hover, :focus-visible) {
+                transform: translateY(-3px);
+            }
+        }
+        @media (max-width: 640px) {
+            .hero h1 {
+                font-size: min(10vw, 48px);
+            }
+            .install-command .code-block::before {
+                display: none;
+            }
+            .install-command pre {
+                padding-inline: 12px 48px;
+            }
+            .install-command code {
+                font-size: 13px;
+            }
+        }
+        @media (max-width: 340px) {
+            .install-command code {
+                font-size: 12px;
+            }
+        }
+        .diagram > div > svg {
+            display: block;
+            height: auto;
+            margin-inline: auto;
+        }
+        .diagram .rough-node {
+            color: var(--muted-foreground);
+        }
+        .diagram .rough-node.primary {
+            color: var(--primary);
+        }
+        .diagram :is(.rough-node > g:not(.label), .edgePaths) {
+            filter: var(--chalk-filter);
+        }
+        .diagram .rough-node > g:not(.label) > path {
+            stroke: currentColor;
+            stroke-width: 1.65px;
+        }
+        .diagram .rough-node > g:not(.label) > path:first-child:not(:last-child) {
+            stroke-width: 7px;
+            mask: linear-gradient(135deg, #000b, #0001 36% 68%, #0009), var(--longlink-hatching);
+            mask-origin: fill-box;
+            mask-composite: intersect, add;
+        }
+        .diagram .flowchart :is(text, tspan) {
+            font-family: var(--longlink-handwriting) !important;
+            font-weight: 600;
+            fill: var(--foreground) !important;
+        }
+        .diagram .primary :is(text, tspan) {
+            fill: var(--primary) !important;
+        }
+        .diagram .edgeLabel rect {
+            fill: var(--muted) !important;
+        }
+        .diagram .edgeLabel text {
+            translate: 0 -18px;
+        }
+        .diagram .flowchart-link {
+            stroke: var(--muted-foreground) !important;
+            stroke-width: 1.8px !important;
+        }
+        .diagram marker path {
+            fill: var(--muted-foreground) !important;
+            stroke: var(--muted-foreground) !important;
+        }
+        .diagram .flowchart marker[id$='-pointEnd'] {
+            overflow: visible;
+        }
+        .diagram .flowchart marker[id$='-pointEnd'] path {
+            d: path('M-9 -4 Q-3 2 5 5 Q-3 8 -8 15');
+            fill: none !important;
+            stroke-width: 2.5px !important;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .code-block button {
+            color: var(--muted-foreground);
+        }
+        pre {
+            margin: 0;
+            overflow: auto;
+            padding: 16px;
+            counter-reset: line;
+            line-height: 24px;
+        }
+        pre span {
+            color: light-dark(var(--shiki-light, #24292e), var(--shiki-dark, #e1e4e8));
+        }
+        article pre {
+            border-top: 1px solid var(--border);
+        }
+        article .code-block {
+            padding-top: 42px;
+        }
+        article .line::before {
+            counter-increment: line;
+            content: counter(line);
+            display: inline-block;
+            width: 40px;
+            text-align: center;
+            color: var(--muted-foreground);
+        }
+        .code-block::after,
+        table::after,
+        .diagram::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            pointer-events: none;
+            background: var(--frame);
+            mask: var(--frame-mask, var(--longlink-sketch-border)) center / 100% 100% no-repeat;
+        }
+        thead::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 10px 10px 0 0;
+            pointer-events: none;
+            background: var(--frame);
+            mask: linear-gradient(135deg, #000b, #0001 36% 68%, #0009), var(--longlink-hatching);
+            mask-composite: intersect, add;
+        }
+        @media (max-width: 1100px) {
+            .reader {
+                grid-template-columns: 180px minmax(0, 640px);
+                justify-content: center;
+            }
+        }
+        @media (max-width: 800px) {
+            .reader {
+                grid-template-columns: minmax(0, 640px);
+            }
+            .reader nav {
+                max-height: none;
+            }
+            article {
+                padding-top: 44px;
+            }
+        }
+        @media (max-width: 640px) {
+            & {
+                --header-height: 64px;
+            }
+            .search-trigger {
+                width: 36px;
+                padding: 10px;
+                background: none;
+            }
+            .search-trigger span {
+                display: none;
+            }
+        }
     }
 }

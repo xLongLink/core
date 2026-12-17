@@ -8,12 +8,12 @@ export function LandingPage(layout) {
     return (
         <DocsLayout {...layout}>
             <div aria-hidden className="pointer-events-none absolute inset-0 -z-1"
-                style={{ backgroundImage: `radial-gradient(ellipse at 75% 30%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 50%),
-                    radial-gradient(ellipse at 8% 80%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 45%)` }}
+                style={{ backgroundImage: `radial-gradient(ellipse at 75% 30%, color-mix(in srgb, var(--primary) 15%, transparent), transparent 50%),
+                    radial-gradient(ellipse at 8% 80%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 45%)` }}
             />
             {/* Adapted from xLongLink/vitetheme's Contours.vue (Apache-2.0). */}
             <svg
-                className="pointer-events-none absolute inset-0 -z-1 size-full stroke-(--accent)
+                className="pointer-events-none absolute inset-0 -z-1 size-full stroke-(--primary)
                     [mask-image:radial-gradient(ellipse_34%_28%_at_30%_30%,#0001,black)]
                     max-[641px]:opacity-45"
                 viewBox="0 0 1536 900" preserveAspectRatio="none" aria-hidden fill="none"

@@ -1,6 +1,6 @@
 {
     "name": "@xlonglink/core",
-    "version": "0.3.11",
+    "version": "0.4.0",
     "description": "LongLink brand assets, drawing tools and React documentation components.",
     "repository": {
         "type": "git",
@@ -12,16 +12,15 @@
     "files": [
         "dist/**/*.js",
         "dist/**/*.d.ts",
+        "dist/docs/utilities.css",
         "src/brand/styles.css",
-        "src/docs/styles.css",
-        "LICENSE.vitetheme"
+        "src/docs/styles.css"
     ],
     "exports": {
-        "./brand": "./dist/brand/index.js",
+        "./brand": "./dist/brand/constants.js",
         "./drawing": "./dist/drawing.js",
-        "./motion": "./dist/brand/motion.js",
         "./ink": "./dist/brand/ink.js",
-        "./react": "./dist/brand/react.js",
+        "./react": "./dist/brand/components.js",
         "./docs": "./dist/docs/components.js",
         "./vite": "./dist/vite.js",
         "./styles.css": "./src/docs/styles.css",
@@ -29,16 +28,21 @@
         "./brand/styles.css": "./src/brand/styles.css"
     },
     "scripts": {
-        "build": "tsc",
+        "format": "oxfmt --config ../.oxfmtrc.json src",
+        "lint": "oxlint --config ../.oxlintrc.json src && oxfmt --config ../.oxfmtrc.json --check src",
+        "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+        "build": "tsc && tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify",
         "prepack": "npm run build"
     },
     "dependencies": {
         "@fontsource-variable/caveat": "^5.3.1",
         "@fontsource-variable/geist": "^5.3.1",
         "@fontsource-variable/geist-mono": "^5.3.1",
+        "clsx": "^2.1.1",
         "lucide-react": "0.468.0",
         "mermaid": "^11.17.2",
-        "roughjs": "^4.6.6"
+        "roughjs": "^4.6.6",
+        "tailwind-merge": "^3.7.3"
     },
     "peerDependencies": {
         "fumadocs-mdx": "^16.1.4",
@@ -57,9 +61,13 @@
         }
     },
     "devDependencies": {
+        "@tailwindcss/cli": "^4.3.5",
         "@types/react": "^19.2.0",
         "fumadocs-mdx": "^16.1.4",
+        "oxfmt": "^0.83.0",
+        "oxlint": "^1.98.0",
         "react": "^19.2.0",
+        "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
         "vite": "^8.4.4"
     },

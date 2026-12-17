@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ChalkFilter } from '../brand/chalk.js';
+import { ChalkFilter } from '../brand/components.js';
 
 async function loadMermaid() {
     const [{ default: mermaid }] = await Promise.all([
@@ -52,20 +52,40 @@ export function Diagram({ children }: { children: ReactNode }) {
         if (!text) return;
         let active = true;
         async function render(code: string) {
-            const mermaid = await (renderer ??= loadMermaid());
+            const mermaid = await (renderer ??= loadMermaid().catch((error) => {
+                renderer = undefined;
+                throw error;
+            }));
             if (!active) return;
             const result = await mermaid.render(`diagram-${id}`, code);
             if (active) setSvg(result.svg);
         }
-        render(text).catch(() => { if (active) setSvg(''); });
-        return () => { active = false; };
+        render(text).catch(() => {
+            if (active) setSvg('');
+        });
+        return () => {
+            active = false;
+        };
     }, [id, children]);
 
-    return <>
-        <pre ref={source} hidden={!!svg}>{children}</pre>
-        {svg && <div className="ll-frame ll-diagram" style={{ '--ll-chalk': `url(#chalk-${id})` } as CSSProperties}>
-            <svg width="0" height="0" aria-hidden="true"><defs><ChalkFilter id={`chalk-${id}`} /></defs></svg>
-            <div ref={alignArrows} dangerouslySetInnerHTML={{ __html: svg }} />
-        </div>}
-    </>;
+    return (
+        <>
+            <pre ref={source} hidden={!!svg}>
+                {children}
+            </pre>
+            {svg && (
+                <div
+                    className="diagram relative my-7 rounded-xl bg-muted px-[4%] py-5"
+                    style={{ '--chalk-filter': `url(#chalk-${id})` } as CSSProperties}
+                >
+                    <svg className="absolute" width="0" height="0" aria-hidden="true">
+                        <defs>
+                            <ChalkFilter id={`chalk-${id}`} />
+                        </defs>
+                    </svg>
+                    <div ref={alignArrows} dangerouslySetInnerHTML={{ __html: svg }} />
+                </div>
+            )}
+        </>
+    );
 }

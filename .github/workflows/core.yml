@@ -24,6 +24,7 @@ jobs:
         if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./core/package.json').version")"
       - run: npm --prefix core ci
+      - run: npm --prefix core run lint
       - run: npm pack
         working-directory: core
       - run: npm --prefix docs ci

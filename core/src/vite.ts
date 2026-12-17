@@ -6,9 +6,7 @@ import { guidePath } from './docs/path.js';
 export function docs(): Plugin[] {
     let sourceRoot: string;
     return [
-        ...fumadocsMdx({
-            globalOptions: { mdxOptions: { rehypeCodeOptions: { addLanguageClass: true } } }
-        }),
+        ...fumadocsMdx({ globalOptions: { mdxOptions: { rehypeCodeOptions: { addLanguageClass: true } } } }),
         {
             name: 'longlink:static-guides',
             apply: 'build',

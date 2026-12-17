@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Moon, Sun } from 'lucide-react';
 import { createPages, Documentation } from '@xlonglink/core/docs';
 import { Logo } from '@xlonglink/core/react';
 import { LandingPage } from './src/index.jsx';
@@ -35,14 +37,47 @@ const container = document.getElementById('root');
 const root = createRoot(container);
 const routes = new Set([base, ...layout.pages.map(page => page.url)]);
 
+/** Use the system preference until the reader chooses a theme. */
+function initialTheme() {
+    try {
+        const saved = localStorage.getItem('ll-theme');
+        if (saved === 'light' || saved === 'dark') return saved;
+    } catch {
+        // Storage can be disabled.
+    }
+    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+/** Keep the selected theme across landing page and guide navigation. */
+function App({ pathname }) {
+    const [theme, setTheme] = useState(initialTheme);
+    const next = theme === 'dark' ? 'light' : 'dark';
+
+    function toggleTheme() {
+        setTheme(next);
+        try {
+            localStorage.setItem('ll-theme', next);
+        } catch {
+            // Keep the selection in memory.
+        }
+    }
+
+    const headerActions = (
+        <button type="button" aria-label={`Switch to ${next} theme`} onClick={toggleTheme}>
+            {next === 'dark' ? <Moon /> : <Sun />}
+        </button>
+    );
+    const props = { ...layout, className: theme, headerActions };
+    return pathname === base ? (
+        <LandingPage {...props} />
+    ) : (
+        <Documentation {...props} pathname={pathname} editPage={editPage} />
+    );
+}
+
 /** Reuse the mounted reader when navigating between guides. */
 function renderPage() {
-    const pathname = location.pathname.replace(/\/index\.html$/, '/');
-    root.render(
-        pathname === base
-            ? <LandingPage {...layout} />
-            : <Documentation {...layout} pathname={pathname} editPage={editPage} />
-    );
+    root.render(<App pathname={location.pathname.replace(/\/index\.html$/, '/')} />);
 }
 
 container.addEventListener('click', event => {
