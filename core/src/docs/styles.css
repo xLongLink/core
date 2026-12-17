@@ -9,6 +9,7 @@
     --border: light-dark(#ddd, #333);
     --accent: var(--ll-accent, light-dark(#43556b, #b6c6d8));
     --frame: color-mix(in srgb, var(--muted) 55%, transparent);
+    --ll-header-height: 80px;
     background: light-dark(white, black);
     color: var(--text);
     font: 400 16px/1.6 var(--longlink-sans);
@@ -27,7 +28,15 @@
     button:hover { color: var(--accent); }
     button svg { width: 16px; height: 16px; }
     header, header a, dialog div { display: flex; align-items: center; }
-    header { height: 80px; padding: 0 28px; gap: 18px; }
+    > header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        height: var(--ll-header-height);
+        padding: 0 28px;
+        gap: 18px;
+        background-color: inherit;
+    }
     header a:first-child { margin-right: auto; gap: 8px; font-weight: 600; font-size: 20px; letter-spacing: -.04em; }
     header img { width: 28px; max-height: 32px; }
     &[data-theme=light] header img { filter: invert(1); }
@@ -59,9 +68,9 @@
         display: grid;
         gap: 18px;
         position: sticky;
-        top: 24px;
+        top: var(--ll-header-height);
         align-self: start;
-        max-height: calc(100vh - 48px);
+        max-height: calc(100dvh - var(--ll-header-height) - 24px);
         overflow: auto;
         color: var(--muted);
         font-size: 14px;
@@ -82,7 +91,7 @@
     article h1::after { content: ''; display: block; width: 48px; height: 1px; background: var(--muted); margin: 20px auto; }
     .ll-section { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--text); font: 500 12px/20px var(--longlink-sans); text-transform: uppercase; letter-spacing: .08em; }
     h2 { font-size: 32px; margin: 70px 0 16px; }
-    h2, h3 { scroll-margin-top: 24px; }
+    .ll-reader :is([id], a, button) { scroll-margin-top: calc(var(--ll-header-height) + 24px); }
     .ll-table { overflow-x: auto; margin: 24px -4px; padding: 4px; }
     .ll-table table { margin: 0; overflow-wrap: normal; }
     table {
@@ -245,13 +254,14 @@
     }
     @media (max-width: 800px) {
         .ll-reader { grid-template-columns: minmax(0, 640px); padding-inline: 20px; gap: 0; }
-        .ll-reader nav { position: static; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+        .ll-reader nav { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: 8px 18px; }
         .ll-reader nav span { margin-bottom: 4px; }
         .ll-reader nav a { padding: 0 8px; }
         article { padding-top: 44px; }
     }
     @media (max-width: 640px) {
-        header { padding: 0 16px; gap: 8px; height: 64px; }
+        & { --ll-header-height: 64px; }
+        > header { padding: 0 16px; gap: 8px; }
         header a:first-child { font-size: 17px; }
         .ll-search { width: 36px; padding: 10px; background: none; }
         .ll-search span { display: none; }

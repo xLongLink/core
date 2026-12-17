@@ -1,5 +1,6 @@
 ---
 title: SVG and Canvas
+section: Brand
 icon: pencil
 order: 6
 ---

@@ -1,5 +1,6 @@
 ---
 title: React illustrations
+section: Brand
 icon: workflow
 order: 7
 ---
