@@ -59,6 +59,7 @@ Use Node.js 24 and npm. Run these commands from the repository root:
 
 ```sh
 npm --prefix core ci
+npm --prefix core test
 npm --prefix core run build
 npm --prefix docs ci
 make docs

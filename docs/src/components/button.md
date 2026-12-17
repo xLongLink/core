@@ -6,14 +6,26 @@ order: 12
 
 Trigger an action, submit a form, or reset it. Use [ButtonGroup](/components/button-group) for related actions.
 
+## Async actions
+
+Return a Promise from `onClick`. While it is pending, Button shows a spinner,
+keeps keyboard focus, and blocks repeat clicks. It becomes available again when
+the Promise settles.
+
+```jsx
+<Button onClick={() => saveOrder(order)}>Save</Button>
+```
+
 ## Example
 
 ```jsx
 function Example() {
+  const save = () => new Promise(resolve => setTimeout(resolve, 1000));
+
   return (
     <Stack gap={4}>
       <Stack direction="horizontal" gap={2} align="center" wrap="wrap">
-        <Button variant="primary">Primary</Button>
+        <Button onClick={save}>Save</Button>
         <Button variant="outline">Outline</Button>
         <Button variant="secondary">Secondary</Button>
         <Button variant="ghost">Ghost</Button>
@@ -75,4 +87,4 @@ function Example() {
 | `render` | `ReactElement \| ((props, state) => ReactElement)` | - |
 | `disabled` | `boolean` | - |
 | `focusableWhenDisabled` | `boolean` | `false` |
-| `onClick` | `(event: React.MouseEvent<HTMLButtonElement>) => void` | - |
+| `onClick` | `(event: React.MouseEvent<HTMLButtonElement>) => void \| Promise<unknown>` | - |

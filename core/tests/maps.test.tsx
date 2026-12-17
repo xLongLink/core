@@ -1,0 +1,331 @@
+import { act } from 'react';
+import * as React from 'react';
+import { withMounted } from './render';
+import userEvent from '@testing-library/user-event';
+import { it, expect, vi, beforeEach } from 'vitest';
+import { StreetMap } from '../src/views/maps/street';
+import { createExpression } from '@maplibre/maplibre-gl-style-spec';
+import { ViewMap, MapGeoJSON } from '../src/views/maps/map';
+import type { FeatureCollection, Polygon } from 'geojson';
+
+type Layer = { id: string; type: string; source: string; paint: Record<string, unknown> };
+type Source = {
+    data: FeatureCollection<Polygon, { name: string }>;
+    setData: (data: FeatureCollection<Polygon, { name: string }>) => Promise<void>;
+};
+type Listener = (event?: unknown) => void;
+type Engine = {
+    removed: boolean;
+    styles: unknown[];
+    layers: Map<string, Layer>;
+    sources: Map<string, Source>;
+    listeners: Map<string, Set<Listener>>;
+    getCenter: () => { lng: number; lat: number };
+    fire: (event: string, layer?: string, value?: unknown) => void;
+};
+
+const engines = vi.hoisted(() => ({ maps: [] as Engine[], failNext: false }));
+
+// Replace only the WebGL engine; mapcn's layer lifecycle and the application selection remain real.
+vi.mock('maplibre-gl', () => ({
+    getWorkerUrl: () => 'bundled-worker',
+    Map: class implements Engine {
+        painter = {};
+        removed = false;
+        styles: unknown[];
+        layers = new Map<string, Layer>();
+        sources = new Map<string, Source>();
+        listeners = new Map<string, Set<Listener>>();
+        canvas = document.createElement('canvas');
+        center: [number, number];
+        zoom: number;
+
+        constructor(options: { center: [number, number]; zoom: number; style: unknown }) {
+            if (engines.failNext) {
+                engines.failNext = false;
+                throw new Error('WebGL initialization failed');
+            }
+            this.center = options.center;
+            this.zoom = options.zoom;
+            this.styles = [options.style];
+            engines.maps.push(this);
+        }
+        on(event: string, layer: string | Listener, callback?: Listener) {
+            const key = typeof layer === 'string' ? `${event}:${layer}` : event;
+            const listener = typeof layer === 'string' ? callback : layer;
+            if (!listener) throw new Error('Expected map listener');
+            const listeners = this.listeners.get(key) ?? new Set<Listener>();
+            listeners.add(listener);
+            this.listeners.set(key, listeners);
+            return this;
+        }
+        off(event: string, layer: string | Listener, callback?: Listener) {
+            const key = typeof layer === 'string' ? `${event}:${layer}` : event;
+            const listener = typeof layer === 'string' ? callback : layer;
+            if (listener) this.listeners.get(key)?.delete(listener);
+            return this;
+        }
+        fire(event: string, layer?: string, value?: unknown) {
+            for (const listener of this.listeners.get(layer ? `${event}:${layer}` : event) ?? []) listener(value);
+        }
+        addSource(id: string, options: { data: Source['data'] }) {
+            const source: Source = {
+                data: options.data,
+                setData: async (data) => {
+                    source.data = data;
+                }
+            };
+            this.sources.set(id, source);
+        }
+        getSource(id: string) {
+            return this.sources.get(id);
+        }
+        removeSource(id: string) {
+            this.sources.delete(id);
+        }
+        addLayer(layer: Layer) {
+            this.layers.set(layer.id, layer);
+        }
+        getLayer(id: string) {
+            return this.layers.get(id);
+        }
+        removeLayer(id: string) {
+            this.layers.delete(id);
+        }
+        setPaintProperty(id: string, name: string, value: unknown) {
+            const layer = this.layers.get(id);
+            if (!layer) throw new Error('Expected live map layer');
+            layer.paint[name] = value;
+        }
+        getCenter() {
+            return { lng: this.center[0], lat: this.center[1] };
+        }
+        getZoom() {
+            return this.zoom;
+        }
+        getCanvas() {
+            return this.canvas;
+        }
+        easeTo(options: { center: [number, number]; zoom: number }) {
+            this.center = options.center;
+            this.zoom = options.zoom;
+        }
+        stop() {}
+        setProjection() {}
+        setStyle(style: unknown) {
+            this.styles.push(style);
+            this.fire('style.load');
+        }
+        remove() {
+            this.removed = true;
+            this.layers.clear();
+            this.sources.clear();
+            this.listeners.clear();
+        }
+    }
+}));
+
+beforeEach(() => {
+    engines.maps.length = 0;
+    engines.failNext = false;
+});
+
+const geography: Source['data'] = {
+    type: 'FeatureCollection',
+    features: [
+        {
+            type: 'Feature',
+            id: 12,
+            properties: { name: 'West' },
+            geometry: {
+                type: 'Polygon',
+                coordinates: [
+                    [
+                        [-20, 0],
+                        [-20, 20],
+                        [0, 20],
+                        [0, 0],
+                        [-20, 0]
+                    ]
+                ]
+            }
+        },
+        {
+            type: 'Feature',
+            id: 'east',
+            properties: { name: 'East' },
+            geometry: {
+                type: 'Polygon',
+                coordinates: [
+                    [
+                        [20, 0],
+                        [20, 20],
+                        [40, 20],
+                        [40, 0],
+                        [20, 0]
+                    ]
+                ]
+            }
+        },
+        {
+            type: 'Feature',
+            id: 'other',
+            properties: { name: 'Other' },
+            geometry: {
+                type: 'Polygon',
+                coordinates: [
+                    [
+                        [40, 0],
+                        [40, 20],
+                        [60, 20],
+                        [60, 0],
+                        [40, 0]
+                    ]
+                ]
+            }
+        }
+    ]
+};
+
+/** Completes the engine load while retaining the real mapcn effects. */
+async function loadMap() {
+    await vi.waitFor(() => expect(engines.maps.some((map) => !map.removed)).toBe(true));
+    const map = engines.maps.find((map) => !map.removed);
+    if (!map) throw new Error('Expected live map');
+    await act(async () => {
+        map.fire('load');
+        map.fire('style.load');
+    });
+    return map;
+}
+
+/** Finds the actual interactive layer installed by mapcn. */
+function selectionLayer(map: Engine) {
+    const layer = [...map.layers.values()].find((layer) => map.listeners.has(`click:${layer.id}`));
+    if (!layer) throw new Error('Expected interactive country layer');
+    return layer;
+}
+
+/** Evaluates the installed highlight paint through MapLibre's expression implementation. */
+function opacity(map: Engine, id: string) {
+    const expression = createExpression(selectionLayer(map).paint['fill-opacity'], 'fill-opacity');
+    if (expression.result !== 'success') throw new Error('Invalid country highlight expression');
+    const value: unknown = expression.value.evaluate({ zoom: 2 }, { type: 'Polygon', id, properties: {} });
+    if (typeof value !== 'number') throw new Error('Expected numeric country opacity');
+    return value;
+}
+
+function ThemeSelectionMap() {
+    const [selected, setSelected] = React.useState('12');
+
+    return (
+        <ViewMap center={[0, 0]} zoom={2}>
+            <MapGeoJSON
+                data={geography}
+                interactive
+                onClick={({ feature }) => setSelected(String(feature.id))}
+                fillPaint={{ 'fill-opacity': ['case', ['==', ['to-string', ['id']], selected], 1, 0.2] }}
+            />
+        </ViewMap>
+    );
+}
+
+it('falls back from document themes to the light system theme without recreating the map or losing selection', async () => {
+    // Arrange
+    const root = document.documentElement;
+    const originalClass = root.className;
+    const originalTheme = root.getAttribute('data-theme');
+    const preference = window.matchMedia('(prefers-color-scheme: dark)');
+    const matches = vi.spyOn(preference, 'matches', 'get').mockReturnValue(false);
+    const matchMedia = vi.spyOn(window, 'matchMedia').mockReturnValue(preference);
+
+    try {
+        await withMounted(<ThemeSelectionMap />, async () => {
+            await act(async () => {
+                root.className = 'dark';
+                root.dataset.theme = 'light';
+            });
+            const map = await loadMap();
+            const documentStyle = map.styles.at(-1);
+            const layer = selectionLayer(map);
+            const feature = geography.features.find((feature) => feature.id === 'east');
+            if (!feature) throw new Error('Expected East boundary');
+            await act(async () => map.fire('click', layer.id, { features: [feature], lngLat: { lng: 30, lat: 10 } }));
+            expect(opacity(map, 'east')).toBeGreaterThan(opacity(map, '12'));
+
+            // Act: class wins over data-theme; removing it reveals data-theme.
+            await act(async () => root.removeAttribute('class'));
+            const systemStyle = map.styles.at(-1);
+            expect(systemStyle).not.toBe(documentStyle);
+            await act(async () => {
+                root.dataset.theme = 'dark';
+            });
+            expect(map.styles.at(-1)).toBe(documentStyle);
+            await act(async () => root.removeAttribute('data-theme'));
+
+            // Assert
+            expect(map.styles.at(-1)).toBe(systemStyle);
+            expect(engines.maps).toEqual([map]);
+            expect(map.removed).toBe(false);
+            expect(opacity(map, 'east')).toBeGreaterThan(opacity(map, '12'));
+
+            // Act: system changes still apply after explicit themes are removed.
+            await act(async () => {
+                matches.mockReturnValue(true);
+                preference.dispatchEvent(new Event('change'));
+            });
+            expect(map.styles.at(-1)).toBe(documentStyle);
+            expect(opacity(map, 'east')).toBeGreaterThan(opacity(map, '12'));
+        });
+    } finally {
+        matches.mockRestore();
+        matchMedia.mockRestore();
+        root.className = originalClass;
+        if (originalTheme === null) root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', originalTheme);
+    }
+});
+
+it('recovers a street map resource failure without discarding sibling input', async () => {
+    const user = userEvent.setup();
+    await withMounted(
+        <>
+            <input aria-label="Location note" />
+            <StreetMap controls={false} center={[30, 10]} aria-label="Street map" />
+        </>,
+        async (output) => {
+            // Arrange
+            const note = output.querySelector('input');
+            const region = output.querySelector('[aria-label="Street map"]');
+            if (!note || !region) throw new Error('Expected street map and sibling input');
+            expect(region.querySelector('[role="status"]')?.textContent).toBe('Loading map');
+            const map = await loadMap();
+            await act(async () => user.type(note, 'East'));
+            expect(region.querySelector('[role="status"]')).toBeNull();
+
+            // Act
+            await act(async () => map.fire('error'));
+
+            // Assert
+            expect(region.querySelector('[role="alert"]')?.textContent).toContain('Unable to load map');
+            expect(map.removed).toBe(true);
+            expect(note.value).toBe('East');
+            const retry = region.querySelector('button');
+            if (!retry) throw new Error('Expected street map recovery');
+
+            // Act
+            await act(async () => user.click(retry));
+            expect(region.querySelector('[role="status"]')?.textContent).toBe('Loading map');
+            const recovered = await loadMap();
+
+            // Assert
+            expect(recovered).not.toBe(map);
+            expect(recovered.removed).toBe(false);
+            expect(recovered.getCenter()).toEqual({ lng: 30, lat: 10 });
+            expect(region.querySelector('[role="alert"]')).toBeNull();
+            expect(region.querySelector('[role="status"]')).toBeNull();
+            expect(output.querySelector('input')).toBe(note);
+            expect(note.value).toBe('East');
+        }
+    );
+});

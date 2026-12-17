@@ -1,6 +1,6 @@
 {
     "name": "@xlonglink/core",
-    "version": "0.8.0",
+    "version": "0.8.1",
     "description": "LongLink brand assets, drawing tools, React UI and documentation components.",
     "repository": {
         "type": "git",
@@ -14,6 +14,7 @@
         "dist/**/*.js",
         "dist/**/*.d.ts",
         "dist/docs/utilities.css",
+        "dist/docs/examples.json",
         "dist/ui/styles.css",
         "src/ui/tailwind.css",
         "src/ui/styles.css",
@@ -33,6 +34,7 @@
         "./ui/*": "./dist/ui/*.js",
         "./layout/*": "./dist/layout/*.js",
         "./docs": "./dist/docs/components.js",
+        "./docs/examples.json": "./dist/docs/examples.json",
         "./vite": "./dist/vite.js",
         "./styles.css": "./src/docs/styles.css",
         "./docs/styles.css": "./src/docs/styles.css",
@@ -43,10 +45,12 @@
         "./mapcn/*": "./dist/mapcn/*.js"
     },
     "scripts": {
-        "format": "oxfmt --config ../.oxfmtrc.json src",
-        "lint": "oxlint --config ../.oxlintrc.json src && oxfmt --config ../.oxfmtrc.json --check src",
+        "test": "tsc -p tests && vitest run --environment happy-dom",
+        "format": "oxfmt --config ../.oxfmtrc.json src tests",
+        "lint": "oxlint --config ../.oxlintrc.json src tests && oxfmt --config ../.oxfmtrc.json --check src tests",
         "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
         "build": "tsc && tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify && tailwindcss -i src/ui/build.css -o dist/ui/styles.css --minify",
+        "postbuild": "node scripts/examples.mjs",
         "prepack": "npm run build"
     },
     "dependencies": {
@@ -79,10 +83,10 @@
         "react-hook-form": "^7.93.0",
         "react-router": "8.5.4",
         "recharts": "^3.11.0",
+        "shiki": "^4.6.1",
         "sonner": "^2.0.8",
         "vite": "^8.4.4",
-        "zod": "^4.6.7",
-        "shiki": "^4.6.1"
+        "zod": "^4.6.7"
     },
     "peerDependenciesMeta": {
         "@hookform/resolvers": {
@@ -139,13 +143,17 @@
     },
     "devDependencies": {
         "@hookform/resolvers": "^7.0.15",
+        "@maplibre/maplibre-gl-style-spec": "^27.6.0",
         "@tailwindcss/cli": "^4.3.5",
         "@tanstack/react-query": "^5.108.7",
         "@tanstack/react-table": "9.3.1",
         "@tanstack/react-virtual": "^3.14.26",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/user-event": "^14.6.14",
         "@types/react": "^19.2.0",
         "@types/react-dom": "^19.3.0",
         "fumadocs-mdx": "^16.1.4",
+        "happy-dom": "^21.0.4",
         "maplibre-gl": "^6",
         "oxfmt": "^0.83.0",
         "oxlint": "^1.98.0",
@@ -162,6 +170,7 @@
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
         "vite": "^8.4.4",
+        "vitest": "^5.1.2",
         "zod": "^4.6.7"
     },
     "publishConfig": {
