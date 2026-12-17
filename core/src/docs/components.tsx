@@ -59,6 +59,19 @@ function groupSections<T extends { section: string }>(pages: T[]) {
     return groups;
 }
 
+export function GuideCards({ guides }: {
+    guides: readonly { href: string; title: string; description: ReactNode; illustration: ReactNode }[];
+}) {
+    return <nav className="ll-guides" aria-label="Guides">
+        {guides.map(({ href, title, description, illustration }) =>
+            <a className="ll-guide" key={href} href={href}>
+                {illustration}
+                <strong>{title}</strong>
+                {description}
+            </a>)}
+    </nav>;
+}
+
 function Table(props: ComponentProps<'table'>) {
     return <div className="ll-table"><table {...props} /></div>;
 }

@@ -4,7 +4,7 @@ import { paper } from '@xlonglink/core/ink';
 import { Hatch, Sketch, Stroke } from '@xlonglink/core/react';
 
 function sketch(artwork: ReactNode, overlay?: ReactNode) {
-    return <Sketch className="ll-art" viewBox="0 0 264 152" aria-hidden="true" overlay={overlay}>
+    return <Sketch viewBox="0 0 264 152" aria-hidden="true" overlay={overlay}>
         {artwork}
     </Sketch>;
 }

@@ -1,17 +1,4 @@
 // Adapted from xLongLink/vitetheme's Contours.vue for React (Apache-2.0).
-import type { ReactNode } from 'react';
-import { drawings } from './illustrations';
-
-export function Guide({ icon, href, title, children }: {
-    icon: keyof typeof drawings; href: string; title: string; children: ReactNode;
-}) {
-    return <a className="ll-guide" href={href}>
-        {drawings[icon]}
-        <strong>{title}</strong>
-        {children}
-    </a>;
-}
-
 export function Contours() {
     return <svg className="ll-contours" viewBox="0 0 1536 900" preserveAspectRatio="none" aria-hidden fill="none">
         {Array.from({ length: 24 }, (_, index) => {
