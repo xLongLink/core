@@ -4,20 +4,6 @@
     color: var(--accent);
 }
 
-.icon-preview {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    row-gap: 24px;
-    padding: 24px 0;
-    margin: 24px 0;
-    border-block: 1px solid var(--border);
-    font: 13px/1.5 'Geist Mono Variable', monospace;
-
-    span { display: grid; justify-items: center; gap: 8px; }
-    svg { color: var(--text); }
-    @media (max-width: 640px) { grid-template-columns: repeat(3, 1fr); }
-}
-
 .ll-docs article pre code {
     font-size: 14px;
     white-space: pre-wrap;

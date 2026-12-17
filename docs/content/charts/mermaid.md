@@ -1,5 +1,6 @@
 ---
 title: Mermaid charts
+section: Docs
 icon: workflow
 order: 8
 updated: '2026-12-17'

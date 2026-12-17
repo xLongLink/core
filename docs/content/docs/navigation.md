@@ -26,4 +26,4 @@ order: 5
 The first page in each section sets its position. Lower `order` values come first.
 Pages without `order` appear last within their section, sorted by URL.
 
-Choose an [icon for each page](/icons/sidebar).
+The default `icon` is `book`.
