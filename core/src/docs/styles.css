@@ -1,7 +1,5 @@
 /* Landing and sketch frames adapted from xLongLink/vitetheme (Apache-2.0). */
 @import '../brand/styles.css';
-@import '@fontsource-variable/geist/index.css';
-@import '@fontsource-variable/geist-mono/index.css';
 
 .ll-docs {
     color-scheme: dark;
@@ -13,7 +11,7 @@
     --frame: color-mix(in srgb, var(--muted) 55%, transparent);
     background: light-dark(white, black);
     color: var(--text);
-    font: 400 16px/1.6 'Geist Variable', sans-serif;
+    font: 400 16px/1.6 var(--longlink-sans);
     min-height: 100svh;
     isolation: isolate;
     position: relative;
@@ -82,7 +80,7 @@
     article a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
     article h1 { font-size: 40px; text-align: center; margin: 20px 0 32px; }
     article h1::after { content: ''; display: block; width: 48px; height: 1px; background: var(--muted); margin: 20px auto; }
-    .ll-section { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--text); font: 500 12px/20px 'Geist Variable', sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+    .ll-section { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--text); font: 500 12px/20px var(--longlink-sans); text-transform: uppercase; letter-spacing: .08em; }
     h2 { font-size: 32px; margin: 70px 0 16px; }
     h2, h3 { scroll-margin-top: 24px; }
     .ll-table { overflow-x: auto; margin: 24px -4px; padding: 4px; }
@@ -152,7 +150,7 @@
     }
     .ll-meta svg { width: 12px; height: 12px; }
     .ll-meta :is(a, button):hover { color: var(--accent); }
-    code { font: 400 15px/24px 'Geist Mono Variable', monospace; }
+    code { font: 400 15px/24px var(--longlink-mono); }
     :not(pre) > code { background: var(--panel); color: var(--accent); padding: 2px 6px; border-radius: 4px; }
     .ll-guides { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
     .ll-guide {
@@ -172,7 +170,7 @@
     .ll-guide strong { font-size: 24px; letter-spacing: -.035em; line-height: 1.25; color: var(--text); }
     .ll-guide:is(:hover, :focus-visible) { border-color: var(--muted); color: var(--text); }
     .ll-guide > svg { width: min(100%, 264px); height: 174px; align-self: center; margin-bottom: 24px; }
-    .ll-guide > svg text { fill: currentColor; stroke: none; font: 500 14px 'Geist Mono Variable', monospace; }
+    .ll-guide > svg text { fill: currentColor; stroke: none; font: 500 14px var(--longlink-mono); }
     @media (prefers-reduced-motion: no-preference) {
         .ll-guide { transition: transform .2s; }
         .ll-guide:is(:hover, :focus-visible) { transform: translateY(-3px); }
