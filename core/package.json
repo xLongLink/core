@@ -1,7 +1,7 @@
 {
     "name": "@xlonglink/core",
-    "version": "0.7.1",
-    "description": "LongLink brand assets, drawing tools and React documentation components.",
+    "version": "0.7.2",
+    "description": "LongLink brand assets, drawing tools, React UI and documentation components.",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/xLongLink/core.git",
@@ -14,6 +14,9 @@
         "dist/**/*.js",
         "dist/**/*.d.ts",
         "dist/docs/utilities.css",
+        "dist/ui/styles.css",
+        "src/ui/tailwind.css",
+        "src/ui/styles.css",
         "src/brand/styles.css",
         "src/docs/styles.css"
     ],
@@ -23,6 +26,10 @@
         "./drawing": "./dist/drawing.js",
         "./ink": "./dist/brand/ink.js",
         "./react": "./dist/brand/components.js",
+        "./utils": "./dist/utils.js",
+        "./ui/styles.css": "./src/ui/styles.css",
+        "./ui/tailwind.css": "./src/ui/tailwind.css",
+        "./ui/*": "./dist/ui/*.js",
         "./docs": "./dist/docs/components.js",
         "./vite": "./dist/vite.js",
         "./styles.css": "./src/docs/styles.css",
@@ -33,13 +40,15 @@
         "format": "oxfmt --config ../.oxfmtrc.json src",
         "lint": "oxlint --config ../.oxlintrc.json src && oxfmt --config ../.oxfmtrc.json --check src",
         "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
-        "build": "tsc && tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify",
+        "build": "tsc && tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify && tailwindcss -i src/ui/build.css -o dist/ui/styles.css --minify",
         "prepack": "npm run build"
     },
     "dependencies": {
+        "@base-ui/react": "^1.9.0",
         "@fontsource-variable/caveat": "^5.3.1",
         "@fontsource-variable/geist": "^5.3.1",
         "@fontsource-variable/geist-mono": "^5.3.1",
+        "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "lucide-react": "0.468.0",
         "mermaid": "^11.17.2",
@@ -49,6 +58,7 @@
     "peerDependencies": {
         "fumadocs-mdx": "^16.1.4",
         "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0",
         "vite": "^8.4.4"
     },
     "peerDependenciesMeta": {
@@ -56,6 +66,9 @@
             "optional": true
         },
         "react": {
+            "optional": true
+        },
+        "react-dom": {
             "optional": true
         },
         "vite": {
@@ -69,6 +82,8 @@
         "oxfmt": "^0.83.0",
         "oxlint": "^1.98.0",
         "react": "^19.2.0",
+        "react-dom": "^19.2.0",
+        "shadcn": "4.24.1",
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
         "vite": "^8.4.4"
