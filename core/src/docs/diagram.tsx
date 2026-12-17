@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ChalkFilter } from '../brand/chalk.js';
 
 async function loadMermaid() {
     const [{ default: mermaid }] = await Promise.all([
@@ -12,7 +13,7 @@ async function loadMermaid() {
         look: 'handDrawn',
         handDrawnSeed: 42,
         htmlLabels: false,
-        flowchart: { padding: 22, rankSpacing: 72, nodeSpacing: 20, curve: 'bumpY' },
+        flowchart: { padding: 22, rankSpacing: 72, nodeSpacing: 20, curve: 'basis' },
         theme: 'base',
         fontFamily: '"Caveat Variable", cursive',
         themeVariables: { fontSize: '24px' }
@@ -21,6 +22,25 @@ async function loadMermaid() {
 }
 
 let renderer: ReturnType<typeof loadMermaid> | undefined;
+
+function alignArrows(root: HTMLDivElement | null) {
+    if (!root) return;
+    for (const edge of root.querySelectorAll<SVGPathElement>('.flowchart-link[data-look="handDrawn"][marker-end]')) {
+        const length = edge.getTotalLength();
+        if (!length) continue;
+        // Skip retraced strokes when estimating the direction of the pen.
+        const end = edge.getPointAtLength(length);
+        for (let offset = 4; offset <= length; offset += 4) {
+            const start = edge.getPointAtLength(length - offset);
+            const dx = end.x - start.x;
+            const dy = end.y - start.y;
+            const distance = Math.hypot(dx, dy);
+            if (distance < 3) continue;
+            edge.setAttribute('d', `${edge.getAttribute('d')} l${dx / distance} ${dy / distance}`);
+            break;
+        }
+    }
+}
 
 export function Diagram({ children }: { children: ReactNode }) {
     const id = useId().replace(/\W/g, '');
@@ -43,6 +63,9 @@ export function Diagram({ children }: { children: ReactNode }) {
 
     return <>
         <pre ref={source} hidden={!!svg}>{children}</pre>
-        {svg && <div className="ll-frame ll-diagram" dangerouslySetInnerHTML={{ __html: svg }} />}
+        {svg && <div className="ll-frame ll-diagram" style={{ '--ll-chalk': `url(#chalk-${id})` } as CSSProperties}>
+            <svg width="0" height="0" aria-hidden="true"><defs><ChalkFilter id={`chalk-${id}`} /></defs></svg>
+            <div ref={alignArrows} dangerouslySetInnerHTML={{ __html: svg }} />
+        </div>}
     </>;
 }

@@ -185,23 +185,36 @@
         background: var(--panel);
         border-radius: 12px;
     }
-    .ll-diagram svg { display: block; height: auto; margin-inline: auto; }
+    .ll-diagram > svg { position: absolute; }
+    .ll-diagram > div > svg { display: block; height: auto; margin-inline: auto; }
     .ll-diagram .rough-node { color: var(--muted); }
     .ll-diagram .rough-node.primary { color: var(--accent); }
-    .ll-diagram .rough-node .label-container path { stroke: currentColor; }
-    .ll-diagram .label-container path:first-child:not(:last-child) {
+    .ll-diagram :is(.rough-node > g:not(.label), .edgePaths) { filter: var(--ll-chalk); }
+    .ll-diagram .rough-node > g:not(.label) > path { stroke: currentColor; stroke-width: 1.65px; }
+    .ll-diagram .rough-node > g:not(.label) > path:first-child:not(:last-child) {
         stroke-width: 7px;
-        mask: var(--longlink-hatching);
-        opacity: .4;
+        mask: linear-gradient(135deg, #000b, #0001 36% 68%, #0009), var(--longlink-hatching);
+        mask-origin: fill-box;
+        mask-composite: intersect, add;
     }
-    .ll-diagram .rough-node :is(text, tspan) {
+    .ll-diagram .flowchart :is(text, tspan) {
         font-family: var(--longlink-handwriting) !important;
         font-weight: 600;
         fill: var(--text) !important;
     }
     .ll-diagram .primary :is(text, tspan) { fill: var(--accent) !important; }
+    .ll-diagram .edgeLabel rect { fill: var(--panel) !important; }
+    .ll-diagram .edgeLabel text { translate: 0 -18px; }
     .ll-diagram .flowchart-link { stroke: var(--muted) !important; stroke-width: 1.8px !important; }
     .ll-diagram marker path { fill: var(--muted) !important; stroke: var(--muted) !important; }
+    .ll-diagram .flowchart marker[id$="-pointEnd"] { overflow: visible; }
+    .ll-diagram .flowchart marker[id$="-pointEnd"] path {
+        d: path("M-9 -4 Q-3 2 5 5 Q-3 8 -8 15");
+        fill: none !important;
+        stroke-width: 2.5px !important;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
     .ll-example { position: relative; background: var(--panel); border-radius: 8px; margin: 28px 0; }
     .ll-example > span { position: absolute; top: 0; left: 16px; font-size: 12px; line-height: 42px; }
     .ll-example button { position: absolute; right: 4px; top: 3px; color: var(--muted); }

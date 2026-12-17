@@ -2,6 +2,7 @@ import { useId, useMemo, type ComponentPropsWithoutRef, type ReactNode } from 'r
 import * as colors from './colors.js';
 import { draw, hatchOpacity, strokeWidth } from '../drawing.js';
 import { accent, pencil } from './ink.js';
+import { ChalkFilter } from './chalk.js';
 import { logoPaths } from './logo.js';
 import { wordmarkPath } from './wordmark.js';
 
@@ -28,10 +29,7 @@ export function Sketch({ children, overlay, ...props }: SketchProps) {
     const id = useId();
     return <svg color={pencil} strokeWidth={strokeWidth.outline} {...props}>
         <defs>
-            <filter id={`${id}-chalk`} x="-10%" y="-10%" width="120%" height="120%">
-                <feTurbulence type="fractalNoise" baseFrequency=".46" numOctaves="3" result="grain" />
-                <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
+            <ChalkFilter id={`${id}-chalk`} />
         </defs>
         <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${id}-chalk)`}>
             {children}
