@@ -4,6 +4,7 @@ import {
     useRef,
     useState,
     type ComponentProps,
+    type ComponentPropsWithoutRef,
     type ComponentType,
     type ElementType,
     type ReactNode
@@ -22,6 +23,7 @@ import {
     Heart,
     House,
     Link,
+    ListTree,
     Moon,
     Palette,
     Pencil,
@@ -237,6 +239,8 @@ interface LayoutProps {
     logo?: ReactNode;
     github?: string;
     headerActions?: ReactNode;
+    renderHeader?: (controls: ReactNode) => ReactNode;
+    link?: 'a' | ComponentType<ComponentPropsWithoutRef<'a'>>;
 }
 
 export interface DocumentationProps extends LayoutProps {
@@ -246,7 +250,7 @@ export interface DocumentationProps extends LayoutProps {
 }
 
 // # Search
-function SearchDocs({ pages }: Pick<LayoutProps, 'pages'>) {
+export function SearchDocs({ pages, link: PageLink = 'a' }: Pick<LayoutProps, 'pages' | 'link'>) {
     const dialog = useRef<HTMLDialogElement>(null);
     const [query, setQuery] = useState<string | null>(null);
     const term = query?.trim().toLowerCase();
@@ -262,7 +266,7 @@ function SearchDocs({ pages }: Pick<LayoutProps, 'pages'>) {
                 <span>Search docs</span>
             </button>
             <dialog
-                className="mt-[12vh] w-[min(540px,92vw)] rounded-xl"
+                className="mx-auto mt-[12vh] max-h-[80dvh] w-[min(540px,92vw)] rounded-xl"
                 ref={dialog}
                 aria-label="Search docs"
                 onClose={() => setQuery(null)}
@@ -283,9 +287,9 @@ function SearchDocs({ pages }: Pick<LayoutProps, 'pages'>) {
                 </div>
                 {query !== null &&
                     matches.map((item) => (
-                        <a key={item.url} href={item.url}>
+                        <PageLink key={item.url} href={item.url} onClick={() => dialog.current?.close()}>
                             {item.frontmatter.title}
-                        </a>
+                        </PageLink>
                     ))}
                 {query !== null && !matches.length && <span role="status">No results</span>}
             </dialog>
@@ -300,34 +304,45 @@ export function DocsLayout({
     logo,
     github,
     headerActions,
+    renderHeader,
+    link: PageLink = 'a',
     variant = 'platform',
     children,
     className
 }: LayoutProps & { children: ReactNode }) {
+    const controls = (
+        <div className="docs-controls flex items-center gap-2">
+            <SearchDocs pages={pages} link={PageLink} />
+            {headerActions}
+        </div>
+    );
     return (
         <div className={cn('documentation', className)} data-variant={variant}>
-            <header className="sticky top-0 z-1 flex h-(--header-height) items-center gap-4.5 px-7 max-[641px]:gap-2 max-[641px]:px-4">
-                <a
-                    className="mr-auto flex items-center gap-2 text-[20px] font-semibold tracking-[-.04em] max-[641px]:text-[17px]"
-                    href={home?.href ?? pages[0]?.url ?? '/'}
-                >
-                    {logo}
-                    {home?.title ?? 'Documentation'}
-                </a>
-                <SearchDocs pages={pages} />
-                {github && (
-                    <a
-                        className="flex items-center"
-                        href={github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="GitHub (opens in a new tab)"
+            {renderHeader ? (
+                renderHeader(controls)
+            ) : (
+                <header className="sticky top-0 z-1 flex h-(--header-height) items-center gap-4.5 px-7 max-[641px]:gap-2 max-[641px]:px-4">
+                    <PageLink
+                        className="mr-auto flex items-center gap-2 text-[20px] font-semibold tracking-[-.04em] max-[641px]:text-[17px]"
+                        href={home?.href ?? pages[0]?.url ?? '/'}
                     >
-                        <Github size={20} />
-                    </a>
-                )}
-                {headerActions}
-            </header>
+                        {logo}
+                        {home?.title ?? 'Documentation'}
+                    </PageLink>
+                    {controls}
+                    {github && (
+                        <a
+                            className="flex items-center"
+                            href={github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="GitHub (opens in a new tab)"
+                        >
+                            <Github size={20} />
+                        </a>
+                    )}
+                </header>
+            )}
             {children}
         </div>
     );
@@ -335,11 +350,29 @@ export function DocsLayout({
 
 // # Reader
 export function Documentation({ pathname, components, editPage, ...layout }: DocumentationProps) {
-    const { pages } = layout;
+    const { pages, link } = layout;
     const url = pathname.replace(/\/index\.html$|\.html$|\/+$/, '') || '/';
     const index = pages.findIndex((page) => page.url === url);
+    const [menuPage, setMenuPage] = useState<string>();
+    const open = menuPage === url;
+    const actions = (
+        <>
+            {layout.headerActions}
+            {index !== -1 && (
+                <button
+                    type="button"
+                    className="docs-menu"
+                    aria-label="Documentation navigation"
+                    aria-expanded={open}
+                    onClick={() => setMenuPage(open ? undefined : url)}
+                >
+                    {open ? <X /> : <ListTree />}
+                </button>
+            )}
+        </>
+    );
     return (
-        <DocsLayout {...layout}>
+        <DocsLayout {...layout} headerActions={actions}>
             {index === -1 ? (
                 <main>
                     <article>
@@ -347,7 +380,15 @@ export function Documentation({ pathname, components, editPage, ...layout }: Doc
                     </article>
                 </main>
             ) : (
-                <Reader pages={pages} index={index} components={components} editPage={editPage} />
+                <Reader
+                    pages={pages}
+                    index={index}
+                    link={link}
+                    components={components}
+                    editPage={editPage}
+                    open={open}
+                    onNavigate={() => setMenuPage(undefined)}
+                />
             )}
         </DocsLayout>
     );
@@ -358,20 +399,23 @@ function PageIcon({ icon, size = 16 }: { icon?: keyof typeof sidebarIcons; size?
     return <Icon size={size} aria-hidden />;
 }
 
-function Sidebar({ pages, index }: Pick<LayoutProps, 'pages'> & { index: number }) {
+type NavigationProps = Pick<LayoutProps, 'pages' | 'link'> & { index: number; open: boolean; onNavigate: () => void };
+
+function Sidebar({ pages, index, link: PageLink = 'a', open, onNavigate }: NavigationProps) {
     const sections = [];
     let links = [];
     for (const [i, item] of pages.entries()) {
         links.push(
-            <a
+            <PageLink
                 className="flex min-h-8 items-center gap-2 pl-3.5 max-[801px]:px-2"
+                onClick={onNavigate}
                 key={item.url}
                 href={item.url}
                 aria-current={i === index ? 'page' : undefined}
             >
                 <PageIcon icon={item.frontmatter.icon} />
                 {item.frontmatter.title}
-            </a>
+            </PageLink>
         );
         const { section } = item;
         if (pages[i + 1]?.section === section) continue;
@@ -385,7 +429,10 @@ function Sidebar({ pages, index }: Pick<LayoutProps, 'pages'> & { index: number 
     }
     return (
         <nav
-            className="sticky top-(--header-height) grid gap-4.5 self-start overflow-auto text-[14px] max-[801px]:static max-[801px]:flex max-[801px]:flex-wrap max-[801px]:gap-y-2"
+            className={cn(
+                'sticky top-(--header-height) grid gap-4.5 self-start overflow-auto text-[14px] max-[801px]:flex-wrap max-[801px]:gap-y-2',
+                open ? 'max-[801px]:flex' : 'max-[801px]:hidden'
+            )}
             aria-label="Documentation"
         >
             {sections}
@@ -401,9 +448,13 @@ const editLink =
 function Reader({
     pages,
     index,
+    link,
+    open,
+    onNavigate,
     components,
     editPage
-}: Pick<DocumentationProps, 'pages' | 'components' | 'editPage'> & { index: number }) {
+}: NavigationProps & Pick<DocumentationProps, 'components' | 'editPage'>) {
+    const PageLink = link ?? 'a';
     const page = pages[index];
     const { default: Content, frontmatter } = page;
     const previous = pages[index - 1];
@@ -427,7 +478,7 @@ function Reader({
     }, [page.url]);
     return (
         <main className="reader grid gap-10 px-7 max-[801px]:gap-0 max-[801px]:px-5">
-            <Sidebar pages={pages} index={index} />
+            <Sidebar pages={pages} index={index} link={link} open={open} onNavigate={onNavigate} />
             <article key={page.url}>
                 <div className="section-name flex items-center justify-center gap-2.5 uppercase tracking-[.08em]">
                     <PageIcon icon={frontmatter.icon} size={18} />
@@ -435,28 +486,28 @@ function Reader({
                 </div>
                 <h1>{frontmatter.title}</h1>
                 {frontmatter.description && <p>{frontmatter.description}</p>}
-                <Content components={{ pre: CodeBlock, table: Table, ...components }} />
+                <Content components={{ pre: CodeBlock, table: Table, a: PageLink, ...components }} />
                 <footer className="mt-16 text-[14px] leading-5">
                     <div className="flex flex-wrap items-center gap-3">
                         {previous && (
-                            <a
+                            <PageLink
                                 className={pageLink}
                                 href={previous.url}
                                 rel="prev"
                                 aria-label={`Previous: ${previous.frontmatter.title}`}
                             >
                                 <ArrowLeft size={16} aria-hidden /> Previous
-                            </a>
+                            </PageLink>
                         )}
                         {next && (
-                            <a
+                            <PageLink
                                 className={`${pageLink} ml-auto`}
                                 href={next.url}
                                 rel="next"
                                 aria-label={`Next: ${next.frontmatter.title}`}
                             >
                                 Next <ArrowRight size={16} aria-hidden />
-                            </a>
+                            </PageLink>
                         )}
                     </div>
                     {(updated || edit) && (

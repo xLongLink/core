@@ -20,7 +20,9 @@
         &[data-variant='solution'] {
             --primary: var(--longlink-solution);
         }
-        &,
+    }
+    @scope (.documentation, .docs-controls) to ([data-docs-unstyled]) {
+        :scope,
         * {
             box-sizing: border-box;
         }
@@ -59,10 +61,10 @@
             width: 16px;
             height: 16px;
         }
-        > header {
+        :scope > header {
             background-color: inherit;
         }
-        > header:has(~ .landing) {
+        :scope > header:has(~ .landing) {
             background-color: transparent;
             backdrop-filter: blur(12px);
         }
@@ -80,6 +82,9 @@
             background: var(--muted);
             font-size: 13px;
             color: var(--muted-foreground);
+        }
+        .docs-menu {
+            display: none;
         }
         dialog {
             background: var(--muted);
@@ -103,16 +108,17 @@
             line-height: 1.25;
         }
         .reader {
+            min-height: calc(100dvh - var(--header-height));
             grid-template-columns: 1fr minmax(0, 640px) 1fr;
         }
-        .reader nav {
+        .reader > nav {
             max-height: calc(100dvh - var(--header-height) - 24px);
             color: var(--muted-foreground);
         }
-        .reader nav a {
+        .reader > nav a {
             border-left: 1px solid var(--border);
         }
-        .reader nav [aria-current] {
+        .reader > nav [aria-current] {
             border-color: var(--primary);
         }
         article {
@@ -127,6 +133,13 @@
             color: var(--primary);
             text-decoration: underline;
             text-underline-offset: 4px;
+        }
+        article :is(p, ul, ol) {
+            margin-block: revert;
+        }
+        article :is(ul, ol) {
+            padding-inline-start: revert;
+            list-style: revert;
         }
         article h1 {
             font-size: 40px;
@@ -450,15 +463,19 @@
             .reader {
                 grid-template-columns: minmax(0, 640px);
             }
-            .reader nav {
-                max-height: none;
+            .docs-menu {
+                display: grid;
+            }
+            .reader > nav {
+                z-index: 1;
+                background: var(--background);
             }
             article {
                 padding-top: 44px;
             }
         }
         @media (max-width: 640px) {
-            & {
+            :scope.documentation {
                 --header-height: 64px;
             }
             .search-trigger {

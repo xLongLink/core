@@ -12,6 +12,6 @@
     --font-weight-medium: 500;
 }
 
-:where(.documentation) {
+@scope (.documentation, .docs-controls) to ([data-docs-unstyled]) {
     @tailwind utilities source(none);
 }

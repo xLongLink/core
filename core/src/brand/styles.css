@@ -3,7 +3,7 @@
 @import '@fontsource-variable/caveat/index.css';
 
 @layer theme {
-    :where(:root) {
+    :where(:root, [data-theme-scope='longlink']) {
         --background: light-dark(white, black);
         --foreground: light-dark(#181818, #f7f7f7);
         --muted: light-dark(#f6f6f6, #101010);
