@@ -16,7 +16,7 @@ export function LandingPage(layout) {
                 <svg
                     className="pointer-events-none absolute inset-0 -z-1 size-full stroke-(--accent)
                         [mask-image:radial-gradient(ellipse_34%_28%_at_30%_30%,#0001,black)]
-                        max-[641px]:h-[700px] max-[641px]:opacity-45"
+                        max-[641px]:opacity-45"
                     viewBox="0 0 1536 900" preserveAspectRatio="none" aria-hidden fill="none"
                 >
                     <path opacity=".22" d="M-20 364C320 689 570 645 875 341S1170 53 1560 244
