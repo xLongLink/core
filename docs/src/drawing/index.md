@@ -8,7 +8,7 @@ order: 6
 Pass SVG path data to `draw`. Use the returned paths in SVG or Canvas.
 The same input produces the same strokes on every frame.
 
-```ts
+```js
 import { draw, hatchOpacity, strokeWidth } from '@xlonglink/core/drawing';
 import { chalk } from '@xlonglink/core/brand';
 

@@ -8,7 +8,7 @@ order: 5
 
 The logo, wordmark and loaders inherit the text color. Set `color` to override it.
 
-```tsx
+```jsx
 import { Loader, Logo, Wordmark } from '@xlonglink/core/react';
 
 <>
@@ -26,7 +26,7 @@ Both show a static logo when reduced motion is enabled.
 
 Use `logoPaths` to draw or animate the four pieces in a 256 × 256 coordinate system.
 
-```ts
+```js
 import { logoPaths } from '@xlonglink/core/brand';
 
 const pieces = logoPaths.map(path => new Path2D(path));

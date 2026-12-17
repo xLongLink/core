@@ -10,7 +10,7 @@ Use `Hatch` for shading and `Stroke` for lines and accents.
 Use `fill={paper}` from `@xlonglink/core/ink` to cover shapes underneath a stroke.
 Pass text as `overlay` to keep it sharp.
 
-```tsx
+```jsx
 import { Sketch, Hatch, Stroke } from '@xlonglink/core/react';
 
 export function Note() {

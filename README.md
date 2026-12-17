@@ -6,10 +6,10 @@ npm install @xlonglink/core
 
 | Import | Purpose |
 | --- | --- |
-| [`@xlonglink/core/brand`](docs/content/brand/index.md) | Colors and typography |
+| [`@xlonglink/core/brand`](docs/src/brand/index.md) | Colors and typography |
 | `@xlonglink/core/drawing` | Hand-drawn SVG and Canvas paths |
 | `@xlonglink/core/react` | React illustrations |
-| [`@xlonglink/core/docs`](docs/content/docs/index.md) | Embeddable React documentation |
+| [`@xlonglink/core/docs`](docs/src/docs/index.md) | Embeddable React documentation |
 | `@xlonglink/core/brand/styles.css` | Brand styles |
 | `@xlonglink/core/docs/styles.css` | Documentation styles, including brand styles |
 
@@ -24,8 +24,13 @@ npm --prefix docs ci
 make docs
 ```
 
-The [React example](docs/README.md) links to the local build. Edit pages in `docs/content`.
-Run `npm --prefix core run build` after changing Core. Run `npm --prefix docs run build` to build the example.
+Open http://localhost:5173. Edit the landing page in `docs/src/index.jsx` and the Markdown or MDX guides in `docs/src/`.
+
+The [React example](docs/) uses the local Core build. Run `npm --prefix core run build` after changing Core.
+Run `npm --prefix docs run build` to generate the site in `docs/dist/`.
+
+To use the example outside this repository, replace `file:../core` in `docs/package.json` with a released version or a local tarball path.
+Run `npm install` in `docs/` to update the lockfile.
 
 ## Install locally
 

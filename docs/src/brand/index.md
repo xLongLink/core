@@ -6,7 +6,7 @@ order: 4
 
 Import colors by name from `@xlonglink/core/brand`.
 
-```ts
+```js
 import { amber, chalk } from '@xlonglink/core/brand';
 ```
 
@@ -28,6 +28,6 @@ code { font-family: var(--longlink-mono); }
 
 For Canvas or other JavaScript APIs, import the font family names:
 
-```ts
+```js
 import { sans, mono, handwriting } from '@xlonglink/core/brand';
 ```
