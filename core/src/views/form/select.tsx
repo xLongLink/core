@@ -1,6 +1,6 @@
 import { FieldFrame } from './field.js';
 import { bindField } from './binding.js';
-import type * as fields from './fields.js';
+import * as fields from './fields.js';
 import type { ComponentProps } from 'react';
 import * as select from '../../ui/select.js';
 import type { Select as SelectPrimitive } from '@base-ui/react/select';
@@ -8,19 +8,11 @@ import type { Select as SelectPrimitive } from '@base-ui/react/select';
 /** Owns select composition while preserving single and multiple selection contracts. */
 function SelectControl<Multiple extends boolean = false>({
     options,
-    label,
-    description,
-    error,
-    id,
     placeholder,
     size,
     ref,
     onBlur,
     onFocus,
-    'aria-label': ariaLabel,
-    'aria-labelledby': labelledBy,
-    'aria-describedby': describedBy,
-    'aria-invalid': invalid,
     ...props
 }: fields.FieldProps &
     Pick<
@@ -41,25 +33,13 @@ function SelectControl<Multiple extends boolean = false>({
         options: readonly fields.FormOption[];
         placeholder?: string;
     }) {
+    const { field, control } = fields.splitFieldProps(props);
     return (
-        <FieldFrame
-            field={{
-                id,
-                label,
-                description,
-                error,
-                'aria-label': ariaLabel,
-                'aria-labelledby': labelledBy,
-                'aria-describedby': describedBy,
-                'aria-invalid': invalid
-            }}
-            disabled={props.disabled}
-            form={props.form}
-        >
-            {(field) => (
-                <select.Select {...props} items={options}>
+        <FieldFrame field={field} disabled={props.disabled} form={props.form}>
+            {(attributes) => (
+                <select.Select {...control} items={options}>
                     <select.SelectTrigger
-                        {...field}
+                        {...attributes}
                         ref={ref}
                         onBlur={onBlur}
                         onFocus={onFocus}

@@ -3,7 +3,6 @@ import { Progress as ProgressPrimitive } from '@base-ui/react/progress';
 
 /** Displays progress with an optional label and formatted or custom value. */
 export function Progress({
-    value,
     label,
     showValue = false,
     valueText,
@@ -14,12 +13,7 @@ export function Progress({
     valueText?: ReactNode;
 }) {
     return (
-        <ProgressPrimitive.Root
-            value={value}
-            data-slot="progress"
-            className="flex w-full flex-wrap gap-x-3 gap-y-1"
-            {...props}
-        >
+        <ProgressPrimitive.Root data-slot="progress" className="flex w-full flex-wrap gap-x-3 gap-y-1" {...props}>
             {label != null && (
                 <ProgressPrimitive.Label data-slot="progress-label" className="text-sm font-medium">
                     {label}

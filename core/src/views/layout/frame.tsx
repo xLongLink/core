@@ -18,24 +18,20 @@ export function Frame({
     footer?: ReactNode;
     padding?: 'default' | 'none';
 }) {
+    const hasHeading = title != null || description != null;
+
     return (
         <frame.Frame {...props} spacing={spacing} className="min-w-0" style={undefined}>
-            {(title != null || description != null || action != null) && (
+            {(hasHeading || action != null) && (
                 <frame.FrameHeader className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
-                    {(title != null || description != null) && (
+                    {hasHeading && (
                         <div className="min-w-0">
                             {title != null && <frame.FrameTitle>{title}</frame.FrameTitle>}
                             {description != null && <frame.FrameDescription>{description}</frame.FrameDescription>}
                         </div>
                     )}
                     {action != null && (
-                        <div
-                            className={
-                                title == null && description == null ? 'col-span-2 min-w-0' : 'min-w-0 justify-self-end'
-                            }
-                        >
-                            {action}
-                        </div>
+                        <div className={hasHeading ? 'min-w-0 justify-self-end' : 'col-span-2 min-w-0'}>{action}</div>
                     )}
                 </frame.FrameHeader>
             )}

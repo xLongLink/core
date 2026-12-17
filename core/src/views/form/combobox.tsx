@@ -1,6 +1,6 @@
 import { FieldFrame } from './field.js';
 import { bindField } from './binding.js';
-import type * as fields from './fields.js';
+import * as fields from './fields.js';
 import { useRef, type ComponentProps } from 'react';
 import * as combobox from '../../ui/combobox.js';
 import type { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
@@ -8,19 +8,11 @@ import type { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 /** Keeps search, keyboard selection, and chips inside a single options-based control. */
 function ComboboxControl<Multiple extends boolean = false>({
     options,
-    label,
-    description,
-    error,
-    id,
     placeholder,
     emptyText = 'No results',
     ref,
     onBlur,
     onFocus,
-    'aria-label': ariaLabel,
-    'aria-labelledby': labelledBy,
-    'aria-describedby': describedBy,
-    'aria-invalid': invalid,
     ...props
 }: fields.FieldProps &
     Pick<
@@ -45,6 +37,7 @@ function ComboboxControl<Multiple extends boolean = false>({
         emptyText?: string;
     }) {
     const anchor = useRef<HTMLDivElement | null>(null);
+    const { field, control } = fields.splitFieldProps(props);
 
     // Keep the first option authoritative when values repeat.
     const optionsByValue = new Map<string, fields.FormOption>();
@@ -53,23 +46,10 @@ function ComboboxControl<Multiple extends boolean = false>({
     }
 
     return (
-        <FieldFrame
-            field={{
-                id,
-                label,
-                description,
-                error,
-                'aria-label': ariaLabel,
-                'aria-labelledby': labelledBy,
-                'aria-describedby': describedBy,
-                'aria-invalid': invalid
-            }}
-            disabled={props.disabled}
-            form={props.form}
-        >
-            {(field) => (
+        <FieldFrame field={field} disabled={props.disabled} form={props.form}>
+            {(attributes) => (
                 <combobox.Combobox
-                    {...props}
+                    {...control}
                     items={options.map((option) => option.value)}
                     itemToStringLabel={(value) => optionsByValue.get(value)?.label ?? value}
                 >
@@ -89,7 +69,7 @@ function ComboboxControl<Multiple extends boolean = false>({
                                             );
                                         })}
                                         <combobox.ComboboxChipsInput
-                                            {...field}
+                                            {...attributes}
                                             ref={ref}
                                             onBlur={onBlur}
                                             onFocus={onFocus}
@@ -103,7 +83,7 @@ function ComboboxControl<Multiple extends boolean = false>({
                     ) : (
                         <combobox.ComboboxInput
                             showClear
-                            {...field}
+                            {...attributes}
                             ref={ref}
                             onBlur={onBlur}
                             onFocus={onFocus}

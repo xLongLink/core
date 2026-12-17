@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { FieldFrame } from './field.js';
 import { bindField } from './binding.js';
-import type * as fields from './fields.js';
+import * as fields from './fields.js';
 import { FieldLabel } from '../../ui/field.js';
 import * as radio from '../../ui/radio-group.js';
 import type { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group';
@@ -9,9 +9,6 @@ import type { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-gro
 /** Builds a named radio group from string options with independent option labels. */
 function RadioGroupControl({
     options,
-    label,
-    description,
-    error,
     ref,
     ...props
 }: fields.FieldProps &
@@ -20,13 +17,14 @@ function RadioGroupControl({
         ref?: RadioGroupPrimitive.Props<string>['inputRef'];
     }) {
     const optionId = useId();
+    const { field, control } = fields.splitFieldProps(props);
 
     return (
-        <FieldFrame field={{ ...props, label, description, error }} disabled={props.disabled} form={props.form} group>
-            {(field) => (
+        <FieldFrame field={field} disabled={props.disabled} form={props.form} group>
+            {(attributes) => (
                 <radio.RadioGroup
-                    {...props}
-                    {...field}
+                    {...control}
+                    {...attributes}
                     inputRef={ref}
                     className={undefined}
                     style={undefined}
@@ -42,7 +40,7 @@ function RadioGroupControl({
                                 id={`${optionId}-${index}`}
                                 value={option.value}
                                 disabled={option.disabled}
-                                aria-invalid={field['aria-invalid']}
+                                aria-invalid={attributes['aria-invalid']}
                             />
                             {option.label}
                         </FieldLabel>

@@ -1,25 +1,25 @@
 import { FieldFrame } from './field.js';
 import { bindField } from './binding.js';
-import type * as fields from './fields.js';
+import * as fields from './fields.js';
 import type { ComponentProps } from 'react';
 import * as checkbox from '../../ui/checkbox.js';
 
 /** Keeps checked state and native form participation inside the installed checkbox. */
-function CheckboxControl({
-    label,
-    description,
-    error,
-    ...props
-}: Omit<ComponentProps<typeof checkbox.Checkbox>, 'children' | 'className' | 'style' | 'render'> & fields.FieldProps) {
+function CheckboxControl(
+    props: Omit<ComponentProps<typeof checkbox.Checkbox>, 'children' | 'className' | 'style' | 'render'> &
+        fields.FieldProps
+) {
+    const { field, control } = fields.splitFieldProps(props);
     return (
-        <FieldFrame
-            field={{ ...props, label, description, error }}
-            disabled={props.disabled}
-            form={props.form}
-            horizontal
-        >
-            {(field) => (
-                <checkbox.Checkbox {...props} {...field} className={undefined} style={undefined} render={undefined} />
+        <FieldFrame field={field} disabled={props.disabled} form={props.form} horizontal>
+            {(attributes) => (
+                <checkbox.Checkbox
+                    {...control}
+                    {...attributes}
+                    className={undefined}
+                    style={undefined}
+                    render={undefined}
+                />
             )}
         </FieldFrame>
     );

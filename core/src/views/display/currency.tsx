@@ -5,7 +5,6 @@ export function Currency({
     value,
     currency,
     locale,
-    className,
     ...props
 }: Omit<ComponentPropsWithoutRef<'span'>, 'children'> & {
     /** Amount to format in currency units. */
@@ -16,7 +15,7 @@ export function Currency({
     locale?: string;
 }) {
     return (
-        <span data-slot="currency" {...props} className={className}>
+        <span data-slot="currency" {...props}>
             {new Intl.NumberFormat(locale, { style: 'currency', currency }).format(value)}
         </span>
     );
