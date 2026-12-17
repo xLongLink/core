@@ -1,6 +1,6 @@
 {
     "name": "@xlonglink/core",
-    "version": "0.3.6",
+    "version": "0.3.7",
     "description": "LongLink brand assets, drawing tools and React documentation components.",
     "repository": {
         "type": "git",
@@ -19,6 +19,7 @@
     "exports": {
         "./brand": "./dist/brand/index.js",
         "./drawing": "./dist/drawing.js",
+        "./motion": "./dist/brand/motion.js",
         "./ink": "./dist/brand/ink.js",
         "./react": "./dist/brand/react.js",
         "./docs": "./dist/docs/components.js",

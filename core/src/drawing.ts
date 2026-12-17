@@ -6,6 +6,15 @@ const pen = (rough as unknown as typeof rough.default).generator();
 export const strokeWidth = { outline: 1.65, accent: 3, hatch: 0.9 } as const;
 export const hatchOpacity = 0.6;
 
+export function pencilPaths() {
+    return Array.from({ length: 17 }, (_, i) => {
+        const line = pen.line(0, 0, 400, 0, {
+            roughness: 2.1, bowing: 1.45, seed: 291 + 47 * i, preserveVertices: true
+        });
+        return pen.opsToPath(line.sets[0]);
+    });
+}
+
 /** Convert SVG path data into repeatable paths for SVG or Canvas Path2D. */
 export function draw(d: string, mode: 'stroke' | 'hatch' | 'icon' = 'stroke') {
     const { sets } = pen.path(d, {
