@@ -8,6 +8,13 @@ import './style.css';
 
 const github = 'https://github.com/xLongLink/core';
 const base = import.meta.env.BASE_URL;
+
+/** Resolve root-relative Markdown links under the deployed site path. */
+function GuideLink({ href, ...props }) {
+    const internal = href?.startsWith('/') && !href.startsWith('//');
+    return <a {...props} href={internal ? base + href.slice(1) : href} />;
+}
+
 const files = import.meta.glob('./**/*.{md,mdx}', { base: './src', eager: true });
 const layout = {
     pages: createPages(files, base),
@@ -71,7 +78,7 @@ function App({ pathname }) {
     return pathname === base ? (
         <LandingPage {...props} />
     ) : (
-        <Documentation {...props} pathname={pathname} editPage={editPage} />
+        <Documentation {...props} pathname={pathname} editPage={editPage} components={{ a: GuideLink }} />
     );
 }
 
