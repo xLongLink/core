@@ -119,11 +119,14 @@
             grid-template-columns: 1fr minmax(0, 640px) 1fr;
         }
         .reader > nav {
+            max-width: 240px;
             max-height: calc(100dvh - var(--header-height) - 24px);
+            scrollbar-width: none;
             color: var(--muted-foreground);
         }
         .reader > nav a {
             border-left: 1px solid var(--border);
+            outline-offset: -2px;
         }
         .reader > nav [aria-current] {
             border-color: var(--primary);
@@ -445,6 +448,7 @@
                 display: grid;
             }
             .reader > nav {
+                max-width: none;
                 z-index: 1;
                 background: var(--background);
             }
