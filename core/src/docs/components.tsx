@@ -3,6 +3,7 @@ import {
     ArrowLeft, ArrowRight, Bell, BookOpen, Check, Clipboard, ExternalLink, FileText, Folder, Github, Heart,
     House, Link, Moon, Palette, Pencil, Search, Settings, Star, Sun, Terminal, Type, Workflow, X
 } from 'lucide-react';
+import { Diagram } from './diagram.js';
 
 export const sidebarIcons = {
     bell: Bell, book: BookOpen, file: FileText, folder: Folder, heart: Heart, house: House,
@@ -63,7 +64,7 @@ function Table(props: ComponentProps<'table'>) {
 }
 
 export function CodeBlock({ children, ...props }: ComponentProps<'pre'>) {
-    const classes = isValidElement<ComponentProps<'code'>>(children) ? children.props.className : props.className;
+    const classes = (isValidElement<ComponentProps<'code'>>(children) && children.props.className) || props.className;
     const language = classes?.match(/\blanguage-(\S+)/)?.[1];
     const block = useRef<HTMLPreElement>(null);
     const [status, setStatus] = useState('Copy');
@@ -84,6 +85,7 @@ export function CodeBlock({ children, ...props }: ComponentProps<'pre'>) {
         window.clearTimeout(reset.current);
         reset.current = window.setTimeout(() => setStatus('Copy'), 2000);
     }
+    if (language === 'mermaid') return <Diagram>{children}</Diagram>;
     return <div className="ll-example">
         {language && <span>{language}</span>}
         <button type="button" onClick={copy} aria-label={status} title={status}>

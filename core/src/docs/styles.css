@@ -154,6 +154,30 @@
     .ll-meta :is(a, button):hover { color: var(--accent); }
     code { font: 400 15px/24px 'Geist Mono Variable', monospace; }
     :not(pre) > code { background: var(--panel); color: var(--accent); padding: 2px 6px; border-radius: 4px; }
+    .ll-diagram {
+        position: relative;
+        margin: 28px 0;
+        padding: 20px 4%;
+        background: var(--panel);
+        border-radius: 12px;
+    }
+    .ll-diagram svg { display: block; height: auto; margin-inline: auto; }
+    .ll-diagram .rough-node { color: var(--muted); }
+    .ll-diagram .rough-node.primary { color: var(--accent); }
+    .ll-diagram .rough-node .label-container path { stroke: currentColor; }
+    .ll-diagram .label-container path:first-child:not(:last-child) {
+        stroke-width: 7px;
+        mask: var(--longlink-hatching);
+        opacity: .4;
+    }
+    .ll-diagram .rough-node :is(text, tspan) {
+        font-family: var(--longlink-handwriting) !important;
+        font-weight: 600;
+        fill: var(--text) !important;
+    }
+    .ll-diagram .primary :is(text, tspan) { fill: var(--accent) !important; }
+    .ll-diagram .flowchart-link { stroke: var(--muted) !important; stroke-width: 1.8px !important; }
+    .ll-diagram marker path { fill: var(--muted) !important; stroke: var(--muted) !important; }
     .ll-example { position: relative; background: var(--panel); border-radius: 8px; margin: 28px 0; }
     .ll-example > span { position: absolute; top: 0; left: 16px; font-size: 12px; line-height: 42px; }
     .ll-example button { position: absolute; right: 4px; top: 3px; color: var(--muted); }
