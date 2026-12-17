@@ -60,16 +60,37 @@ function groupSections<T extends { section: string }>(pages: T[]) {
     return groups;
 }
 
-export function GuideCards({ guides }: {
+export function Landing({ children }: { children: ReactNode }) {
+    return <main className="ll-landing">{children}</main>;
+}
+
+export function Hero({ children }: { children: ReactNode }) {
+    return <section className="ll-hero">{children}</section>;
+}
+
+export function InstallCommand({ children }: { children: string }) {
+    return <div className="ll-command">
+        <CodeBlock><code>{children}</code></CodeBlock>
+    </div>;
+}
+
+export function GuideCard({ href, children }: { href: string; children: ReactNode }) {
+    return <a className="ll-guide" href={href}>{children}</a>;
+}
+
+type GuideCardsProps = { children: ReactNode; guides?: never } | {
+    children?: never;
     guides: readonly { href: string; title: string; description: ReactNode; illustration: ReactNode }[];
-}) {
+};
+
+export function GuideCards({ children, guides }: GuideCardsProps) {
     return <nav className="ll-guides" aria-label="Guides">
-        {guides.map(({ href, title, description, illustration }) =>
-            <a className="ll-guide" key={href} href={href}>
+        {guides ? guides.map(({ href, title, description, illustration }) =>
+            <GuideCard key={href} href={href}>
                 {illustration}
                 <strong>{title}</strong>
                 {description}
-            </a>)}
+            </GuideCard>) : children}
     </nav>;
 }
 
