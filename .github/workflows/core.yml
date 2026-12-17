@@ -28,11 +28,31 @@ jobs:
       - run: npm pack
         working-directory: core
       - run: npm --prefix docs ci
-      - run: npm --prefix docs run build
+      - run: npm --prefix docs run build -- --base /core/
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: docs/dist
       - uses: actions/upload-artifact@v4
         with:
           name: core
           path: 'core/xlonglink-core-*.tgz'
+
+  pages:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: pages
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
+
   publish:
     needs: verify
     if: github.event_name == 'push' && github.ref_type == 'tag'
