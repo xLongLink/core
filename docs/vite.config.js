@@ -1,12 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
-import { fumadocsMdx } from 'fumadocs-mdx/vite';
+import { docs } from '@xlonglink/core/vite';
 
 export default {
     resolve: { dedupe: ['react', 'react-dom'] },
-    plugins: [
-        tailwindcss(),
-        fumadocsMdx({
-            globalOptions: { mdxOptions: { rehypeCodeOptions: { addLanguageClass: true } } }
-        })
-    ]
+    plugins: [tailwindcss(), docs()]
 };

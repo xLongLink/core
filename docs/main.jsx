@@ -7,7 +7,7 @@ import './style.css';
 const github = 'https://github.com/xLongLink/core';
 const base = import.meta.env.BASE_URL;
 const files = import.meta.glob('./**/*.{md,mdx}', { base: './src', eager: true });
-const pathname = location.pathname.replace(/(?:index)?\.html$/, '');
+const pathname = location.pathname.replace(/\/index\.html$/, '/');
 const layout = {
     pages: createPages(files, base),
     home: { title: 'LongLink Core', href: base },

@@ -14,21 +14,17 @@ npm install -D fumadocs-core fumadocs-mdx shiki
 
 ## Configure Vite
 
-Add the Fumadocs MDX plugin to `vite.config.js`. If you use a React plugin, place it after Fumadocs.
+Add `docs()` to `vite.config.js` before any React plugin.
 
 ```js
-import { fumadocsMdx } from 'fumadocs-mdx/vite';
+import { docs } from '@xlonglink/core/vite';
 
 export default {
-    plugins: [
-        fumadocsMdx({
-            globalOptions: { mdxOptions: { rehypeCodeOptions: { addLanguageClass: true } } }
-        })
-    ]
+    plugins: [docs()]
 };
 ```
 
-`addLanguageClass` lets Core recognize [Mermaid charts](/charts/mermaid) in code blocks.
+The plugin configures Fumadocs to preserve code languages so Core can recognize [Mermaid charts](/charts/mermaid).
 
 ## Write Markdown
 
@@ -63,4 +59,9 @@ createRoot(document.getElementById('root')).render(
 ```
 
 At `/`, the reader displays `src/index.md`. For a custom landing page, see [the JSX example](https://github.com/xLongLink/core/blob/main/docs/src/index.jsx).
-Configure your host to serve `index.html` for page URLs such as `/brand`.
+
+## Static hosting
+
+Run `vite build` and deploy `dist/`. For each imported guide under `src/`, the plugin copies the application shell to both URL forms.
+For example, `src/brand/index.md` generates `brand.html` and `brand/index.html`. React renders the guide in the browser.
+Set Vite’s `base` to the deployment path if the site lives under a subdirectory.

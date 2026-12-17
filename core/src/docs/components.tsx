@@ -4,6 +4,7 @@ import {
     House, Link, Moon, Palette, Pencil, Search, Settings, Star, Sun, Terminal, Type, Workflow, X
 } from 'lucide-react';
 import { Diagram } from './diagram.js';
+import { guidePath } from './path.js';
 
 export const sidebarIcons = {
     bell: Bell, book: BookOpen, file: FileText, folder: Folder, heart: Heart, house: House,
@@ -30,7 +31,7 @@ export function createPages(files: Record<string, DocumentModule>, base = '/docs
     const prefix = base.replace(/\/$/, '');
     const pages = Object.entries(files).map(([file, doc]) => {
         const source = file.replace(/^\.?\//, '');
-        const path = source.replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '');
+        const path = guidePath(source);
         const url = `${prefix}/${path}`.replace(/\/$/, '') || '/';
         if (!doc.frontmatter?.title) throw new Error(`Missing title: ${file}`);
         if (paths.has(url)) throw new Error(`Duplicate document: ${url}`);
@@ -175,7 +176,7 @@ export function DocsLayout({ pages, home, logo, github, variant = 'platform', ch
 
 export function Documentation({ pathname, components, editPage, ...layout }: DocumentationProps) {
     const { pages } = layout;
-    const url = pathname.replace(/\/+$/, '') || '/';
+    const url = pathname.replace(/\/index\.html$|\.html$|\/+$/, '') || '/';
     const index = pages.findIndex(page => page.url === url);
     return <DocsLayout {...layout}>
         {index === -1
