@@ -1,11 +1,11 @@
 import { CircleX } from 'lucide-react';
 import { ReportedError } from '../lib/reported.js';
 import { Button } from '../../ui/button.js';
-import { DialogActivityContext } from '../lib/view-capabilities.js';
+import { useDialogActivity } from '../lib/hooks/use-dialog-activity.js';
 import { Alert, AlertDescription } from '../../reui/alert.js';
 import { useConfirmAction } from '../lib/hooks/use-confirm-action.js';
 import { ConfirmationContext, type ConfirmationOptions } from '../lib/confirmation.js';
-import { use, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import {
     AlertDialog,
     AlertDialogContent,
@@ -21,17 +21,8 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
         null
     );
     const { isPending, inFlight: pending, run } = useConfirmAction();
-    const activity = use(DialogActivityContext);
     const cancel = useRef<HTMLButtonElement>(null);
-    const open = confirmation !== null;
-
-    // Coordinate the sandbox frame for exactly the rendered modal's lifetime.
-    useEffect(() => {
-        if (!open) return;
-        activity?.(true);
-
-        return () => activity?.(false);
-    }, [activity, open]);
+    useDialogActivity(confirmation !== null);
 
     // A running server operation cannot be canceled by dismissing or replacing its dialog.
     const show = useCallback(

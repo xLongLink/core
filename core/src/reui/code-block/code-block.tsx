@@ -854,7 +854,7 @@ function CodeBlock({
         return () => {
             active = false;
         };
-    }, [shouldHighlight, deferredSource, language, transformers, specKey]);
+    }, [shouldHighlight, deferredSource, language, transformers, specKey, contentId]);
 
     /* Plain text is the floor, never a blank frame: the highlighter runs a
      chunk behind a stream, so its lines show as-is and the remainder appends
@@ -1049,6 +1049,7 @@ function CodeBlock({
             setWrap,
             wrapProp,
             isExpanded,
+            setExpanded,
             collapsible,
             streaming,
             contentId

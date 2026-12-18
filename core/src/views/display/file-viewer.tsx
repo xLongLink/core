@@ -6,7 +6,7 @@ import { FilePreview } from './file-preview.js';
 export function FileViewer({
     src,
     title,
-    fit = 'width'
+    fit
 }: {
     /** Scoped Solution operation path returning the file to preview. */
     src: string;

@@ -17,32 +17,32 @@ export function formatTimestamp(
     longZone = false,
     timeZone?: string
 ) {
-    // Keep system formats independent of locale.
-    const pad = (value: number) => String(value).padStart(2, '0');
-    let systemDate = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-    let systemTime = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-
-    if (timeZone && format.startsWith('system_')) {
-        const parts = new Intl.DateTimeFormat('en', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hourCycle: 'h23',
-            timeZone
-        }).formatToParts(date);
-        const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-        systemDate = `${values.year}-${values.month}-${values.day}`;
-        systemTime = `${values.hour}:${values.minute}:${values.second}`;
+    if (format === 'system_date' || format === 'system_time' || format === 'system_date_time') {
+        let systemDate: string;
+        let systemTime: string;
+        if (timeZone) {
+            const parts = new Intl.DateTimeFormat('en', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hourCycle: 'h23',
+                timeZone
+            }).formatToParts(date);
+            const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+            systemDate = `${values.year}-${values.month}-${values.day}`;
+            systemTime = `${values.hour}:${values.minute}:${values.second}`;
+        } else {
+            const pad = (value: number) => String(value).padStart(2, '0');
+            systemDate = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+            systemTime = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+        }
+        if (format === 'system_date') return systemDate;
+        if (format === 'system_time') return systemTime;
+        return `${systemDate} ${systemTime}`;
     }
-
-    if (format === 'system_date') return systemDate;
-
-    if (format === 'system_time') return systemTime;
-
-    if (format === 'system_date_time') return `${systemDate} ${systemTime}`;
 
     // Match the absolute date options used by the former renderer, including tooltip seconds and zone.
     const options: Intl.DateTimeFormatOptions = { calendar: 'gregory', timeZone };

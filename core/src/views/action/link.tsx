@@ -68,7 +68,7 @@ export function Link(props: LinkProps) {
 }
 
 function NavigationLink({
-    isExternalLink = false,
+    isExternalLink,
     ref: elementRef,
     className,
     ...link
@@ -136,7 +136,8 @@ function NavigationLink({
                 return;
             }
 
-            if (navigationContext && href && internalHref && isDownload) {
+            if (!navigationContext || !href || !internalHref) return;
+            if (isDownload) {
                 event.preventDefault();
                 run(() => navigationContext.download(href, typeof download === 'string' ? download : 'attachment'));
 
@@ -144,10 +145,6 @@ function NavigationLink({
             }
 
             if (
-                navigationContext &&
-                href &&
-                internalHref &&
-                !isDownload &&
                 (!target || target === '_self') &&
                 event.button === 0 &&
                 !event.altKey &&

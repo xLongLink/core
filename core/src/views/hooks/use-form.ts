@@ -20,9 +20,11 @@ export type FormOptions<T extends forms.FieldValues = forms.FieldValues, U exten
 
 function formValues(data: FormData): forms.FieldValues {
     const values = Object.create(null) as Record<string, unknown>;
-    for (const key of new Set(data.keys())) {
-        const entries = data.getAll(key);
-        values[key] = entries.length === 1 ? entries[0] : entries;
+    for (const [key, entry] of data) {
+        const previous = values[key];
+        if (previous === undefined) values[key] = entry;
+        else if (Array.isArray(previous)) previous.push(entry);
+        else values[key] = [previous, entry];
     }
     return values;
 }

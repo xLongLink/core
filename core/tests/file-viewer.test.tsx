@@ -512,13 +512,13 @@ it('preserves PDF pages on rename and same-Blob refresh, but disposes replaced a
     const replacement = { numPages: 1 } as PDFDocumentProxy;
     const destroy = [vi.fn(), vi.fn(), vi.fn()];
     const workers = [vi.fn(), vi.fn(), vi.fn()];
-    const ports: Array<{ terminate: ReturnType<typeof vi.fn> }> = [];
+    const ports: Array<EventTarget & { terminate: ReturnType<typeof vi.fn> }> = [];
     vi.stubGlobal(
         'Worker',
-        class {
+        class extends EventTarget {
             terminate = vi.fn();
-            addEventListener = vi.fn();
             constructor() {
+                super();
                 ports.push(this);
             }
         }
@@ -602,6 +602,11 @@ it('preserves PDF pages on rename and same-Blob refresh, but disposes replaced a
                     'Renamed report, page 1'
                 );
                 expect(output.querySelector('[aria-label="Next page"]')).toBeNull();
+                await act(async () => {
+                    ports[2].dispatchEvent(new Event('error'));
+                });
+                expect(output.querySelector('[role="status"]')?.textContent).toBe('Unable to display this PDF.');
+                expect(ports[2].terminate).toHaveBeenCalledTimes(1);
             }
         );
         expect(destroy[2]).toHaveBeenCalledTimes(1);

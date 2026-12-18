@@ -1,21 +1,12 @@
-import { use, useEffect } from 'react';
 import { cn } from '../../utils.js';
 import * as dialog from '../../ui/dialog.js';
-import { DialogActivityContext } from '../lib/view-capabilities.js';
+import { useDialogActivity } from '../lib/hooks/use-dialog-activity.js';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 
 const sizes = { sm: 'w-md', md: 'w-xl', lg: 'h-140 w-240', full: 'h-[95dvh] w-[95dvw]' };
 
 function DialogPopup({ open, ...props }: ComponentProps<'div'> & { open: boolean }) {
-    const activity = use(DialogActivityContext);
-
-    useEffect(() => {
-        if (!open || !activity) return;
-        activity(true);
-
-        return () => activity(false);
-    }, [open, activity]);
-
+    useDialogActivity(open);
     return <div {...props} />;
 }
 

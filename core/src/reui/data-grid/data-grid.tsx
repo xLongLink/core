@@ -489,6 +489,7 @@ function getDataGridAutoSizeState(store: object): DataGridAutoSizeReflowState {
 }
 
 function createDataGridAutoSizeController<TData extends object>(
+    store: object,
     /**
      * A getter, not the table itself.
      *
@@ -501,6 +502,8 @@ function createDataGridAutoSizeController<TData extends object>(
      */
     getTable: () => DataGridTableInstance<TData>
 ): DataGridAutoSizeController {
+    const state = getDataGridAutoSizeState(store);
+
     // Reflow coalescing: a live window drag streams a measurement per frame,
     // and every accepted commit re-renders the table. One leading commit
     // keeps single snaps (a maximize) instant; the rest of the stream parks
@@ -514,7 +517,7 @@ function createDataGridAutoSizeController<TData extends object>(
     // which commits it, and preview, which only reports it.
     const resolveReflow = (freeSpace: number) => {
         const table = getTable();
-        const state = getDataGridAutoSizeState(table.store);
+        if (table.store !== store) return null;
         // LIVE state, never the render snapshot: a measurement can run between
         // our own sizing commit and React's re-render, and the stale snapshot
         // would hide the width this controller just wrote.
@@ -578,14 +581,14 @@ function createDataGridAutoSizeController<TData extends object>(
                 : null;
         },
         adopt(columnId: string, size: number) {
-            const state = getDataGridAutoSizeState(getTable().store);
+            if (getTable().store !== store) return;
             if (state.applied?.columnId === columnId) {
                 state.applied = { ...state.applied, grown: size };
             }
         },
         apply(freeSpace: number) {
             const table = getTable();
-            const state = getDataGridAutoSizeState(table.store);
+            if (table.store !== store) return false;
             // Same live read as `reflow`; the snapshot race is what made the
             // re-arm check clear the bookkeeping right after the first absorb.
             const columnSizing = table.atoms.columnSizing?.get() ?? table.state.columnSizing;
@@ -1049,7 +1052,10 @@ function DataGridProvider<TData extends object>({
     // stable for the life of the table, rather than on `table` itself: the
     // wrapper is re-created on every state change, and re-creating the
     // controller with it would reset its applied-once bookkeeping mid-drag.
-    const autoSize = useMemo(() => createDataGridAutoSizeController(() => tableRef.current), [table.store]);
+    const autoSize = useMemo(
+        () => createDataGridAutoSizeController(table.store, () => tableRef.current),
+        [table.store]
+    );
 
     // A new context value re-renders every useDataGrid reader, every cell
     // included, past any memo, and it is the only update a part gets when React

@@ -38,17 +38,16 @@ function LogoContent({
     detail: boolean;
     padded: boolean;
 }) {
-    const { src, body, unavailable } = useImageResource(path);
+    const { src, source, unavailable } = useImageResource(path);
     const image = useRef<HTMLImageElement>(null);
     const [decoded, setDecoded] = useState<{ source: Blob | string; status: 'loaded' | 'error' }>();
-    const source = body ?? src;
     const status = decoded?.source === source ? decoded?.status : undefined;
 
     useEffect(() => {
         const element = image.current;
-        if (!element || body || !src || !element.complete) return;
-        setDecoded({ source: src, status: element.naturalWidth === 0 ? 'error' : 'loaded' });
-    }, [body, src, image]);
+        if (!element || typeof source !== 'string' || !element.complete) return;
+        setDecoded({ source, status: element.naturalWidth === 0 ? 'error' : 'loaded' });
+    }, [source]);
 
     if (unavailable || status === 'error') {
         return (

@@ -7,5 +7,10 @@ export function useImageResource(src?: string) {
     const body = !local && src !== undefined && data?.type.startsWith('image/') ? data : undefined;
     const url = useObjectUrl(body);
 
-    return { body, src: local ? src : url, unavailable: src === undefined || isError || !!(data && !local && !body) };
+    return {
+        body,
+        source: local ? src : body,
+        src: local ? src : url,
+        unavailable: src === undefined || isError || !!(data && !local && !body)
+    };
 }

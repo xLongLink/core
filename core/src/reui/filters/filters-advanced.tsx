@@ -1301,11 +1301,7 @@ export function FiltersAdvancedPanel<V, O>({
     const focusStore = useFilterFocusStore();
     const rowStateStore = useFilterRowStateStore();
     // A version counter, because the store is mutable and stable by identity.
-    const rowStateVersion = React.useSyncExternalStore(
-        rowStateStore.subscribe,
-        () => rowStateStore.version(),
-        () => 0
-    );
+    const rowStateVersion = React.useSyncExternalStore(rowStateStore.subscribe, rowStateStore.version, () => 0);
     const bodyRef = React.useRef<HTMLDivElement>(null);
     const locked = isFilterLocked(actions);
 
@@ -1350,11 +1346,9 @@ export function FiltersAdvancedPanel<V, O>({
     /** The issues a row may DRAW: the ones on a value committed once. */
     const visibleIssueMap = React.useMemo(() => {
         const visible = new Map<string, FilterIssue>();
+        if (rowStateVersion === 0) return visible;
         for (const issue of issues) {
-            // CUSTOM ONLY. The built-in reasons describe a row as HALF BUILT,
-            // so every Add filter produced a red row on the happy path.
-            if (issue.reason !== 'custom') continue;
-            if (rowStateStore.has(issue.nodeId)) visible.set(issue.nodeId, issue);
+            if (issue.reason === 'custom' && rowStateStore.has(issue.nodeId)) visible.set(issue.nodeId, issue);
         }
         return visible;
     }, [issues, rowStateStore, rowStateVersion]);
@@ -1368,7 +1362,7 @@ export function FiltersAdvancedPanel<V, O>({
         if (announcementSeq !== before.seq) return;
         if (visibleIssueMap.size <= before.count) return;
         actions.announce(actions.labels.issueSummary(visibleIssueMap.size));
-    }, [visibleIssueMap, announcementSeq, actions]);
+    }, [visibleIssueMap.size, announcementSeq, actions]);
 
     /* ---------------------------- focus recovery ---------------------------- */
 

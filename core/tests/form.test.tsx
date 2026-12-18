@@ -1,54 +1,60 @@
 import { withMounted } from './render';
 import { act } from 'react';
+import { z } from 'zod';
 import { it, expect, vi } from 'vitest';
 import { useForm } from '../src/views/hooks/use-form';
 import type { FormOptions } from '../src/views/hooks/use-form';
 import { RequestContext } from '../src/views/lib/view-capabilities';
 
-it.each(['POST', 'PUT'] as const)(
-    'submits %s through the scoped bridge without flattening multipart entries',
-    async (method) => {
-        // Arrange
-        const file = new File(['invoice'], 'invoice.pdf', { type: 'application/pdf' });
-        const data = new FormData();
-        data.append('tag', 'red');
-        data.append('tag', 'blue');
-        data.append('decision', 'save');
-        data.append('attachment', file);
-        const request = vi.fn().mockResolvedValue(null);
-        let submit: ((data: FormData) => Promise<void>) | undefined;
-
-        function Example() {
-            submit = useForm('/api/orders', { method }).submit;
-
-            return null;
-        }
-
-        await withMounted(
-            <RequestContext value={request}>
-                <Example />
-            </RequestContext>,
-            async () => {
-                // Act
-                await act(async () => {
-                    if (!submit) throw new Error('Expected scoped submission');
-                    await submit(data);
-                });
-
-                // Assert
-                expect(request).toHaveBeenCalledExactlyOnceWith('/api/orders', {
-                    method,
-                    form: [
-                        ['tag', 'red'],
-                        ['tag', 'blue'],
-                        ['decision', 'save'],
-                        ['attachment', file]
-                    ]
-                });
-            }
-        );
+it.each([
+    { method: 'POST' },
+    {
+        method: 'PUT',
+        schema: z.object({ tag: z.array(z.string()), decision: z.string(), attachment: z.instanceof(File) })
     }
-);
+] as const)('submits $method through the scoped bridge without flattening multipart entries', async (options) => {
+    // Arrange
+    const file = new File(['invoice'], 'invoice.pdf', { type: 'application/pdf' });
+    const data = new FormData();
+    data.append('tag', 'red');
+    data.append('tag', 'blue');
+    data.append('tag', 'green');
+    data.append('decision', 'save');
+    data.append('attachment', file);
+    const request = vi.fn().mockResolvedValue(null);
+    let submit: ((data: FormData) => Promise<void>) | undefined;
+
+    function Example() {
+        submit = useForm('/api/orders', options).submit;
+
+        return null;
+    }
+
+    await withMounted(
+        <RequestContext value={request}>
+            <Example />
+        </RequestContext>,
+        async () => {
+            // Act
+            await act(async () => {
+                if (!submit) throw new Error('Expected scoped submission');
+                await submit(data);
+            });
+
+            // Assert
+            expect(request).toHaveBeenCalledExactlyOnceWith('/api/orders', {
+                method: options.method,
+                form: [
+                    ['tag', 'red'],
+                    ['tag', 'blue'],
+                    ['tag', 'green'],
+                    ['decision', 'save'],
+                    ['attachment', file]
+                ]
+            });
+        }
+    );
+});
 
 it('keeps a scoped submission guarded until its success callback completes', async () => {
     // Arrange

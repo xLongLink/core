@@ -3,7 +3,7 @@
 // Opted out of React Compiler with the rest of the grid (see data-grid.tsx).
 'use no memo';
 
-import { memo, useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useLayoutEffect, useRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { getColumnHeaderLabel, getDataGridHeaderSpans, useDataGrid } from './data-grid.js';
 import type { DataGridFeatures } from './data-grid.js';
@@ -65,18 +65,6 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
     const { i18n, isLoading, table, props } = useDataGrid();
     const resolvedTitle = title ?? getColumnHeaderLabel(column);
 
-    // The order a move rewrites: the consumer's columnOrder (TanStack defaults it
-    // to []), then every leaf it leaves out, in definition order - the same
-    // completion TanStack applies when rendering, so a rendered neighbour is
-    // always present to re-seat beside, even after columns are added later.
-    const columnOrderState = table.state.columnOrder;
-    const definitionOrder = table
-        .getAllColumns()
-        .flatMap((topColumn) => topColumn.getLeafColumns())
-        .map((leafColumn) => leafColumn.id);
-    const columnOrder = [...columnOrderState, ...definitionOrder.filter((id) => !columnOrderState.includes(id))];
-    const columnVisibilityKey =
-        props.tableLayout?.columnsVisibility && visibility ? JSON.stringify(table.state.columnVisibility) : '';
     const isSorted = column.getIsSorted();
     const isPinned = column.getIsPinned();
     const menuTriggerRef = useRef<HTMLButtonElement>(null);
@@ -133,8 +121,15 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
     /** Re-seats this column, with the leaves its header spans, beside a rendered
      * neighbour; every other column, hidden or pinned, keeps its place. */
     const moveBeside = (neighbour: string[], side: 'before' | 'after') => {
+        // TanStack appends leaves missing from a partial order in definition order.
+        const order = table.state.columnOrder;
+        const missing = table
+            .getAllColumns()
+            .flatMap((column) => column.getLeafColumns())
+            .map((leaf) => leaf.id)
+            .filter((id) => !order.includes(id));
         const moving = renderedPeers[renderedIndex] ?? [column.id];
-        const newOrder = columnOrder.filter((id) => !moving.includes(id));
+        const newOrder = [...order, ...missing].filter((id) => !moving.includes(id));
         const anchor = side === 'before' ? neighbour[0] : neighbour[neighbour.length - 1];
         const at = anchor === undefined ? -1 : newOrder.indexOf(anchor);
         if (at === -1) return;
@@ -197,7 +192,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
         (props.tableLayout?.columnsPinnable && canPin) ||
         filter;
 
-    const menuItems = useMemo(() => {
+    function renderMenuItems() {
         const items: ReactNode[] = [];
         let hasPreviousSection = false;
 
@@ -333,26 +328,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
         }
 
         return items;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [
-        filter,
-        canSort,
-        isSorted,
-        column,
-        props.tableLayout?.columnsPinnable,
-        props.tableLayout?.columnsMovable,
-        props.tableLayout?.columnsVisibility,
-        canPin,
-        isPinned,
-        canMoveLeft,
-        canMoveRight,
-        visibility,
-        table,
-        leftNeighbour,
-        rightNeighbour,
-        columnOrder,
-        columnVisibilityKey // Needed to update checkbox states when visibility changes
-    ]);
+    }
 
     if (hasControls) {
         return (
@@ -369,7 +345,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
                         }
                     />
                     <DropdownMenuContent className="w-40" align="start">
-                        {menuItems}
+                        {renderMenuItems()}
                     </DropdownMenuContent>
                 </DropdownMenu>
                 {props.tableLayout?.columnsPinnable && canPin && isPinned && (

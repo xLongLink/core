@@ -35,12 +35,12 @@ function ImageContent({
     dangerouslySetInnerHTML: _html,
     ...props
 }: ImageProps) {
-    const { src: localSrc, body, unavailable } = useImageResource(src);
+    const { src: localSrc, source, unavailable } = useImageResource(src);
     const [broken, setBroken] = useState<Blob | string>();
 
     // Keep framing opt-in and prevent native source overrides from bypassing the host.
     const content =
-        unavailable || (broken !== undefined && broken === (body ?? localSrc)) ? (
+        unavailable || (broken !== undefined && broken === source) ? (
             <div
                 className="flex size-full items-center justify-center text-sm text-muted-foreground"
                 role="status"
@@ -48,7 +48,7 @@ function ImageContent({
             >
                 Photo unavailable
             </div>
-        ) : localSrc === undefined && body === undefined ? (
+        ) : source === undefined ? (
             <Skeleton className={ratio === undefined ? 'h-24 w-full' : 'size-full'} aria-hidden="true" />
         ) : (
             <img
@@ -58,7 +58,7 @@ function ImageContent({
                 alt={alt}
                 className={cn(ratio === undefined ? 'h-auto max-w-full' : 'size-full object-cover', className)}
                 onError={(event) => {
-                    setBroken(body ?? localSrc);
+                    setBroken(source);
                     onError?.(event);
                 }}
             />

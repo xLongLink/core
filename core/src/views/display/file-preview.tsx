@@ -38,7 +38,7 @@ export function FilePreview({ body, title, fit = 'width' }: { body: Blob; title:
 
 /** Treats source documents as text rather than navigable or executable markup. */
 function TextFile({ body, title }: { body: Blob; title: string }) {
-    const [text, setText] = useState<string | Error>();
+    const [text, setText] = useState<string | null>();
 
     // Ignore decoded content after replacing or closing the document.
     useEffect(() => {
@@ -48,7 +48,7 @@ function TextFile({ body, title }: { body: Blob; title: string }) {
                 const text = await body.text();
                 if (!cancelled) setText(text);
             } catch {
-                if (!cancelled) setText(new Error('Unable to display this file.'));
+                if (!cancelled) setText(null);
             }
         }
         void load();
@@ -57,14 +57,14 @@ function TextFile({ body, title }: { body: Blob; title: string }) {
         };
     }, [body]);
 
-    if (text instanceof Error) return <span role="status">{text.message}</span>;
+    if (text === null) return <span role="status">Unable to display this file.</span>;
     if (text === undefined) return <Spinner role="progressbar" aria-label={`Loading ${title}`} />;
 
     return <pre className="size-full overflow-auto p-3 text-sm whitespace-pre-wrap wrap-anywhere">{text}</pre>;
 }
 
 function PdfFile({ body, title, fit }: { body: Blob; title: string; fit: 'width' | 'page' }) {
-    const [document, setDocument] = useState<PDFDocumentProxy | Error>();
+    const [document, setDocument] = useState<PDFDocumentProxy | null>();
 
     useEffect(() => {
         let cancelled = false;
@@ -73,10 +73,17 @@ function PdfFile({ body, title, fit }: { body: Blob; title: string; fit: 'width'
         let worker: import('pdfjs-dist').PDFWorker | undefined;
 
         function dispose() {
+            if (cancelled) return;
             cancelled = true;
             void task?.destroy();
             worker?.destroy();
             port?.terminate();
+        }
+
+        function fail() {
+            if (cancelled) return;
+            setDocument(null);
+            dispose();
         }
 
         async function load() {
@@ -91,11 +98,7 @@ function PdfFile({ body, title, fit }: { body: Blob; title: string; fit: 'width'
                 port = new Worker(`data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`, {
                     type: 'module'
                 });
-                port.addEventListener('error', () => {
-                    if (cancelled) return;
-                    setDocument(new Error('Unable to display this PDF.'));
-                    dispose();
-                });
+                port.addEventListener('error', fail);
                 worker = pdf.PDFWorker.create({ port });
                 task = pdf.getDocument({
                     data: new Uint8Array(bytes),
@@ -108,10 +111,7 @@ function PdfFile({ body, title, fit }: { body: Blob; title: string; fit: 'width'
                 const loaded = await task.promise;
                 if (!cancelled) setDocument(loaded);
             } catch {
-                if (!cancelled) {
-                    setDocument(new Error('Unable to display this PDF.'));
-                    dispose();
-                }
+                fail();
             }
         }
 
@@ -119,7 +119,7 @@ function PdfFile({ body, title, fit }: { body: Blob; title: string; fit: 'width'
         return dispose;
     }, [body]);
 
-    if (document instanceof Error) return <span role="status">{document.message}</span>;
+    if (document === null) return <span role="status">Unable to display this PDF.</span>;
     if (!document) return <Spinner role="progressbar" aria-label={`Loading ${title}`} />;
 
     return <PdfDocument document={document} title={title} fit={fit} />;
