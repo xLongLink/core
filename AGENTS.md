@@ -1,61 +1,56 @@
-# Agent instructions
+# LongLink Core
 
-LongLink components are ready-to-use building blocks. Components own styling and
-default behavior. Views own application logic.
+This repository ships `@xlonglink/core` and its documentation site. Core owns
+component appearance, accessibility, and default behavior. Applications and
+Solution Views compose components, provide data, and handle business logic.
+Both use the same component API.
 
-## Building a View
+## Build a component
 
-- **Compose** — Combine components to build the interface.
-- **Configure** — Set props to control layout and behavior.
-- **Connect** — Pass state to components and handle events in the View.
+- Put each component in `core/src/ui/<name>.tsx`. Keep its props, styles,
+  local helpers, and related parts together, such as `Stack` and `StackItem`.
+- Export the same component from `core/src/index.ts` and `@xlonglink/core/ui/<name>`.
+  Import siblings directly inside Core to avoid cycles.
+- Keep shared hooks in `hooks/`, private helpers in `lib/`, and host capabilities
+  in `runtime/`. Keep large engines such as grid virtualization private.
+- Use accessible library behavior directly. Avoid parallel platform and View
+  implementations, pass-through wrappers, and public third-party configuration.
+- Choose defaults that work without configuration. Use design tokens internally.
+  Do not expose `className`, `style`, CSS overrides, or styling callbacks.
+- Prefer composition. Add a semantic prop only when composition cannot express
+  a real use case. Use one prop for mutually exclusive options.
+- Support keyboard navigation, accessible names, focus, and responsive layouts.
+  Preserve state on resize. Handle loading, disabled, error, empty, and overflow
+  states where relevant.
+- Follow React conventions for controlled and uncontrolled state. Validate
+  inputs when types alone are insufficient. Clean up subscriptions and timers.
+- Load heavy dependencies on demand. Keep application routing, transport, and
+  business rules outside Core.
+
+## Compose an interface
+
+React applications import `@xlonglink/core/styles.css` once and components from
+`@xlonglink/core`. Solution Views receive components and hooks from the host.
+Keep each View in one `.jsx` file without imports, CSS, or build setup.
 
 ```jsx
 function Counter() {
   const [count, setCount] = useState(0);
-
   return (
     <Stack direction="horizontal" gap={2}>
       <Button onClick={() => setCount(n => n + 1)}>Add one ({count})</Button>
-      <Button disabled={count === 0} onClick={() => setCount(0)}>
-        Reset
-      </Button>
+      <Button disabled={count === 0} onClick={() => setCount(0)}>Reset</Button>
     </Stack>
   );
 }
 ```
 
-- DON'T require imports, custom stylesheets, or frontend build setup in Views.
-- DO keep each View in one `.jsx` file, including local components, helpers, and data fetching.
+Use `Grid` for responsive columns, `Stack` for alignment and spacing, and
+`Box` for sizing, surfaces, padding, and overflow. Use numeric spacing tokens.
+Use `GridItem` or `StackItem` to position one child.
 
-### Layout
+## Verify changes
 
-- DO use `Grid` for responsive columns.
-- DO use `Stack` for direction, spacing, and alignment.
-- DO use `Box` for sizing, surfaces, padding, and overflow.
-- DO use numeric spacing values from the shared design system.
-- DO use `StackItem` or `GridItem` to control a single child's layout.
-
-## Designing components
-
-- DO give each component one responsibility.
-- DO use one prop for mutually exclusive options.
-- DO provide defaults that work without customization.
-- PREFER composing existing components over adding props.
-- DO use consistent prop names across related components.
-- DO follow React conventions for controlled and uncontrolled state.
-- DON'T expose `className`, `style`, or similar styling controls to Views.
-- DO use semantic variants and design tokens instead of arbitrary CSS values.
-- DO keep library setup and implementation details out of the public View API.
-- DO address common styling needs in the component API when Views would otherwise need CSS.
-- DO simplify APIs in LongLink rather than changing ReUI, ShadcnUI, or MapCN for that purpose.
-
-### Behavior and compatibility
-
-- DO make components responsive and accessible by default.
-- DO clean up listeners, timers, subscriptions, and observers.
-- DO preserve user state across interactions and layout changes.
-- DON'T change existing behavior unless the API change is intentional.
-- DO validate public inputs at runtime when types alone are insufficient.
-- DO handle loading, empty, error, disabled, and overflow states where relevant.
-- DO handle keyboard navigation, focus, and accessible names within each component.
-- DO update consumers, public types, SDK docs, examples, and relevant tests when changing an API.
+Update public types, affected examples in `docs/src/components/`, and behavioral
+tests in `core/tests/` together. Run `npm run lint`, `npm test`, and `npm run build`
+in `core/`. Build `docs/` after Core when changing guides or package exports.

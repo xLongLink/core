@@ -1,8 +1,8 @@
 import { it, expect, vi } from 'vitest';
 import { act, createRef, useState } from 'react';
 import { renderStatic, withMounted } from './render';
-import { Image } from '../src/views/display/image';
-import { RequestContext } from '../src/views/lib/view-capabilities';
+import { Image } from '../src/ui/image';
+import { RequestContext } from '../src/runtime/view-capabilities';
 
 it('rejects alternate network sources supplied by untyped Views', () => {
     // Arrange

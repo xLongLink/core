@@ -1,9 +1,9 @@
 import { withMounted } from './render';
 import { it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { Menu } from '../src/views/layout/menu';
+import { Menu } from '../src/ui/menu';
 import { act, useEffect, useState, type FormEvent } from 'react';
-import { MenuNavigationContext } from '../src/views/lib/view-capabilities';
+import { MenuNavigationContext } from '../src/runtime/view-capabilities';
 
 it('mounts only selected content and responds to both user selection and an external fragment change', async () => {
     const loaded: string[] = [];

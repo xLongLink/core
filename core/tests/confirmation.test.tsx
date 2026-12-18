@@ -2,9 +2,9 @@ import { act, useState } from 'react';
 import { withMounted } from './render';
 import { expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { useConfirm } from '../src/views/hooks/use-confirm';
-import { ConfirmationProvider } from '../src/views/action/confirmation';
-import { DialogActivityContext } from '../src/views/lib/view-capabilities';
+import { useConfirm } from '../src/hooks/use-confirm';
+import { ConfirmationProvider } from '../src/ui/confirmation';
+import { DialogActivityContext } from '../src/runtime/view-capabilities';
 
 it('keeps keyboard focus usable during a pending destructive confirmation and restores the opener', async () => {
     let finish!: () => void;

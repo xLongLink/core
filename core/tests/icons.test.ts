@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { load } from '../src/views/lib/icons';
+import { load } from '../src/lib/icons';
 
 it('loads installed glyphs and rejects inherited catalog names', async () => {
     // Act

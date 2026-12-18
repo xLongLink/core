@@ -1,10 +1,93 @@
 import { cn } from '../utils.js';
+import { useDialogActivity } from '../hooks/use-dialog-activity.js';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import * as React from 'react';
 import { XIcon } from 'lucide-react';
-import { Button } from './button.js';
+import { Button } from '../lib/native-button.js';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
+const sizes = { sm: 'w-md', md: 'w-xl', lg: 'h-140 w-240', full: 'h-[95dvh] w-[95dvw]' };
+
+function DialogPopup({ open, ...props }: ComponentProps<'div'> & { open: boolean }) {
+    useDialogActivity(open);
+    return <div {...props} />;
+}
+
+/** Owns modal layout and dismissal while retaining native focus and isolated-host coordination. */
+export function Dialog({
+    open,
+    defaultOpen,
+    onOpenChange,
+    title,
+    size = 'md',
+    layout = 'default',
+    description,
+    trigger,
+    footer,
+    children,
+    dismissible = true
+}: Pick<ComponentProps<typeof DialogRoot>, 'open' | 'defaultOpen' | 'onOpenChange'> & {
+    title: string;
+    size?: keyof typeof sizes;
+    layout?: 'default' | 'custom';
+    description?: string;
+    trigger?: ReactElement;
+    footer?: ReactNode;
+    children?: ReactNode;
+    dismissible?: boolean;
+}) {
+    if (!Object.hasOwn(sizes, size)) throw new Error('Dialog size must be sm, md, lg, or full.');
+    if (layout !== 'default' && layout !== 'custom') throw new Error('Dialog layout must be default or custom.');
+    const standard = layout === 'default';
+    const hasBody = children != null && children !== false;
+
+    return (
+        <DialogRoot
+            open={open}
+            defaultOpen={defaultOpen}
+            disablePointerDismissal={!dismissible}
+            onOpenChange={(nextOpen, details) => {
+                if (!nextOpen && !dismissible) {
+                    details.cancel();
+                    return;
+                }
+
+                onOpenChange?.(nextOpen, details);
+            }}
+        >
+            {trigger && <DialogTrigger render={trigger} />}
+            <DialogContent
+                render={(props, state) => <DialogPopup {...props} open={state.open} />}
+                showCloseButton={dismissible}
+                className={cn(
+                    'flex min-h-0 max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden! p-0 sm:max-w-[calc(100dvw-2rem)]',
+                    sizes[size]
+                )}
+            >
+                <DialogHeader
+                    className={cn(
+                        standard ? 'shrink-0 p-4' : 'sr-only',
+                        standard && hasBody && 'pb-0',
+                        standard && dismissible && 'pr-12'
+                    )}
+                >
+                    <DialogTitle>{title}</DialogTitle>
+                    {description && <DialogDescription>{description}</DialogDescription>}
+                </DialogHeader>
+                {hasBody && (
+                    <div data-slot="dialog-body" className={cn('min-h-0 flex-auto overflow-auto', standard && 'p-4')}>
+                        {children}
+                    </div>
+                )}
+                {footer != null && footer !== false && (
+                    <DialogFooter className="m-0 mt-auto shrink-0">{footer}</DialogFooter>
+                )}
+            </DialogContent>
+        </DialogRoot>
+    );
+}
+
+function DialogRoot({ ...props }: DialogPrimitive.Root.Props) {
     return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
@@ -14,10 +97,6 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
 
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
     return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
-}
-
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
-    return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
@@ -105,16 +184,3 @@ function DialogDescription({ className, ...props }: DialogPrimitive.Description.
         />
     );
 }
-
-export {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogOverlay,
-    DialogPortal,
-    DialogTitle,
-    DialogTrigger
-};

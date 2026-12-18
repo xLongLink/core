@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { coordinateError, routeError } from '../src/views/maps/data';
-import type { MapCoordinate, MapRoute } from '../src/views/maps/types';
+import { coordinateError, routeError } from '../src/lib/maps/data';
+import type { MapCoordinate, MapRoute } from '../src/lib/maps/types';
 
 it.each<MapCoordinate>([
     [-180.001, 0],

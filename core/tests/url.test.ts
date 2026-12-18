@@ -5,7 +5,7 @@ import {
     resolveNavigationUrl,
     resolveScopedNavigationUrl,
     resolveRequestUrl
-} from '../src/views/lib/url';
+} from '../src/lib/url';
 
 describe('resolveExternalUrl', () => {
     it.each([

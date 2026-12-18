@@ -1,9 +1,9 @@
 import { withMounted } from './render';
 import { it, expect, vi } from 'vitest';
 import { act, useEffect, useState } from 'react';
-import { Logo } from '../src/views/display/logo';
+import { Logo } from '../src/ui/logo';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { RequestContext } from '../src/views/lib/view-capabilities';
+import { RequestContext } from '../src/runtime/view-capabilities';
 
 it.each(['load', 'error'])('decodes a new Blob at the same URL after the previous image emits %s', async (event) => {
     // Arrange

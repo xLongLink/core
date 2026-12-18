@@ -1,6 +1,6 @@
 import { renderStatic } from './render';
 import { it, expect } from 'vitest';
-import { FileType } from '../src/views/display/file-type';
+import { FileType } from '../src/ui/file-type';
 
 it('distinguishes normalized extensions from glyph-only families', () => {
     // Arrange

@@ -1,9 +1,41 @@
-'use client';
-
+import type { PublicProps } from '../lib/props.js';
+import { FieldFrame } from '../lib/field-layout.js';
+import { bindField } from '../lib/binding.js';
+import * as fields from '../lib/fields.js';
+import type { ComponentProps } from 'react';
 import { cn } from '../utils.js';
 import { Switch as SwitchPrimitive } from '@base-ui/react/switch';
 
-function Switch({ className, size = 'default', ...props }: SwitchPrimitive.Root.Props & { size?: 'sm' | 'default' }) {
+/** Presents a labeled boolean control without duplicating checked state. */
+function SwitchControl({
+    size = 'md',
+    ...props
+}: Omit<PublicProps<ComponentProps<typeof SwitchRoot>>, 'children' | 'size'> &
+    fields.FieldProps & { size?: 'sm' | 'md' }) {
+    const { field, control } = fields.splitFieldProps(props);
+    return (
+        <FieldFrame field={field} disabled={props.disabled} form={props.form} horizontal>
+            {(attributes) => (
+                <SwitchRoot
+                    {...control}
+                    {...attributes}
+                    size={size === 'md' ? 'default' : size}
+                    className={undefined}
+                    style={undefined}
+                    render={undefined}
+                />
+            )}
+        </FieldFrame>
+    );
+}
+
+export const Switch = bindField(SwitchControl, 'checked');
+
+function SwitchRoot({
+    className,
+    size = 'default',
+    ...props
+}: SwitchPrimitive.Root.Props & { size?: 'sm' | 'default' }) {
     return (
         <SwitchPrimitive.Root
             data-slot="switch"
@@ -22,5 +54,3 @@ function Switch({ className, size = 'default', ...props }: SwitchPrimitive.Root.
         </SwitchPrimitive.Root>
     );
 }
-
-export { Switch };

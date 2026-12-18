@@ -3,8 +3,8 @@ import { withMounted } from './render';
 import { it, expect } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { filterFn_includesString } from '@tanstack/react-table';
-import { useTable } from '../src/views/hooks/use-table';
-import type { ColumnDef, RowSelectionState } from '../src/views/hooks/use-table';
+import { useTable } from '../src/hooks/use-table';
+import type { ColumnDef, RowSelectionState } from '../src/hooks/use-table';
 import {
     DataGrid,
     DataGridTable,
@@ -14,7 +14,7 @@ import {
     DataGridTableRowSelectAll,
     dataGridFeatures,
     type DataGridFeatures
-} from '../src/views';
+} from '../src';
 
 type Shipment = { id: string; name: string; price: number };
 

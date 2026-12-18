@@ -1,9 +1,108 @@
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from './button.js';
 import { cn } from '../utils.js';
 import * as React from 'react';
-import { Button } from './button.js';
-import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';
+import { MoreHorizontalIcon } from 'lucide-react';
 
-function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
+/** Navigates pages of table or gallery items without owning their data or selection. */
+export function Pagination(props: {
+    /** Current page number, starting at 1. */
+    page: number;
+    /** Receives the selected page number. */
+    onPageChange: (page: number) => void;
+    totalItems: number;
+    pageSize: number;
+    /** Accessible navigation label; defaults to Pagination. */
+    label?: string;
+}) {
+    const [announcement, setAnnouncement] = useState('');
+    const { page } = props;
+
+    // Keep page counts finite and retain the existing positive-integer page-size fallback.
+    const pageSize = Number.isFinite(props.pageSize) ? Math.max(1, Math.floor(props.pageSize)) : 10;
+    const totalPages = Math.ceil(props.totalItems / pageSize);
+
+    if (!Number.isFinite(totalPages) || totalPages <= 0) return null;
+
+    // Keep long collections bounded while retaining direct access to their first and last pages.
+    const start = totalPages <= 7 || page <= 4 ? 1 : page >= totalPages - 3 ? totalPages - 4 : page - 1;
+
+    const end = totalPages <= 7 ? totalPages : page <= 4 ? 5 : page >= totalPages - 3 ? totalPages : page + 1;
+
+    const pages: (number | 'before' | 'after')[] = [];
+
+    if (start > 1) pages.push(1, 'before');
+    pages.push(...Array.from({ length: Math.min(7, end - start + 1) }, (_, index) => start + index));
+
+    if (end < totalPages) pages.push('after', totalPages);
+
+    /** Notify the owner synchronously and announce only user-driven navigation. */
+    function select(target: number) {
+        const nextPage = Math.min(totalPages, Math.max(1, target));
+        props.onPageChange(nextPage);
+        setAnnouncement(`Page ${nextPage} of ${totalPages}`);
+    }
+
+    // Native buttons change local data rather than pretending that each page has a URL.
+    return (
+        <PaginationRoot aria-label={props.label ?? 'Pagination'}>
+            <PaginationContent className="flex-wrap">
+                <PaginationItem>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Go to previous page"
+                        disabled={page <= 1}
+                        focusableWhenDisabled
+                        onClick={() => select(page - 1)}
+                    >
+                        <ChevronLeft className="rtl:rotate-180" aria-hidden="true" />
+                    </Button>
+                </PaginationItem>
+                {pages.map((item) =>
+                    item !== 'before' && item !== 'after' ? (
+                        <PaginationItem key={item}>
+                            <Button
+                                type="button"
+                                variant={item === page ? 'outline' : 'ghost'}
+                                size="icon"
+                                aria-label={`Go to page ${item}`}
+                                aria-current={item === page ? 'page' : undefined}
+                                onClick={() => select(item)}
+                            >
+                                {item}
+                            </Button>
+                        </PaginationItem>
+                    ) : (
+                        <PaginationItem key={item}>
+                            <PaginationEllipsis />
+                        </PaginationItem>
+                    )
+                )}
+                <PaginationItem>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Go to next page"
+                        disabled={page >= totalPages}
+                        focusableWhenDisabled
+                        onClick={() => select(page + 1)}
+                    >
+                        <ChevronRight className="rtl:rotate-180" aria-hidden="true" />
+                    </Button>
+                </PaginationItem>
+            </PaginationContent>
+            <span className="sr-only" role="status">
+                {announcement}
+            </span>
+        </PaginationRoot>
+    );
+}
+
+function PaginationRoot({ className, ...props }: React.ComponentProps<'nav'>) {
     return (
         <nav
             role="navigation"
@@ -23,54 +122,6 @@ function PaginationItem({ ...props }: React.ComponentProps<'li'>) {
     return <li data-slot="pagination-item" {...props} />;
 }
 
-type PaginationLinkProps = { isActive?: boolean } & Pick<React.ComponentProps<typeof Button>, 'size'> &
-    React.ComponentProps<'a'>;
-
-function PaginationLink({ className, isActive, size = 'icon', ...props }: PaginationLinkProps) {
-    return (
-        <Button
-            variant={isActive ? 'outline' : 'ghost'}
-            size={size}
-            className={cn(className)}
-            nativeButton={false}
-            render={
-                <a
-                    aria-current={isActive ? 'page' : undefined}
-                    data-slot="pagination-link"
-                    data-active={isActive}
-                    {...props}
-                />
-            }
-        />
-    );
-}
-
-function PaginationPrevious({
-    className,
-    text = 'Previous',
-    ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
-    return (
-        <PaginationLink aria-label="Go to previous page" size="default" className={cn('pl-1.5!', className)} {...props}>
-            <ChevronLeftIcon data-icon="inline-start" />
-            <span className="hidden sm:block">{text}</span>
-        </PaginationLink>
-    );
-}
-
-function PaginationNext({
-    className,
-    text = 'Next',
-    ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
-    return (
-        <PaginationLink aria-label="Go to next page" size="default" className={cn('pr-1.5!', className)} {...props}>
-            <span className="hidden sm:block">{text}</span>
-            <ChevronRightIcon data-icon="inline-end" />
-        </PaginationLink>
-    );
-}
-
 function PaginationEllipsis({ className, ...props }: React.ComponentProps<'span'>) {
     return (
         <span
@@ -84,13 +135,3 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<'span'
         </span>
     );
 }
-
-export {
-    Pagination,
-    PaginationContent,
-    PaginationEllipsis,
-    PaginationItem,
-    PaginationLink,
-    PaginationNext,
-    PaginationPrevious
-};

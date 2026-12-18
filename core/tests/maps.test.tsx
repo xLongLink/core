@@ -3,9 +3,9 @@ import * as React from 'react';
 import { withMounted } from './render';
 import userEvent from '@testing-library/user-event';
 import { it, expect, vi, beforeEach } from 'vitest';
-import { StreetMap } from '../src/views/maps/street';
+import { StreetMap } from '../src/ui/street-map';
 import { createExpression } from '@maplibre/maplibre-gl-style-spec';
-import { ViewMap, MapGeoJSON } from '../src/views/maps/map';
+import { Map as ViewMap, MapGeoJSON } from '../src/ui/map';
 import type { FeatureCollection, Polygon } from 'geojson';
 
 type Layer = { id: string; type: string; source: string; paint: Record<string, unknown> };

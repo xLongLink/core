@@ -35,7 +35,7 @@ import {
 } from 'lucide-react';
 import { GitHubIcon } from './github.js';
 import { cn } from '../utils.js';
-import { CodeBlock as CodeExample } from '../ui/code-block.js';
+import { CodeBlock as CodeExample } from '../lib/code-block.js';
 import { Diagram } from './diagram.js';
 import { guidePath } from './path.js';
 

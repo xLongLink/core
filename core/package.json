@@ -1,6 +1,6 @@
 {
     "name": "@xlonglink/core",
-    "version": "0.8.2",
+    "version": "0.9.0",
     "description": "LongLink brand assets, drawing tools, React UI and documentation components.",
     "repository": {
         "type": "git",
@@ -23,26 +23,21 @@
         "src/docs/styles.css"
     ],
     "exports": {
+        ".": "./dist/index.js",
+        "./runtime": "./dist/runtime/index.js",
         "./assets/*": "./assets/*",
         "./brand": "./dist/brand/constants.js",
         "./drawing": "./dist/drawing.js",
         "./ink": "./dist/brand/ink.js",
         "./react": "./dist/brand/components.js",
-        "./utils": "./dist/utils.js",
-        "./ui/styles.css": "./src/ui/styles.css",
         "./ui/tailwind.css": "./src/ui/tailwind.css",
         "./ui/*": "./dist/ui/*.js",
-        "./layout/*": "./dist/layout/*.js",
         "./docs": "./dist/docs/components.js",
         "./docs/examples.json": "./dist/docs/examples.json",
         "./vite": "./dist/vite.js",
-        "./styles.css": "./src/docs/styles.css",
+        "./styles.css": "./src/ui/styles.css",
         "./docs/styles.css": "./src/docs/styles.css",
-        "./brand/styles.css": "./src/brand/styles.css",
-        "./views": "./dist/views/index.js",
-        "./views/*": "./dist/views/*.js",
-        "./reui/*": "./dist/reui/*.js",
-        "./mapcn/*": "./dist/mapcn/*.js"
+        "./brand/styles.css": "./src/brand/styles.css"
     },
     "scripts": {
         "test": "tsc -p tests && vitest run --environment happy-dom",
@@ -175,5 +170,8 @@
     },
     "publishConfig": {
         "access": "public"
-    }
+    },
+    "sideEffects": [
+        "**/*.css"
+    ]
 }

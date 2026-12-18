@@ -1,9 +1,9 @@
 import { act, useState } from 'react';
 import { withMounted } from './render';
 import { it, expect, vi } from 'vitest';
-import { Tabs } from '../src/views/layout/tabs';
-import { UrlStateContext } from '../src/views/lib/view-capabilities';
-import { Stack, StackItem } from '../src/layout/stack';
+import { Tabs } from '../src/ui/tabs';
+import { UrlStateContext } from '../src/runtime/view-capabilities';
+import { Stack, StackItem } from '../src/ui/stack';
 
 it('restores controlled tabs from navigation without echoing local selections or resetting a new key', async () => {
     const change = vi.fn();

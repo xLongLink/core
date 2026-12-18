@@ -1,6 +1,6 @@
 import { act, useState } from 'react';
 import { it, expect, vi } from 'vitest';
-import { Pagination } from '../src/views';
+import { Pagination } from '../src';
 import userEvent from '@testing-library/user-event';
 import { renderStatic, withMounted } from './render';
 

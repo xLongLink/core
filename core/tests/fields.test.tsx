@@ -3,7 +3,7 @@ import { withMounted } from './render';
 import { it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { Controller, useForm } from 'react-hook-form';
-import { Input, Select, Slider, Switch, Checkbox, Combobox, Textarea, RadioGroup } from '../src/views';
+import { Input, Select, Slider, Switch, Checkbox, Combobox, Textarea, RadioGroup } from '../src';
 
 it('focuses the invalid text field and preserves its descriptions after correction', async () => {
     function EmailForm() {

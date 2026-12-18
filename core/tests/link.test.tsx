@@ -3,10 +3,10 @@ import { it, expect, vi } from 'vitest';
 import { act, createRef, useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { renderStatic, withMounted } from './render';
-import { Link } from '../src/views/action/link';
-import { Button } from '../src/views/action/button';
-import { ReportedError } from '../src/views/lib/reported';
-import { LinkNavigationContext } from '../src/views/lib/view-capabilities';
+import { Link } from '../src/ui/link';
+import { Button } from '../src/ui/button';
+import { ReportedError } from '../src/runtime/reported';
+import { LinkNavigationContext } from '../src/runtime/view-capabilities';
 
 it('delegates ordinary solution navigation while preserving canceled, modified and middle clicks', async () => {
     const navigate = vi.fn();

@@ -1,13 +1,13 @@
 import { act, useState } from 'react';
 import { withMounted } from './render';
 import { it, expect, vi } from 'vitest';
-import { Box } from '../src/layout/box';
+import { Box } from '../src/ui/box';
 import userEvent from '@testing-library/user-event';
-import { BarChart } from '../src/views/charts/bar';
-import { PieChart } from '../src/views/charts/pie';
-import { Sankey } from '../src/views/charts/sankey';
-import { AreaChart } from '../src/views/charts/area';
-import { RadialBarChart } from '../src/views/charts/radial-bar';
+import { BarChart } from '../src/ui/bar-chart';
+import { PieChart } from '../src/ui/pie-chart';
+import { Sankey } from '../src/ui/sankey';
+import { AreaChart } from '../src/ui/area-chart';
+import { RadialBarChart } from '../src/ui/radial-bar-chart';
 
 /** Supplies browser layout measurements while retaining the real responsive chart lifecycle. */
 function measureCharts(element: HTMLDivElement | null): void {

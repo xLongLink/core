@@ -1,7 +1,7 @@
 import { withMounted } from './render';
 import { it, expect, vi } from 'vitest';
 import { act, useLayoutEffect, useState } from 'react';
-import { useObjectUrl } from '../src/views/hooks/use-object-url';
+import { useObjectUrl } from '../src/hooks/use-object-url';
 
 it('does not expose a revoked URL when the same Blob returns after removal', async () => {
     // Arrange

@@ -1,16 +1,5 @@
-import { cn } from '../utils.js';
-import { Loader2Icon } from 'lucide-react';
+import { Spinner as Indicator } from '../lib/spinner.js';
 
-function Spinner({ className, ...props }: React.ComponentProps<'svg'>) {
-    return (
-        <Loader2Icon
-            data-slot="spinner"
-            role="status"
-            aria-label="Loading"
-            className={cn('size-4 animate-spin', className)}
-            {...props}
-        />
-    );
+export function Spinner({ label = 'Loading' }: { label?: string }) {
+    return <Indicator aria-label={label} className="motion-reduce:animate-none" />;
 }
-
-export { Spinner };

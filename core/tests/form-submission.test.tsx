@@ -2,10 +2,10 @@ import { act, type ContextType } from 'react';
 import { withMounted } from './render';
 import { it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { Controller, Form, useForm } from '../src/views';
-import { ApiErrorContext } from '../src/views/lib/errors';
-import { ReportedError } from '../src/views/lib/reported';
-import { RequestContext } from '../src/views/lib/view-capabilities';
+import { Controller, Form, useForm } from '../src';
+import { ApiErrorContext } from '../src/runtime/errors';
+import { ReportedError } from '../src/runtime/reported';
+import { RequestContext } from '../src/runtime/view-capabilities';
 
 it('submits a controlled field through a public View form', async () => {
     // Arrange

@@ -19,9 +19,8 @@ Use [brand colors](/brand), [logos](/brand/assets) and [drawing tools](/drawing)
 Import Core’s stylesheet once, then import the components you use.
 
 ```jsx
-import '@xlonglink/core/ui/styles.css';
-import { Stack } from '@xlonglink/core/layout/stack';
-import { Button } from '@xlonglink/core/ui/button';
+import '@xlonglink/core/styles.css';
+import { Button, Stack } from '@xlonglink/core';
 
 export function Actions() {
   return (

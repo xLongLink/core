@@ -2,11 +2,17 @@
     "plugins": ["typescript", "react"],
     "overrides": [
         {
-            "files": ["**/reui/**/*", "**/mapcn/**/*"],
+            "files": [
+                "**/lib/cascader/**/*",
+                "**/lib/code-block/**/*",
+                "**/lib/data-grid/**/*",
+                "**/lib/filters/**/*",
+                "**/lib/maps/renderer.tsx"
+            ],
             "rules": {
                 "react/refs": "off",
                 "react/set-state-in-effect": "off",
-                "no-restricted-imports": ["error", { "patterns": ["**/views/**"] }]
+                "no-restricted-imports": ["error", { "patterns": ["**/ui/**"] }]
             }
         }
     ],

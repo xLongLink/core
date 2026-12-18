@@ -1,13 +1,124 @@
-'use client';
-
+import { FieldFrame } from '../lib/field-layout.js';
+import { bindField } from '../lib/binding.js';
+import * as fields from '../lib/fields.js';
+import { useRef, type ComponentProps } from 'react';
 import { cn } from '../utils.js';
 import * as React from 'react';
-import { Button } from './button.js';
+import { Button } from '../lib/native-button.js';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react';
 import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react';
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from './input-group.js';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '../lib/input-group.js';
 
-const Combobox = ComboboxPrimitive.Root;
+/** Keeps search, keyboard selection, and chips inside a single options-based control. */
+function ComboboxControl<Multiple extends boolean = false>({
+    options,
+    placeholder,
+    emptyText = 'No results',
+    ref,
+    onBlur,
+    onFocus,
+    ...props
+}: fields.FieldProps &
+    Pick<
+        ComboboxPrimitive.Root.Props<string, Multiple>,
+        | 'name'
+        | 'form'
+        | 'autoComplete'
+        | 'required'
+        | 'readOnly'
+        | 'disabled'
+        | 'multiple'
+        | 'value'
+        | 'defaultValue'
+        | 'onValueChange'
+        | 'inputRef'
+        | 'inputValue'
+        | 'onInputValueChange'
+    > &
+    Pick<ComponentProps<typeof ComboboxInput>, 'ref' | 'onBlur' | 'onFocus'> & {
+        options: readonly fields.FormOption[];
+        placeholder?: string;
+        emptyText?: string;
+    }) {
+    const anchor = useRef<HTMLDivElement | null>(null);
+    const { field, control } = fields.splitFieldProps(props);
+
+    // Keep the first option authoritative when values repeat.
+    const optionsByValue = new Map<string, fields.FormOption>();
+    for (const option of options) {
+        if (!optionsByValue.has(option.value)) optionsByValue.set(option.value, option);
+    }
+
+    return (
+        <FieldFrame field={field} disabled={props.disabled} form={props.form}>
+            {(attributes) => (
+                <ComboboxRoot
+                    {...control}
+                    items={options.map((option) => option.value)}
+                    itemToStringLabel={(value) => optionsByValue.get(value)?.label ?? value}
+                >
+                    {props.multiple ? (
+                        <ComboboxChips ref={anchor}>
+                            <ComboboxValue>
+                                {(values: string[]) => (
+                                    <>
+                                        {values.map((value) => {
+                                            const option = optionsByValue.get(value);
+                                            const label = option?.label ?? value;
+
+                                            return (
+                                                <ComboboxChip key={value} aria-label={label}>
+                                                    {label}
+                                                </ComboboxChip>
+                                            );
+                                        })}
+                                        <ComboboxChipsInput
+                                            {...attributes}
+                                            ref={ref}
+                                            onBlur={onBlur}
+                                            onFocus={onFocus}
+                                            placeholder={placeholder}
+                                            disabled={props.disabled}
+                                        />
+                                    </>
+                                )}
+                            </ComboboxValue>
+                        </ComboboxChips>
+                    ) : (
+                        <ComboboxInput
+                            showClear
+                            {...attributes}
+                            ref={ref}
+                            onBlur={onBlur}
+                            onFocus={onFocus}
+                            placeholder={placeholder}
+                            disabled={props.disabled}
+                        />
+                    )}
+                    <ComboboxContent anchor={props.multiple ? anchor : undefined}>
+                        <ComboboxEmpty>{emptyText}</ComboboxEmpty>
+                        <ComboboxList>
+                            {(value: string) => {
+                                const option = optionsByValue.get(value);
+                                if (!option) return null;
+
+                                return (
+                                    <ComboboxItem key={value} value={value} disabled={option.disabled}>
+                                        {option.label}
+                                    </ComboboxItem>
+                                );
+                            }}
+                        </ComboboxList>
+                    </ComboboxContent>
+                </ComboboxRoot>
+            )}
+        </FieldFrame>
+    );
+}
+
+export const Combobox = bindField(ComboboxControl, 'choice');
+
+const ComboboxRoot = ComboboxPrimitive.Root;
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
     return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
@@ -141,24 +252,6 @@ function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.
     );
 }
 
-function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
-    return <ComboboxPrimitive.Group data-slot="combobox-group" className={cn(className)} {...props} />;
-}
-
-function ComboboxLabel({ className, ...props }: ComboboxPrimitive.GroupLabel.Props) {
-    return (
-        <ComboboxPrimitive.GroupLabel
-            data-slot="combobox-label"
-            className={cn('px-2 py-1.5 text-xs text-muted-foreground', className)}
-            {...props}
-        />
-    );
-}
-
-function ComboboxCollection({ ...props }: ComboboxPrimitive.Collection.Props) {
-    return <ComboboxPrimitive.Collection data-slot="combobox-collection" {...props} />;
-}
-
 function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
     return (
         <ComboboxPrimitive.Empty
@@ -167,16 +260,6 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
                 'hidden w-full justify-center py-2 text-center text-sm text-muted-foreground group-data-empty/combobox-content:flex',
                 className
             )}
-            {...props}
-        />
-    );
-}
-
-function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.Props) {
-    return (
-        <ComboboxPrimitive.Separator
-            data-slot="combobox-separator"
-            className={cn('-mx-1 my-1 h-px bg-border', className)}
             {...props}
         />
     );
@@ -236,26 +319,3 @@ function ComboboxChipsInput({ className, ...props }: ComboboxPrimitive.Input.Pro
         />
     );
 }
-
-function useComboboxAnchor() {
-    return React.useRef<HTMLDivElement | null>(null);
-}
-
-export {
-    Combobox,
-    ComboboxInput,
-    ComboboxContent,
-    ComboboxList,
-    ComboboxItem,
-    ComboboxGroup,
-    ComboboxLabel,
-    ComboboxCollection,
-    ComboboxEmpty,
-    ComboboxSeparator,
-    ComboboxChips,
-    ComboboxChip,
-    ComboboxChipsInput,
-    ComboboxTrigger,
-    ComboboxValue,
-    useComboboxAnchor
-};

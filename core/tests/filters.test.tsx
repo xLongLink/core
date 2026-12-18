@@ -2,10 +2,10 @@ import { act, useState } from 'react';
 import { withMounted } from './render';
 import { expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { Filters } from '../src/views/display/filters';
-import type { FilterQuery } from '../src/reui/filters/filters-types';
-import { UrlStateContext } from '../src/views/lib/view-capabilities';
-import { parseFilterQuery, serializeFilterQuery } from '../src/views/lib/filter-url';
+import { Filters } from '../src/ui/filters';
+import type { FilterQuery } from '../src/lib/filters/filters-types';
+import { UrlStateContext } from '../src/runtime/view-capabilities';
+import { parseFilterQuery, serializeFilterQuery } from '../src/lib/filter-url';
 
 it('adds the searched nested field rather than a field with the same id in another branch', async () => {
     // Arrange

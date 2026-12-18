@@ -2,9 +2,9 @@ import { withMounted } from './render';
 import { act } from 'react';
 import { z } from 'zod';
 import { it, expect, vi } from 'vitest';
-import { useForm } from '../src/views/hooks/use-form';
-import type { FormOptions } from '../src/views/hooks/use-form';
-import { RequestContext } from '../src/views/lib/view-capabilities';
+import { useForm } from '../src/hooks/use-form';
+import type { FormOptions } from '../src/hooks/use-form';
+import { RequestContext } from '../src/runtime/view-capabilities';
 
 it.each([
     { method: 'POST' },

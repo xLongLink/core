@@ -2,8 +2,8 @@ import { act, useState } from 'react';
 import { it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { withMounted } from './render';
-import { Card } from '../src/views/layout/card';
-import { LinkNavigationContext } from '../src/views/lib/view-capabilities';
+import { Card } from '../src/ui/card';
+import { LinkNavigationContext } from '../src/runtime/view-capabilities';
 
 it('keeps header and footer actions independent of surface activation', async () => {
     const action = vi.fn();

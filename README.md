@@ -33,9 +33,8 @@ npm install @xlonglink/core
 Import the stylesheet once, then import the components you use:
 
 ```jsx
-import '@xlonglink/core/ui/styles.css';
-import { Stack } from '@xlonglink/core/layout/stack';
-import { Button } from '@xlonglink/core/ui/button';
+import '@xlonglink/core/styles.css';
+import { Button, Stack } from '@xlonglink/core';
 
 export function FormActions() {
   return (
@@ -46,6 +45,18 @@ export function FormActions() {
   );
 }
 ```
+
+Core owns styling and interaction defaults. Use layout components for spacing
+and alignment. Connect your data and event handlers through props.
+
+### Upgrade to 0.9
+
+- Replace `views`, `layout`, `reui`, and `mapcn` imports with public components
+  from `@xlonglink/core`. Direct imports such as `@xlonglink/core/ui/button`
+  now use the same high-level API. Replace CSS overrides with composition.
+- Import UI styles from `@xlonglink/core/styles.css`. Documentation sites use
+  `@xlonglink/core/docs/styles.css` instead.
+- Import host contexts and URL helpers from `@xlonglink/core/runtime`.
 
 Browse the [component examples](https://xlonglink.github.io/core/) or follow the [Vite setup](docs/src/docs/index.md) to add documentation to your app.
 

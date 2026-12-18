@@ -48,7 +48,7 @@ Create `main.jsx` beside `index.html`. In `index.html`, point the module script 
 ```jsx
 import { createRoot } from 'react-dom/client';
 import { createPages, Documentation } from '@xlonglink/core/docs';
-import '@xlonglink/core/styles.css';
+import '@xlonglink/core/docs/styles.css';
 
 const files = import.meta.glob('./**/*.{md,mdx}', { base: './src', eager: true });
 const pages = createPages(files, import.meta.env.BASE_URL);

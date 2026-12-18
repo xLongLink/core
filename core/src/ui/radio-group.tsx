@@ -1,10 +1,61 @@
-'use client';
+import type { PublicProps } from '../lib/props.js';
+import { useId } from 'react';
+import { FieldFrame, FieldLabel } from '../lib/field-layout.js';
+import { bindField } from '../lib/binding.js';
+import * as fields from '../lib/fields.js';
 
 import { cn } from '../utils.js';
 import { Radio as RadioPrimitive } from '@base-ui/react/radio';
 import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group';
 
-function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
+/** Builds a named radio group from string options with independent option labels. */
+function RadioGroupControl({
+    options,
+    ref,
+    ...props
+}: fields.FieldProps &
+    Omit<PublicProps<RadioGroupPrimitive.Props<string>>, 'children' | 'ref' | 'inputRef'> & {
+        options: readonly fields.FormOption[];
+        ref?: RadioGroupPrimitive.Props<string>['inputRef'];
+    }) {
+    const optionId = useId();
+    const { field, control } = fields.splitFieldProps(props);
+
+    return (
+        <FieldFrame field={field} disabled={props.disabled} form={props.form} group>
+            {(attributes) => (
+                <RadioGroupRoot
+                    {...control}
+                    {...attributes}
+                    inputRef={ref}
+                    className={undefined}
+                    style={undefined}
+                    render={undefined}
+                >
+                    {options.map((option, index) => (
+                        <FieldLabel
+                            key={option.value}
+                            htmlFor={`${optionId}-${index}`}
+                            className="cursor-pointer has-data-disabled:cursor-not-allowed"
+                        >
+                            <RadioGroupItem
+                                id={`${optionId}-${index}`}
+                                value={option.value}
+                                disabled={option.disabled}
+                                aria-invalid={attributes['aria-invalid']}
+                            />
+                            {option.label}
+                        </FieldLabel>
+                    ))}
+                </RadioGroupRoot>
+            )}
+        </FieldFrame>
+    );
+}
+
+export const RadioGroup = bindField(RadioGroupControl, 'choice');
+
+function RadioGroupRoot({ className, ...props }: RadioGroupPrimitive.Props) {
     return <RadioGroupPrimitive data-slot="radio-group" className={cn('grid w-full gap-2', className)} {...props} />;
 }
 
@@ -28,5 +79,3 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
         </RadioPrimitive.Root>
     );
 }
-
-export { RadioGroup, RadioGroupItem };

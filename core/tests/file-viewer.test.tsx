@@ -4,9 +4,9 @@ import { it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { getDocument, PDFWorker } from 'pdfjs-dist';
 import { useQueryClient } from '@tanstack/react-query';
-import { Image } from '../src/views/display/image';
-import { FileViewer } from '../src/views/display/file-viewer';
-import { RequestContext } from '../src/views/lib/view-capabilities';
+import { Image } from '../src/ui/image';
+import { FileViewer } from '../src/ui/file-viewer';
+import { RequestContext } from '../src/runtime/view-capabilities';
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, PDFPageProxy } from 'pdfjs-dist';
 
 vi.mock('pdfjs-dist', () => ({

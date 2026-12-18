@@ -2,8 +2,8 @@ import { act } from 'react';
 import { it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { renderStatic, withMounted } from './render';
-import { Timestamp } from '../src/views/display/timestamp';
-import { formatRelativeTimestamp } from '../src/views/lib/timestamp';
+import { Timestamp } from '../src/ui/timestamp';
+import { formatRelativeTimestamp } from '../src/lib/timestamp';
 
 it.each([
     ['date', 'Feb 19, 2026'],

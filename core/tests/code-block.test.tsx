@@ -7,7 +7,7 @@ import {
     CodeBlockExpandButton,
     CodeBlockHeader,
     CodeBlockTitle
-} from '../src/reui/code-block/code-block';
+} from '../src/lib/code-block/code-block';
 
 it('copies source including final newlines independently of the bounded surface and line numbers', async () => {
     // Presentation controls must not enter the clipboard payload.

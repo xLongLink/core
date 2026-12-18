@@ -1,41 +1,77 @@
+import { FieldFrame } from '../lib/field-layout.js';
+import { bindField } from '../lib/binding.js';
+import * as fields from '../lib/fields.js';
+import type { ComponentProps } from 'react';
 import { cn } from '../utils.js';
 import { Slider as SliderPrimitive } from '@base-ui/react/slider';
 
-function Slider<Value extends number | readonly number[]>({
-    className,
-    defaultValue,
-    value,
+/* oxlint-disable react/no-array-index-key -- Thumb identity must survive changes to its value. */
+
+/** Builds one thumb per value and associates every thumb with field feedback. */
+function SliderField<Value extends number | readonly number[] = number>({
     min = 0,
-    max = 100,
-    children,
+    value,
+    defaultValue,
+    ref,
+    onBlur,
+    onFocus,
     ...props
-}: SliderPrimitive.Root.Props<Value>) {
-    const _values = Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max];
+}: fields.FieldProps &
+    Omit<
+        SliderPrimitive.Root.Props<Value>,
+        'children' | 'className' | 'style' | 'dangerouslySetInnerHTML' | 'render' | 'ref' | 'onBlur' | 'onFocus'
+    > &
+    Pick<ComponentProps<typeof SliderThumb>, 'onBlur' | 'onFocus'> & {
+        ref?: ComponentProps<typeof SliderThumb>['inputRef'];
+    }) {
+    const { field, control } = fields.splitFieldProps(props);
+    const values = value ?? defaultValue ?? min;
+    const thumbs = Array.isArray(values) ? values : [values];
 
     return (
-        <SliderPrimitive.Root
-            className={cn('data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full', className)}
-            data-slot="slider"
-            defaultValue={defaultValue}
-            value={value}
-            min={min}
-            max={max}
-            thumbAlignment="edge"
-            {...props}
-        >
-            {children ?? (
-                <SliderControl>
-                    <SliderTrack>
-                        <SliderRange />
-                    </SliderTrack>
-                    {Array.from({ length: _values.length }, (_, index) => (
-                        <SliderThumb key={index} />
-                    ))}
-                </SliderControl>
+        <FieldFrame field={field} disabled={props.disabled} form={props.form} group>
+            {(attributes) => (
+                <SliderPrimitive.Root<Value>
+                    data-slot="slider"
+                    thumbAlignment="edge"
+                    {...control}
+                    {...attributes}
+                    min={min}
+                    value={value}
+                    defaultValue={defaultValue}
+                    className="data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full"
+                    style={undefined}
+                    render={undefined}
+                >
+                    <SliderControl>
+                        <SliderTrack>
+                            <SliderRange />
+                        </SliderTrack>
+                        {thumbs.map((_, index) => (
+                            <SliderThumb
+                                key={`${attributes.id}-${index}`}
+                                index={index}
+                                inputRef={index === 0 ? ref : undefined}
+                                onBlur={onBlur}
+                                onFocus={onFocus}
+                                aria-label={
+                                    thumbs.length > 1
+                                        ? `${attributes['aria-label'] ?? field.label ?? 'Value'} ${index + 1}`
+                                        : attributes['aria-label']
+                                }
+                                aria-labelledby={thumbs.length > 1 ? undefined : attributes['aria-labelledby']}
+                                aria-describedby={attributes['aria-describedby']}
+                                aria-invalid={attributes['aria-invalid']}
+                            />
+                        ))}
+                    </SliderControl>
+                </SliderPrimitive.Root>
             )}
-        </SliderPrimitive.Root>
+        </FieldFrame>
     );
 }
+
+export const Slider = bindField(SliderField, 'slider');
 
 function SliderControl({ className, ...props }: SliderPrimitive.Control.Props) {
     return (
@@ -88,5 +124,3 @@ function SliderThumb({ className, ...props }: SliderPrimitive.Thumb.Props) {
         />
     );
 }
-
-export { Slider, SliderControl, SliderTrack, SliderRange, SliderThumb };

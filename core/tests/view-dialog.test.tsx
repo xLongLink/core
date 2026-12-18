@@ -2,10 +2,10 @@ import { act, useState } from 'react';
 import { withMounted } from './render';
 import { it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { Input } from '../src/views/form/input';
-import { Button } from '../src/views/action/button';
-import { Dialog } from '../src/views/layout/dialog';
-import { DialogActivityContext } from '../src/views/lib/view-capabilities';
+import { Input } from '../src/ui/input';
+import { Button } from '../src/ui/button';
+import { Dialog } from '../src/ui/dialog';
+import { DialogActivityContext } from '../src/runtime/view-capabilities';
 
 it('closes without submitting and submits from the owned footer', async () => {
     const saved: FormData[] = [];

@@ -1,9 +1,6 @@
 @import './code-block.css';
 @source "../../dist/ui/*.js";
-@source "../../dist/layout/*.js";
-@source "../../dist/views/**/*.js";
-@source "../../dist/reui/**/*.js";
-@source "../../dist/mapcn/*.js";
+@source "../../dist/lib/**/*.js";
 
 @custom-variant dark {
     @scope ([data-theme='dark']) to ([data-theme]) {

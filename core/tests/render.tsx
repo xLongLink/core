@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ConfirmationProvider } from '../src/views/action/confirmation';
+import { ConfirmationProvider } from '../src/ui/confirmation';
 
 export function renderStatic(children: ReactNode) {
     const output = document.createElement('section');
