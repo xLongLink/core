@@ -5,14 +5,25 @@ section: Display
 order: 13
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="heading" />
+export const sketch = (
+  <>
+    <Hatch d="M62 24h6v58h-6zM110 24h6v58h-6z" />
+    <Stroke d="M43 23h31M43 83h31M58 23v60M91 23h31M91 83h31M106 23v60M58 52h48" />
+    <Stroke color="accent" d="M137 47l15-11v47m-14 0h29" />
+  </>
+);
+
+import { Heading, Stack } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return (
     <Stack gap={2} align="center">
       <Heading level={1}>Heading 1</Heading>
@@ -24,7 +35,6 @@ function Example() {
     </Stack>
   );
 }
-```
 
 ## Properties
 

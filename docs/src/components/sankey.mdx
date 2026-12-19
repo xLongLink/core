@@ -5,14 +5,25 @@ section: Charts
 order: 15
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="sankey" />
+export const sketch = (
+  <>
+    <Hatch d="M56 29c54 0 44-19 98-19v36c-54 0-44 16-98 16z" />
+    <Stroke d="M42 29h14v53H42zM154 10h14v36h-14zM154 76h14v22h-14zM56 29c54 0 44-19 98-19M56 82c54 0 44 16 98 16" />
+    <Stroke color="accent" d="M56 62c54 0 44 14 98 14M56 68c54 0 44 14 98 14" />
+  </>
+);
+
+import { Box, Sankey } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   const nodes = [
     { name: 'Revenue' },
     { name: 'Costs' },
@@ -34,7 +45,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 

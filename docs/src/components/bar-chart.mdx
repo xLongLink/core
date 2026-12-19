@@ -5,14 +5,25 @@ section: Charts
 order: 15
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="bar-chart" />
+export const sketch = (
+  <>
+    <Hatch d="M51 60h18v30H51zM116 46h18v44h-18z" />
+    <Stroke d="M40 16v74h134M34 35h6m-6 27h6M51 90V60h18v30m47 0V46h18v44" />
+    <Stroke color="accent" d="M83 90V32h18v58m47 0V16h18v74" />
+  </>
+);
+
+import { BarChart, Box, Card, ChartLegend } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   const data = [
     { month: 'Jan', requests: 120, responses: 90 },
     { month: 'Feb', requests: 180, responses: 140 },
@@ -44,7 +55,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 

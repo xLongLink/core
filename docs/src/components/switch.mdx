@@ -5,14 +5,26 @@ section: Forms
 order: 14
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="switch" />
+export const sketch = (
+  <>
+    <Hatch d="M75 37h39q-15 18 0 36H75a18 18 0 0 1 0-36z" />
+    <Stroke d="M75 30h60a25 25 0 0 1 0 50H75a25 25 0 0 1 0-50z" />
+    <Stroke color="accent" d="M117 55a18 18 0 1 0 36 0 18 18 0 1 0-36 0M125 55l7 7 12-14" />
+  </>
+);
+
+import { useState } from 'react';
+import { Field, Switch } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   const [checked, setChecked] = useState(true);
 
   return (
@@ -25,7 +37,6 @@ function Example() {
     </Field>
   );
 }
-```
 
 ## Properties
 

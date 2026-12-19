@@ -5,14 +5,25 @@ section: Forms
 order: 14
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="slider" />
+export const sketch = (
+  <>
+    <Hatch d="M74 51h62v8H74z" />
+    <Stroke d="M28 55h35m84 0h35M29 78v6m38-6v6m38-6v6m38-6v6m38-6v6M58 30l5 5 5-5m74 0 5 5 5-5" />
+    <Stroke color="accent" d="M52 55a11 11 0 1 0 22 0 11 11 0 1 0-22 0M136 55a11 11 0 1 0 22 0 11 11 0 1 0-22 0" />
+  </>
+);
+
+import { Field, Slider } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return (
     <Field
       name="progress"
@@ -23,7 +34,6 @@ function Example() {
     </Field>
   );
 }
-```
 
 ## Properties
 

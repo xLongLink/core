@@ -5,14 +5,25 @@ section: Charts
 order: 15
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="radar-chart" />
+export const sketch = (
+  <>
+    <Hatch d="M105 21l24 29-1 39-36-13-24-30z" />
+    <Stroke d="M105 9l46 34-18 54H77L59 43zM105 9v48L59 43m92 0-46 14-28 40m28-40 28 40M105 33l23 17-9 27H91l-9-27z" />
+    <Stroke color="accent" d="M105 21l24 29-1 39-36-13-24-30z" />
+  </>
+);
+
+import { Box, Card, ChartLegend, RadarChart } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   const data = [
     { month: 'Jan', requests: 120, responses: 90 },
     { month: 'Feb', requests: 180, responses: 140 },
@@ -44,7 +55,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 

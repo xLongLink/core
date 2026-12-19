@@ -5,14 +5,25 @@ section: Charts
 order: 15
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="pie-chart" />
+export const sketch = (
+  <>
+    <Hatch d="M101 57 72 84a40 40 0 0 1 29-67z" />
+    <Stroke d="M101 17a40 40 0 1 0 40 40h-40zM101 57 72 84" />
+    <Stroke color="accent" d="M110 9a40 40 0 0 1 40 40h-40z" />
+  </>
+);
+
+import { Box, Card, ChartLegend, PieChart } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   const data = [
     { month: 'Jan', requests: 120, responses: 90 },
     { month: 'Feb', requests: 180, responses: 140 },
@@ -38,7 +49,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 

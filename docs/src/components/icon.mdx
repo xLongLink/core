@@ -5,14 +5,25 @@ section: Display
 order: 13
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="icon" />
+export const sketch = (
+  <>
+    <Hatch d="M105 27v45L86 83l6-21-17-14 22-2z" />
+    <Stroke d="M62 32V15h17m52 0h17v17m0 45v17h-17m-52 0H62V77" />
+    <Stroke color="accent" d="M105 22l10 21 24 3-18 17 5 24-21-12-22 12 5-24-18-17 25-3z" />
+  </>
+);
+
+import { Box, Grid, Icon, Stack } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   const icons = [
     'search',
     'info',
@@ -95,7 +106,6 @@ function Example() {
     </Stack>
   );
 }
-```
 
 ## Properties
 

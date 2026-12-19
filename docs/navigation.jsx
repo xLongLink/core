@@ -1,19 +1,23 @@
 import { Link } from 'react-router';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { navigation as guides } from './pages.jsx';
-import { views } from './views';
-import { ViewSketch } from './view-sketch.jsx';
+import { Sketch } from '@xlonglink/core/react';
+import { views } from './views.jsx';
 
 function Cards({ items }) {
     return (
         <div data-docs-unstyled className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,230px),1fr))] gap-3">
-            {items.map(({ title, url }) => (
+            {items.map(({ title, url, sketch }) => (
                 <Link
                     key={url}
                     to={url}
                     className="group flex min-h-24 flex-col justify-center gap-3 rounded-xl border border-border p-4 text-base font-medium text-foreground hover:border-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
                 >
-                    <ViewSketch url={url} />
+                    {sketch && (
+                        <Sketch viewBox="0 0 210 110" aria-hidden className="h-28 w-full">
+                            {sketch}
+                        </Sketch>
+                    )}
                     <span className="flex items-center gap-3">
                         {title}
                         <ChevronRight aria-hidden size={16} className="ml-auto shrink-0 text-muted-foreground" />
@@ -29,7 +33,7 @@ const sections = views.map((view) => {
     const children = view.title === 'Introduction' ? views.slice(1) : groups.get(view.group ?? view.title);
     return {
         ...view,
-        source: 'views.ts',
+        source: 'views.jsx',
         element: (
             <>
                 <h1>{view.title}</h1>

@@ -5,21 +5,32 @@ section: Forms
 order: 14
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="form" />
+export const sketch = (
+  <>
+    <Hatch d="M61 101h95V18h6v87H61z" />
+    <Stroke d="M54 10h102v90H54zM67 23h30M67 31h76v15H67zM67 55h24M67 63h76v13H67z" />
+    <Stroke color="accent" d="M109 84h34v9h-34zM75 35v7" />
+  </>
+);
+
+import { Box, Button, Field, Form, Select, Stack, Text } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
 import { useForm } from 'react-hook-form';
 
-const statusOptions = [
+export const statusOptions = [
   { value: 'open', label: 'Open' },
   { value: 'closed', label: 'Closed' }
 ];
 
-export default function OrderStatus({ onSave = () => {} } = {}) {
+export const Example = function OrderStatus({ onSave = () => {} } = {}) {
   const form = useForm({ defaultValues: { status: 'open' } });
   const { errors, isDirty, isSubmitting, isSubmitSuccessful } =
     form.formState;
@@ -52,7 +63,6 @@ export default function OrderStatus({ onSave = () => {} } = {}) {
     </Box>
   );
 }
-```
 
 ## Properties
 

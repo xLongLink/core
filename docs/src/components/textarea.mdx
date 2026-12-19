@@ -5,14 +5,25 @@ section: Forms
 order: 14
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="textarea" />
+export const sketch = (
+  <>
+    <Hatch d="M44 92h128V25h5v72H44z" />
+    <Stroke d="M38 19h134v72H38zM52 36h102M52 50h89M52 64h55M151 85l14-14m-6 14 6-6" />
+    <Stroke color="accent" d="M114 57v15m-4-15h8m-8 15h8" />
+  </>
+);
+
+import { Field, Textarea } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return (
     <Field
       name="notes"
@@ -23,7 +34,6 @@ function Example() {
     </Field>
   );
 }
-```
 
 ## Properties
 

@@ -5,15 +5,26 @@ section: Display
 order: 13
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="separator" />
+export const sketch = (
+  <>
+    <Hatch d="M48 20h76v4H48z" />
+    <Stroke d="M49 22h75M49 34h111M49 76h111M49 88h65" />
+    <Stroke color="accent" d="M30 55h150" />
+  </>
+);
+
+import { Box, Separator, Stack, Text } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-/** Separates sections horizontally and details vertically. */
-export default function OrderSummary() {
+export const Example = /** Separates sections horizontally and details vertically. */
+function OrderSummary() {
   return (
     <Box width={240} maxWidth="100%">
       <Stack gap={2}>
@@ -28,7 +39,6 @@ export default function OrderSummary() {
     </Box>
   );
 }
-```
 
 ## Properties
 

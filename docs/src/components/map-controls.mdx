@@ -5,14 +5,24 @@ section: Maps
 order: 16
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="map-controls" />
+export const sketch = (
+  <>
+    <Stroke d="M37 18h136v74H37zM37 46l49-28M37 77l39-21 18 36M113 18l60 32m-21-32-39 74m23-44 37 23M142 28h22v48h-22zM142 52h22" />
+    <Stroke color="accent" d="M147 40h12m-6-6v12m-6 18h12" />
+  </>
+);
+
+import { Box, Map, MapControls, MapGeoJSON } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-const region = {
+export const region = {
   type: 'Feature',
   properties: { name: 'Service area' },
   geometry: {
@@ -29,7 +39,7 @@ const region = {
   }
 };
 
-function Example() {
+export function Example() {
   return (
     <Box width="100%" height={320}>
       <Map blank center={[8.5, 47.35]} zoom={8}>
@@ -45,7 +55,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 

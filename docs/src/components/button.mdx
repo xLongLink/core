@@ -5,9 +5,21 @@ section: Actions
 order: 12
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="button" />
+export const sketch = (
+  <>
+    <Hatch d="M48 74h112l6-5-3 12H53z" />
+    <Stroke d="M53 32h104q9 0 9 9v25q0 9-9 9H53q-9 0-9-9V41q0-9 9-9zM90 54h51" />
+    <Stroke color="accent" d="M61 54h17m-9-9v18M155 22l7-11m4 17 14-7" />
+  </>
+);
+
+import { Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText, Icon, Stack } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Async actions
 
@@ -19,8 +31,7 @@ Pending `onClick` promise: spinner visible, focus retained, repeat clicks blocke
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   const save = () =>
     new Promise((resolve) => setTimeout(resolve, 1000));
 
@@ -128,7 +139,6 @@ function Example() {
     </Stack>
   );
 }
-```
 
 ## Properties
 

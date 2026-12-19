@@ -5,21 +5,31 @@ section: Display
 order: 13
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="text" />
+export const sketch = (
+  <>
+    <Hatch d="M46 20h51v6H46z" />
+    <Stroke d="M46 23h118M46 39h93M46 55h118M46 71h106M46 87h70" />
+    <Stroke color="accent" d="M46 60h51m-50 1h46" />
+  </>
+);
+
+import { Text } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return (
     <Text as="p" size="sm" tone="muted">
       Normal <b>bold</b> and <i>italic</i>
     </Text>
   );
 }
-```
 
 ## Properties
 

@@ -5,14 +5,25 @@ section: Layouts
 order: 11
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="box" />
+export const sketch = (
+  <>
+    <Hatch d="M49 35l57 21v42L49 77z" />
+    <Stroke d="M49 35l55-22 57 20-55 23zM49 35v42l57 21 55-24V33M106 56v42" />
+    <Stroke color="accent" d="M68 28l56 21v18l12-5V44L80 23" />
+  </>
+);
+
+import { Box, Grid, Text } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return (
     <Box width={320} maxWidth="100%">
       <Grid columns={2} gap={3}>
@@ -32,7 +43,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 

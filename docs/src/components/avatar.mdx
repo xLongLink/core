@@ -5,14 +5,25 @@ section: Display
 order: 13
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="avatar" />
+export const sketch = (
+  <>
+    <Hatch d="M76 79q28-38 58 0-29 27-58 0z" />
+    <Stroke d="M67 55a38 38 0 1 0 76 0 38 38 0 1 0-76 0M91 44a14 14 0 1 0 28 0 14 14 0 1 0-28 0M76 79q28-38 58 0" />
+    <Stroke color="accent" d="M139 83a10 10 0 1 0 20 0 10 10 0 1 0-20 0M145 83l3 3 6-7" />
+  </>
+);
+
+import { Avatar, AvatarGroup, Stack } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return (
     <Stack
       direction="horizontal"
@@ -40,7 +51,6 @@ function Example() {
     </Stack>
   );
 }
-```
 
 ## Properties
 

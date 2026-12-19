@@ -5,17 +5,27 @@ section: Display
 order: 13
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="currency" />
+export const sketch = (
+  <>
+    <Hatch d="M42 84h137V37h5v53H42z" />
+    <Stroke d="M36 30h138v53H36zM42 25h126M50 56h14m82 0h14M85 56a20 20 0 1 0 40 0 20 20 0 1 0-40 0" />
+    <Stroke color="accent" d="M112 47c-16-8-21 6-6 9s7 16-9 8m8-24v31" />
+  </>
+);
+
+import { Currency } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return <Currency value={1234.5} currency="USD" />;
 }
-```
 
 ## Properties
 

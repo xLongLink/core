@@ -1,30 +1,33 @@
-import { readFile } from 'node:fs/promises';
-import { expect, it, vi } from 'vitest';
-import { examples } from '../../docs/examples';
+import { expect, it } from 'vitest';
+import { exampleSource } from '../scripts/examples.mjs';
 
-vi.mock('node:fs/promises', async (original) => ({ ...(await original()), readFile: vi.fn() }));
+it('publishes the live MDX example without page imports, the sketch, or surrounding prose', () => {
+    const page = `import { Button } from '@xlonglink/core';
 
-it('rebuilds a live module from the displayed example when its page changes', async () => {
-    const plugin = examples();
-    const file = '/docs/src/components/counter.mdx';
-    const watched = [];
-    const context = { resolve: async () => ({ id: file }), addWatchFile: (path) => watched.push(path) };
-    const id = await plugin.resolveId.call(context, './counter.mdx?example', '/docs/preview.jsx');
-    const page = (text) =>
-        `## Other code\n\n\`\`\`jsx\nthrow new Error('Not the example');\n\`\`\`\n\n## Example\n\n\`\`\`jsx\nfunction Example() { return <Button>${text}</Button>; }\n\`\`\`\n`;
+export const sketch = <path />;
 
-    vi.mocked(readFile).mockResolvedValue(page('Add one'));
-    const first = await plugin.load.call(context, id);
-    expect(first.code).toContain('Add one');
-    expect(first.code).not.toContain('Not the example');
-    expect(first.code).toMatch(/export\s+default\s+Example/);
-    expect(watched).toContain(file);
+<Preview><Example /></Preview>
 
-    vi.mocked(readFile).mockResolvedValue(page('Add two'));
-    const updated = await plugin.load.call(context, id);
-    expect(updated.code).toContain('Add two');
-    expect(updated.code).not.toContain('Add one');
+## Example
 
-    vi.mocked(readFile).mockResolvedValue('## Example\n\nNo runnable JSX.');
-    await expect(plugin.load.call(context, id)).rejects.toThrow('Missing component example');
+export const label = 'Save';
+
+export function Example() {
+  return <Button>{label}</Button>;
+}
+
+## Properties
+
+Button options`;
+    expect(exampleSource(page)).toBe(`const label = 'Save';
+
+function Example() {
+  return <Button>{label}</Button>;
+}`);
+    expect(() => exampleSource('## Example\n\nNo runnable JSX.')).toThrow('Missing component example');
+});
+
+it('preserves default exports for standalone Solution Views', () => {
+    const source = exampleSource('## Example\n\nexport const Example = function Files() { return <Grid />; }');
+    expect(source).toBe('export default function Files() { return <Grid />; }');
 });

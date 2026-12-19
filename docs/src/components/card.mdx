@@ -5,14 +5,26 @@ section: Layouts
 order: 11
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="card" />
+export const sketch = (
+  <>
+    <Hatch d="M52 92h114V26h6v72H52z" />
+    <Stroke d="M45 19h120v72H45zM96 38h53M96 49h37M60 68h88M60 78h59" />
+    <Stroke color="accent" d="M61 53l9-10 5 5 6-8 7 13z" />
+  </>
+);
+
+import { useState } from 'react';
+import { AreaChart, Box, Button, Card } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   const [months, setMonths] = useState(6);
   const requests = [
     { month: 'Jan', requests: 1842 },
@@ -63,7 +75,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 

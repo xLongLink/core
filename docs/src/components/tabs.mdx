@@ -5,14 +5,25 @@ section: Layouts
 order: 11
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="tabs" />
+export const sketch = (
+  <>
+    <Hatch d="M82 34h45v4H82z" />
+    <Stroke d="M36 37h138v55H36zM36 37V19h40v18m57 0V19h41v18M49 28h15m81 0h15M51 53h75M51 65h106M51 77h83" />
+    <Stroke color="accent" d="M82 37V14h45v23M94 25h21" />
+  </>
+);
+
+import { Tabs, Text } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return (
     <Tabs
       id="section"
@@ -32,7 +43,6 @@ function Example() {
     />
   );
 }
-```
 
 ## Properties
 

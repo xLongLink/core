@@ -1,9 +1,11 @@
 import { useLayoutEffect, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { MDXProvider } from '@mdx-js/react';
 import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router';
 import { createRoot } from 'react-dom/client';
 import { Moon, Sun } from 'lucide-react';
 import { DocsLayout } from '@xlonglink/core/docs';
+import { Box } from '@xlonglink/core/ui/box';
 import { components, useGuideLocation } from './pages.jsx';
 import { navigationFor, routes } from './navigation.jsx';
 import { Logo } from '@xlonglink/core/react';
@@ -12,6 +14,17 @@ import './style.css';
 
 const github = 'https://github.com/xLongLink/core';
 const base = import.meta.env.BASE_URL;
+
+/** Keep live examples isolated from guide typography and rendering errors. */
+function Preview({ title, children }) {
+    return (
+        <div data-docs-unstyled className="sketch-frame">
+            <Box role="region" aria-label={`${title} preview`} padding={8} minHeight={160} overflow="auto" center>
+                <ErrorBoundary fallback={<p role="alert">Unable to render example.</p>}>{children}</ErrorBoundary>
+            </Box>
+        </div>
+    );
+}
 
 /** Open a guide in the local editor through Vite. */
 async function openEditor(file) {
@@ -86,7 +99,9 @@ function App() {
                         updated={guide?.updated ?? __GUIDE_DATES__[guide?.source]}
                         edit={guide?.source && editPage(guide.source)}
                     >
-                        <Outlet />
+                        <ErrorBoundary key={pathname} fallback={<p role="alert">Unable to load guide.</p>}>
+                            <Outlet />
+                        </ErrorBoundary>
                     </DocsLayout>
                 }
             >
@@ -101,7 +116,7 @@ function App() {
 
 createRoot(document.getElementById('root')).render(
     <BrowserRouter basename={base}>
-        <MDXProvider components={components}>
+        <MDXProvider components={{ ...components, Preview }}>
             <App />
         </MDXProvider>
     </BrowserRouter>

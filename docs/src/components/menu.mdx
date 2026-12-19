@@ -5,14 +5,25 @@ section: Layouts
 order: 11
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="menu" />
+export const sketch = (
+  <>
+    <Hatch d="M114 58h43v24h-43z" />
+    <Stroke d="M39 16h132v78H39zM101 16v78M51 31h6m7 0h23M51 68h6m7 0h21M51 82h6m7 0h14M114 33h40m-40 13h30" />
+    <Stroke color="accent" d="M46 41h47v17H46zM55 50h24m5-4 4 4-4 4" />
+  </>
+);
+
+import { Menu, Stack, Text } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return (
     <Stack padding={4}>
       <Menu
@@ -67,7 +78,6 @@ function Example() {
     </Stack>
   );
 }
-```
 
 ## Properties
 

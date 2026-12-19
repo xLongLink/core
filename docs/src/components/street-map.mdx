@@ -5,14 +5,25 @@ section: Maps
 order: 16
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="street-map" />
+export const sketch = (
+  <>
+    <Hatch d="M43 59l30-17 7 12-37 19z" />
+    <Stroke d="M37 18h136v74H37zM37 46l49-28M37 77l39-21 18 36M113 18l60 32m-21-32-39 74m23-44 37 23M37 55l66-37M45 92l24-14 5 14M92 47l25 45M159 18l-38 74" />
+    <Stroke color="accent" d="M37 28l72 39 28-49M109 67l-9 25" />
+  </>
+);
+
+import { Box, StreetMap } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return (
     <Box width="100%" height={320}>
       <StreetMap
@@ -23,7 +34,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 

@@ -5,14 +5,26 @@ section: Actions
 order: 12
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="pagination" />
+export const sketch = (
+  <>
+    <Hatch d="M93 75h31v5H93z" />
+    <Stroke d="M39 46l-10 9 10 9M171 46l10 9-10 9M50 39h30v32H50zM130 39h30v32h-30zM61 51l5-4v16m-4 0h8m70-13q12-7 10 1l-5 4q11 2 3 8h-9" />
+    <Stroke color="accent" d="M89 36h32v38H89zM99 50q4-8 10-2t-9 15h12" />
+  </>
+);
+
+import { useState } from 'react';
+import { Pagination } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   const [page, setPage] = useState(1);
 
   return (
@@ -24,7 +36,6 @@ function Example() {
     />
   );
 }
-```
 
 ## Properties
 

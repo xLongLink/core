@@ -5,16 +5,27 @@ section: Display
 order: 13
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="logo" />
+export const sketch = (
+  <>
+    <Hatch d="M68 77l37-68 6 11-31 57z" />
+    <Stroke d="M68 77l37-68 6 11-31 57zM93 63l21-37 6 11-15 26zM90 68h44l5 9H85z" />
+    <Stroke color="accent" d="M66 84h76l5 9H61z" />
+  </>
+);
+
+import { Logo, Stack, Table, TableBody, TableCell, TableRow, Text } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-import logo from '@xlonglink/core/assets/longlink-logo-light.svg?url';
+import logo from '@xlonglink/core/assets/longlink-logo-light.svg';
 
-function Example() {
+export function Example() {
   const suppliers = [
     {
       name: 'LongLink',
@@ -75,7 +86,6 @@ function Example() {
     </Stack>
   );
 }
-```
 
 ## Properties
 

@@ -5,14 +5,25 @@ section: Charts
 order: 15
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="chart-legend" />
+export const sketch = (
+  <>
+    <Hatch d="M48 76h17v16H48z" />
+    <Stroke d="M82 26h73M82 55h53M82 84h67M48 76h17v16H48z" />
+    <Stroke color="accent" d="M48 26a9 9 0 1 0 18 0 9 9 0 1 0-18 0M49 55l8-9 9 9-9 9z" />
+  </>
+);
+
+import { ChartLegend } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   return (
     <ChartLegend
       data={[
@@ -26,7 +37,6 @@ function Example() {
     />
   );
 }
-```
 
 ## Properties
 

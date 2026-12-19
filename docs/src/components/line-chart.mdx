@@ -5,14 +5,24 @@ section: Charts
 order: 15
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="line-chart" />
+export const sketch = (
+  <>
+    <Stroke d="M40 16v74h134M34 35h6m-6 27h6M43 71l36-14 31 18 52-28" />
+    <Stroke color="accent" d="M44 56l33-25 36 20 50-35M73 31a4 4 0 1 0 8 0 4 4 0 1 0-8 0M109 51a4 4 0 1 0 8 0 4 4 0 1 0-8 0" />
+  </>
+);
+
+import { Box, Card, ChartLegend, LineChart } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   const data = [
     { month: 'Jan', requests: 120, responses: 90 },
     { month: 'Feb', requests: 180, responses: 140 },
@@ -44,7 +54,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 

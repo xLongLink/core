@@ -11,6 +11,15 @@ import { guidePath } from './path.ts';
 export function docs(extraRoutes: readonly { url: string }[] = []): Plugin[] {
     let sourceRoot: string;
     return [
+        {
+            name: 'longlink:guide-navigation',
+            transform(source, id) {
+                if (!/\.mdx?\?navigation$/.test(id)) return;
+                const header = source.match(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/)?.[0] ?? '';
+                const sketch = source.match(/^import .*?\r?\n\r?\nexport const sketch = \([\s\S]*?^\);/m)?.[0] ?? '';
+                return `${header}\n\n${sketch}\n`;
+            }
+        },
         mdx({
             providerImportSource: '@mdx-js/react',
             remarkPlugins: [frontmatter, metadata, gfm],

@@ -5,14 +5,26 @@ section: Layouts
 order: 11
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="frame" />
+export const sketch = (
+  <>
+    <Hatch d="M47 45h116v21H47z" />
+    <Stroke d="M36 16h138v78H36zM36 36h138M36 75h138M48 25h30m54 60h13m8 0h9" />
+    <Stroke color="accent" d="M143 26h18m-9-7v13M49 84h32" />
+  </>
+);
+
+import { useMemo, useState } from 'react';
+import { Box, Button, DataGrid, DataGridColumnHeader, DataGridPagination, DataGridScrollArea, DataGridTable, Empty, Frame, Input, dataGridFeatures, useTable } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-const files = [
+export const files = [
   { name: 'purchase-order-871.pdf', type: 'PDF' },
   { name: 'invoice-1042.pdf', type: 'PDF' },
   { name: 'delivery-note-239.pdf', type: 'PDF' },
@@ -21,7 +33,7 @@ const files = [
   { name: 'product-photo.webp', type: 'WEBP' }
 ];
 
-function Example() {
+export function Example() {
   const [search, setSearch] = useState('');
   const [pagination, setPagination] = useState({
     pageIndex: 0,
@@ -95,7 +107,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 

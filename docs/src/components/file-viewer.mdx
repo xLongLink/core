@@ -5,19 +5,30 @@ section: Display
 order: 13
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="file-viewer" />
+export const sketch = (
+  <>
+    <Hatch d="M50 22h7v72h41v6H50z" />
+    <Stroke d="M57 15h61l19 19v12m-19-31v19h19M57 15v79h48M71 34h33M71 46h29M71 58h18M71 70h15" />
+    <Stroke color="accent" d="M103 65a22 22 0 1 0 44 0 22 22 0 1 0-44 0m38 16 20 18M115 65h20m-10-10v20" />
+  </>
+);
+
+import { Box, Button, Dialog, FileViewer } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-const file = new Blob(
+export const file = new Blob(
   ['Order 1042\nStatus: approved\nTotal: CHF 1,250.00'],
   { type: 'text/plain' }
 );
 
-function Example() {
+export function Example() {
   return (
     <Dialog
       title="report.txt"
@@ -30,7 +41,6 @@ function Example() {
     </Dialog>
   );
 }
-```
 
 ## Properties
 

@@ -5,20 +5,31 @@ section: Display
 order: 13
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Hatch, Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="data-grid" />
+export const sketch = (
+  <>
+    <Hatch d="M59 15h117v20H59z" />
+    <Stroke d="M34 15h142v80H34zM34 35h142M34 55h142M34 75h142M59 15v80m69-80v80M69 25h31m40 0h22M42 41h9v8h-9zM42 81h9v8h-9z" />
+    <Stroke color="accent" d="M42 64l5 5 9-11M68 65h46m26 0h19" />
+  </>
+);
+
+import { DataGrid } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-const files = Array.from({ length: 32 }, (_, index) => ({
+export const files = Array.from({ length: 32 }, (_, index) => ({
   id: index + 1,
   name: `Document ${index + 1}`,
   type: index % 2 === 0 ? 'PDF' : 'CSV'
 }));
 
-export default function Files() {
+export const Example = function Files() {
   return (
     <DataGrid
       data={files}
@@ -30,7 +41,6 @@ export default function Files() {
     />
   );
 }
-```
 
 ## Properties
 

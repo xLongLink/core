@@ -5,14 +5,24 @@ section: Maps
 order: 16
 ---
 
-import { ComponentPreview } from '../../preview.jsx';
+import { Stroke } from '@xlonglink/core/react';
 
-<ComponentPreview name="arc-map" />
+export const sketch = (
+  <>
+    <Stroke d="M30 84q75-47 150 0M47 91q58-33 116 0M64 71Q99-3 158 76" />
+    <Stroke color="accent" d="M45 76Q97-49 166 76M40 76a5 5 0 1 0 10 0 5 5 0 1 0-10 0M161 76a5 5 0 1 0 10 0 5 5 0 1 0-10 0" />
+  </>
+);
+
+import { ArcMap, Box } from '@xlonglink/core';
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
 
 ## Example
 
-```jsx
-function Example() {
+export function Example() {
   /** @type {MapArc[]} */
   const data = [
     {
@@ -38,7 +48,6 @@ function Example() {
     </Box>
   );
 }
-```
 
 ## Properties
 
