@@ -27,6 +27,8 @@ jobs:
         if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./core/package.json').version")"
       - run: npm --prefix core ci
+      - run: bun install --frozen-lockfile
+        working-directory: docs
       - run: npm --prefix core run lint
       - run: npm --prefix core test
       - run: npm pack
@@ -35,8 +37,6 @@ jobs:
         run: |
           bun core/bin/core.js init "$RUNNER_TEMP/my-docs"
           bun run --cwd "$RUNNER_TEMP/my-docs" build
-      - run: bun install --frozen-lockfile
-        working-directory: docs
       - run: bun run --cwd docs build --base /core/
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

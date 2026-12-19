@@ -6,10 +6,9 @@ import gfm from 'remark-gfm';
 import metadata from 'remark-mdx-frontmatter';
 import type { Plugin } from 'vite';
 import { guidePath } from './path.ts';
-import { views } from './views.ts';
 
 /** Compile guides and serve each route from a static copy of the application shell. */
-export function docs(): Plugin[] {
+export function docs(extraRoutes: readonly { url: string }[] = []): Plugin[] {
     let sourceRoot: string;
     return [
         mdx({
@@ -37,7 +36,7 @@ export function docs(): Plugin[] {
             generateBundle(_, bundle) {
                 const index = bundle['index.html'];
                 if (index?.type !== 'asset') return;
-                const paths = views.map(({ url }) => url.slice(1));
+                const paths = extraRoutes.map(({ url }) => url.slice(1));
                 for (const id of this.getModuleIds()) {
                     if (!id.startsWith(sourceRoot) || !/\.(mdx?|jsx)$/.test(id)) continue;
                     const path = guidePath(id.slice(sourceRoot.length));

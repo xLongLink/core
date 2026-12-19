@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import tailwindcss from '@tailwindcss/vite';
 import { docs } from './guides.ts';
 import { examples } from './examples.ts';
+import { views } from './views.ts';
 
 /** Read the latest commit date per source without using checkout timestamps. */
 function guideDates() {
@@ -22,5 +23,5 @@ export default {
     define: { __GUIDE_DATES__: JSON.stringify(guideDates()) },
     build: { cssTarget: 'esnext' },
     resolve: { dedupe: ['react', 'react-dom'] },
-    plugins: [tailwindcss(), examples(), docs()]
+    plugins: [tailwindcss(), examples(), docs(views)]
 };
