@@ -3,11 +3,10 @@ import core from '../../core/package.json' with { type: 'json' };
 import docs from '../package.json' with { type: 'json' };
 
 const target = `${import.meta.dir}/../../core/dist/starter`;
-for (const file of ['index.html', 'main.jsx', 'src']) {
+for (const file of ['index.html', 'main.jsx', 'plugin.ts', 'src']) {
     cpSync(`${import.meta.dir}/${file}`, `${target}/${file}`, { recursive: true });
 }
-cpSync(`${import.meta.dir}/plugin.ts`, `${target}/scripts/plugin.ts`);
-for (const file of ['scripts/guides.ts', 'app/pages.jsx', 'scripts/site.ts']) {
+for (const file of ['app/pages.jsx', 'build.ts']) {
     cpSync(`${import.meta.dir}/../${file}`, `${target}/${file}`);
 }
 const dependencies: Record<string, string> = { [core.name]: core.version };

@@ -31,7 +31,7 @@ for (const file of readdirSync(starter)) {
     cpSync(resolve(starter, file), resolve(target, file), { recursive: true, force: false, errorOnExist: true });
 }
 writeFileSync(resolve(target, '.gitignore'), 'node_modules/\ndist/\n', { flag: 'wx' });
-writeFileSync(resolve(target, 'bunfig.toml'), '[serve.static]\nplugins = ["./scripts/plugin.ts"]\n', { flag: 'wx' });
+writeFileSync(resolve(target, 'bunfig.toml'), '[serve.static]\nplugins = ["./plugin.ts"]\n', { flag: 'wx' });
 if (await Bun.file(resolve(root, 'src/docs/components.tsx')).exists()) {
     const manifest = Bun.file(resolve(target, 'package.json'));
     const project = await manifest.json();

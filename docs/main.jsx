@@ -10,9 +10,10 @@ import { components, navigation as routes, useGuideLocation } from './app/pages.
 import { Logo } from '@xlonglink/core/react';
 import { LandingPage } from './src/index.jsx';
 import './app/style.css';
-import { dates } from 'guide-list';
+import { guideDates } from './build.ts' with { type: 'macro' };
 
 const github = 'https://github.com/xLongLink/core';
+const dates = guideDates();
 const base = new URL(document.baseURI).pathname;
 const groups = Map.groupBy(routes, (page) => page.section);
 const views = groups.get('Views');

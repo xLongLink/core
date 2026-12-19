@@ -1,17 +1,24 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import { CodeBlock, DocsTable } from '@xlonglink/core/docs';
-import files from 'guide-list';
+import { pages } from '../build.ts' with { type: 'macro' };
 
-export const navigation = files
-    .filter(({ page }) => page.default)
-    .map(({ source, url, page, load }) => {
-        const { frontmatter, sketch } = page;
-        const Content = load ? lazy(load) : page.default;
-        const folder = source.includes('/') ? source.split('/')[0] : 'Guide';
+const guides = import.meta.glob('../src/**/*.{md,mdx}');
+const metadata = {
+    ...import.meta.glob('../src/**/*.{md,mdx}', { eager: true, query: '?nav' }),
+    ...import.meta.glob('../src/**/*.jsx', { eager: true })
+};
+
+export const navigation = pages()
+    .filter(({ source }) => !source.endsWith('.jsx') || metadata[`../${source}`].default)
+    .map(({ source, url }) => {
+        const path = `../${source}`;
+        const { frontmatter, sketch, default: Page } = metadata[path];
+        const Content = Page ?? lazy(guides[path]);
+        const folder = source.match(/^src\/([^/]+)\//)?.[1] ?? 'Guide';
         const title = url.split('/').pop().replaceAll('-', ' ') || 'Home';
         return {
-            source: `src/${source}`,
+            source,
             sketch,
             url,
             element: (
@@ -27,12 +34,6 @@ export const navigation = files
         };
     })
     .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.url.localeCompare(b.url));
-
-const paths = new Set();
-for (const guide of navigation) {
-    if (paths.has(guide.url)) throw new Error(`Duplicate guide: ${guide.url}`);
-    paths.add(guide.url);
-}
 
 /** Keep internal guide links under the router's base path. */
 function GuideLink({ href, ...props }) {

@@ -4,9 +4,9 @@
     "packageManager": "bun@1.5.0",
     "type": "module",
     "scripts": {
-        "dev": "bun scripts/site.ts dev",
-        "build": "bun scripts/site.ts build",
-        "preview": "bun scripts/site.ts preview"
+        "dev": "bun build.ts dev",
+        "build": "bun build.ts build",
+        "preview": "bun build.ts preview"
     },
     "dependencies": {
         "@mdx-js/react": "^3.1.1",
@@ -25,6 +25,8 @@
         "bun-plugin-tailwind": "^0.1.2",
         "rehype-slug": "^6.0.0",
         "remark-gfm": "^4.0.1",
-        "tailwindcss": "^4.3.5"
+        "tailwindcss": "^4.3.5",
+        "vfile": "^6.0.3",
+        "vfile-matter": "^5.0.1"
     }
 }
