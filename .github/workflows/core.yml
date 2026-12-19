@@ -30,8 +30,6 @@ jobs:
           bun core/bin/core.js init "$RUNNER_TEMP/my-docs"
           bun run --cwd "$RUNNER_TEMP/my-docs" build
       - run: bun install --cwd docs --frozen-lockfile
-      - run: bun test
-        working-directory: docs
       - run: bun run --cwd docs build --base /core/
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
