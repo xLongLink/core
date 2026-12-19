@@ -1,5 +1,5 @@
 import { withMounted } from './render';
-import { it, expect, vi } from 'vitest';
+import { it, expect, vi } from 'bun:test';
 import { act, useLayoutEffect, useState } from 'react';
 import { useObjectUrl } from '../src/hooks/use-object-url';
 

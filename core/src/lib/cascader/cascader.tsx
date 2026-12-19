@@ -118,7 +118,7 @@ function useControllable<V>(
     // Switching controlled/uncontrolled mid-life strands half the state.
     const wasControlled = React.useRef(isControlled);
     React.useEffect(() => {
-        if (import.meta.env.PROD) return;
+        if (process.env.NODE_ENV === 'production') return;
         if (wasControlled.current === isControlled || !devName) return;
         const from = wasControlled.current ? 'controlled' : 'uncontrolled';
         const to = isControlled ? 'controlled' : 'uncontrolled';
@@ -443,12 +443,12 @@ function useCascaderDevWarnings<T>(options: CascaderDevOptions<T>) {
 
     // O(n) over the raw input, so the memo is skipped outright in production.
     const issues = React.useMemo(
-        () => (import.meta.env.PROD ? null : findCascaderDataIssues(items, getParent)),
+        () => (process.env.NODE_ENV === 'production' ? null : findCascaderDataIssues(items, getParent)),
         [items, getParent]
     );
 
     React.useEffect(() => {
-        if (import.meta.env.PROD) return;
+        if (process.env.NODE_ENV === 'production') return;
 
         for (const duplicate of issues?.duplicates ?? []) {
             warnCascaderOnce(
@@ -466,7 +466,7 @@ function useCascaderDevWarnings<T>(options: CascaderDevOptions<T>) {
     }, [issues]);
 
     React.useEffect(() => {
-        if (import.meta.env.PROD) return;
+        if (process.env.NODE_ENV === 'production') return;
 
         for (const [prop, current] of [
             ['value', value],
@@ -1045,7 +1045,7 @@ function Cascader<T>({
     }, [virtualized]);
 
     React.useEffect(() => {
-        if (import.meta.env.PROD) return undefined;
+        if (process.env.NODE_ENV === 'production') return undefined;
         if (virtualize !== true || hasVirtualRenderer) return undefined;
         // Deferred a tick: the renderer registers from a layout effect, so a
         // synchronous check would report every correctly wired cascader.
@@ -2049,7 +2049,7 @@ function CascaderTrigger({ className, children, showIcon = true, ref, ...props }
      * contents are the field's VALUE, so a screen reader never hears its NAME.
      * Checked in the DOM, since the name may arrive as a `<label for>`. */
     React.useEffect(() => {
-        if (import.meta.env.PROD) return;
+        if (process.env.NODE_ENV === 'production') return;
         const element = triggerRef.current;
         if (!element) return;
         const named =
@@ -2160,7 +2160,7 @@ function CascaderChips({ className, children, placeholder, strategy = 'all', ...
     const { selectedValues } = useCascaderState();
 
     React.useEffect(() => {
-        if (import.meta.env.PROD) return;
+        if (process.env.NODE_ENV === 'production') return;
         if (multiple) return;
         warnCascaderOnce(
             'chips-without-multiple',

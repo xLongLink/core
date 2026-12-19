@@ -11,9 +11,10 @@ import { navigationFor, routes } from './navigation.jsx';
 import { Logo } from '@xlonglink/core/react';
 import { LandingPage } from './src/index.jsx';
 import './style.css';
+import { dates } from 'guide-list';
 
 const github = 'https://github.com/xLongLink/core';
-const base = import.meta.env.BASE_URL;
+const base = new URL(document.baseURI).pathname;
 
 /** Keep live examples isolated from guide typography and rendering errors. */
 function Preview({ title, children }) {
@@ -26,10 +27,10 @@ function Preview({ title, children }) {
     );
 }
 
-/** Open a guide in the local editor through Vite. */
+/** Open a guide in the local editor. */
 async function openEditor(file) {
     try {
-        const response = await fetch(`/__open-in-editor?file=${encodeURIComponent(file)}`);
+        const response = await fetch('/__open-in-editor', { method: 'POST', body: file });
         if (response.ok) return;
     } catch {
         // A disconnected dev server needs the same fallback.
@@ -39,7 +40,7 @@ async function openEditor(file) {
 
 /** Use the editor in development and GitHub in production. */
 function editPage(file) {
-    return import.meta.env.DEV ? () => openEditor(file) : `${github}/edit/main/docs/${file}`;
+    return process.env.NODE_ENV === 'development' ? () => openEditor(file) : `${github}/edit/main/docs/${file}`;
 }
 
 /** Use the system preference until the reader chooses a theme. */
@@ -96,7 +97,7 @@ function App() {
                         {...layout}
                         navigation={navigationFor(guide)}
                         currentPath={pathname}
-                        updated={guide?.updated ?? __GUIDE_DATES__[guide?.source]}
+                        updated={guide?.updated ?? dates[guide?.source]}
                         edit={guide?.source && editPage(guide.source)}
                     >
                         <ErrorBoundary key={pathname} fallback={<p role="alert">Unable to load guide.</p>}>

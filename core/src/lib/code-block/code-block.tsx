@@ -792,7 +792,7 @@ function CodeBlock({
     const previousTransformersRef = useRef(transformers);
     useEffect(() => {
         if (
-            import.meta.env.DEV &&
+            process.env.NODE_ENV !== 'production' &&
             streaming &&
             previousTransformersRef.current !== transformers &&
             !transformersWarnedRef.current
@@ -1112,7 +1112,11 @@ function CodeBlock({
                 side: CodeBlockLineActionsSide = 'end'
             ) => {
                 if (render) {
-                    if (import.meta.env.DEV && actionsOwnerRef.current && actionsOwnerRef.current !== owner) {
+                    if (
+                        process.env.NODE_ENV !== 'production' &&
+                        actionsOwnerRef.current &&
+                        actionsOwnerRef.current !== owner
+                    ) {
                         console.warn(
                             '[code-block] Two CodeBlockLineActions are mounted; the block ' +
                                 'renders ONE action group and the later mount replaces the ' +
@@ -1224,7 +1228,7 @@ function CodeBlockContent({ className }: { className?: string }) {
      and the code appears twice. Silent double content is the worst failure
      mode, so development says exactly what to do. */
     useEffect(() => {
-        if (!import.meta.env.DEV) return;
+        if (process.env.NODE_ENV === 'production') return;
 
         if (surface.builtInSurfaceRendered) {
             console.error(

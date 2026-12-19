@@ -1,6 +1,6 @@
 import React, { act, createElement, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import { expect, it } from 'bun:test';
 import { DocsLayout, sidebarIcons } from '../src/docs/components';
 import { withMounted } from './render';
 
@@ -39,12 +39,13 @@ it('tracks routed children and adjacent pages across navigation', async () => {
     });
 });
 
-it('gives each configured navigation glyph a distinct registered icon', () => {
-    const files = import.meta.glob('../../docs/src/**/*.{md,mdx}', { eager: true, query: '?raw', import: 'default' });
+it('gives each configured navigation glyph a distinct registered icon', async () => {
+    const files = Array.from(new Bun.Glob('**/*.{md,mdx}').scanSync({ cwd: '../docs/src', absolute: true }));
     const glyphs = new Set();
 
-    expect(Object.keys(files).length).toBeGreaterThan(0);
-    for (const [file, source] of Object.entries(files)) {
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+        const source = await Bun.file(file).text();
         const frontmatter = source.match(/^---\n([\s\S]*?)\n---/)?.[1];
         if (!frontmatter) continue;
         const icon = frontmatter?.match(/^icon: (.+)$/m)?.[1];

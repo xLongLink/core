@@ -1,6 +1,6 @@
 import { act, useState } from 'react';
 import { withMounted } from './render';
-import { it, expect } from 'vitest';
+import { it, expect } from 'bun:test';
 import userEvent from '@testing-library/user-event';
 import { filterFn_includesString } from '@tanstack/react-table';
 import { useTable } from '../src/hooks/use-table';

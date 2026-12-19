@@ -1,5 +1,5 @@
 import { act } from 'react';
-import { it, expect, vi } from 'vitest';
+import { it, expect, vi } from 'bun:test';
 import userEvent from '@testing-library/user-event';
 import { renderStatic, withMounted } from './render';
 import { Timestamp } from '../src/ui/timestamp';
@@ -132,7 +132,7 @@ it('copies through the keyboard, announces success, resets feedback, and never s
                 const copyButton = document.querySelector('[role="dialog"] button');
                 expect(document.activeElement).toBe(copyButton);
 
-                const fullDate = document.querySelector('[role="dialog"] dd span')?.textContent;
+                const fullDate = document.querySelector('[role="dialog"] dd span')!.textContent;
                 await act(async () => await user.keyboard('{Enter}'));
 
                 expect(await navigator.clipboard.readText()).toBe(fullDate);

@@ -1,4 +1,4 @@
-import { it, expect } from 'vitest';
+import { it, expect } from 'bun:test';
 import { load } from '../src/lib/icons';
 
 it('loads installed glyphs and rejects inherited catalog names', async () => {

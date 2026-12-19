@@ -4,7 +4,7 @@ import { paper } from '@xlonglink/core/ink';
 import { Hatch, Sketch, Stroke } from '@xlonglink/core/react';
 
 export function LandingPage(layout) {
-    const base = import.meta.env.BASE_URL;
+    const base = new URL(document.baseURI).pathname;
     return (
         <DocsLayout {...layout}>
             <div aria-hidden className="pointer-events-none absolute inset-0 -z-1"

@@ -14,7 +14,6 @@ correctness = "warn"
 [lint.rules]
 "import/*" = "off"
 "jsx-a11y/*" = "off"
-"vitest/*" = "off"
 "react/rules-of-hooks" = "error"
 "react/exhaustive-deps" = "warn"
 

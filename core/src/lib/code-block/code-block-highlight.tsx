@@ -557,7 +557,7 @@ async function ensureTheme(highlighter: HighlighterLike, name: string, side: 'li
      to github-light, silently rendering light colours in dark mode). */
     const resolved = name in codeBlockThemes ? name : DEFAULT_CODE_BLOCK_THEMES[side];
 
-    if (resolved !== name && import.meta.env.DEV && !warnedThemes.has(name)) {
+    if (resolved !== name && process.env.NODE_ENV !== 'production' && !warnedThemes.has(name)) {
         warnedThemes.add(name);
         console.warn(
             `[code-block] Unknown theme "${name}" - falling back to "${resolved}". ` +

@@ -2,7 +2,7 @@ import { act } from 'react';
 import { withMounted } from './render';
 import * as icons from '../src/lib/icons';
 import { Icon } from '../src/ui/icon';
-import { it, expect, vi, afterEach } from 'vitest';
+import { it, expect, vi, afterEach } from 'bun:test';
 
 afterEach(() => {
     vi.restoreAllMocks();

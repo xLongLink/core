@@ -2,10 +2,11 @@
     "extends": "../tsconfig.json",
     "compilerOptions": {
         "target": "ES2023",
+        "types": ["bun"],
         "module": "ESNext",
         "moduleResolution": "Bundler",
         "rootDir": "..",
         "noEmit": true
     },
-    "include": ["."]
+    "include": [".", "../src/assets.d.ts"]
 }

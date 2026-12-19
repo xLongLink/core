@@ -1,4 +1,4 @@
-import { it, expect, vi } from 'vitest';
+import { it, expect, vi } from 'bun:test';
 import { act, useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { withMounted } from './render';

@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { withMounted } from './render';
-import { it, expect } from 'vitest';
+import { it, expect } from 'bun:test';
 import { Stack, StackItem } from '../src/ui/stack';
 it('names a scrolling StackItem only while its retained content overflows', async () => {
     await withMounted(

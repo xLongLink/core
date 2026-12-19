@@ -2,7 +2,7 @@ import { act } from 'react';
 import * as React from 'react';
 import { withMounted } from './render';
 import userEvent from '@testing-library/user-event';
-import { it, expect, vi, beforeEach } from 'vitest';
+import { it, expect, vi, beforeEach } from 'bun:test';
 import { StreetMap } from '../src/ui/street-map';
 import { createExpression } from '@maplibre/maplibre-gl-style-spec';
 import { Map as ViewMap, MapGeoJSON } from '../src/ui/map';

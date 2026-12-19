@@ -355,7 +355,7 @@ const warned = new Set<string>();
 
 /** Warns once per key. Never throws, and is a no-op in production. */
 export function warnFilterOnce(key: string, message: string): void {
-    if (import.meta.env.PROD) return;
+    if (process.env.NODE_ENV === 'production') return;
     if (warned.has(key)) return;
     warned.add(key);
     console.warn(`[filters] ${message}`);

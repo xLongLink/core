@@ -1,5 +1,5 @@
 import { renderStatic } from './render';
-import { it, expect } from 'vitest';
+import { it, expect } from 'bun:test';
 import { FileType } from '../src/ui/file-type';
 
 it('distinguishes normalized extensions from glyph-only families', () => {

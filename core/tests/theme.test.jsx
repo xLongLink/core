@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { compile } from 'tailwindcss';
-import { expect, it } from 'vitest';
+import { expect, it } from 'bun:test';
 import { Badge } from '../src/ui/badge';
 import { Button } from '../src/ui/button';
 import { Frame } from '../src/ui/frame';

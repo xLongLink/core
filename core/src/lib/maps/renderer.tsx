@@ -29,7 +29,7 @@ let maplibrePromise: Promise<MapLibreModule> | null = null;
 function loadMapLibre() {
     maplibrePromise ??= Promise.all([
         import('maplibre-gl'),
-        import('maplibre-gl/dist/maplibre-gl-worker.mjs?raw'),
+        import('../../workers/maplibre-gl.js'),
         import('maplibre-gl/dist/maplibre-gl.css')
     ])
         .then(([lib, { default: workerSource }]) => {

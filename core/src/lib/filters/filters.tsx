@@ -721,7 +721,7 @@ export function Filters<V = unknown, O = unknown>({
     /* ---------------------------- dev diagnostics --------------------------- */
 
     React.useEffect(() => {
-        if (import.meta.env.PROD) return;
+        if (process.env.NODE_ENV === 'production') return;
         const issues = findFilterSchemaIssues(fields, (field) => resolveFilterOperators(field, operatorCatalog));
         if (issues.duplicatePaths.length) {
             warnFilterOnce(

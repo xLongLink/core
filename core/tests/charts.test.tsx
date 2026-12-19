@@ -1,11 +1,12 @@
 import { act, useState } from 'react';
 import { withMounted } from './render';
-import { it, expect, vi } from 'vitest';
+import { it, expect, vi } from 'bun:test';
 import { Box } from '../src/ui/box';
 import userEvent from '@testing-library/user-event';
 import { BarChart } from '../src/ui/bar-chart';
 import { PieChart } from '../src/ui/pie-chart';
 import { Sankey } from '../src/ui/sankey';
+import type { SankeyLink } from '../src/lib/charts/types';
 import { AreaChart } from '../src/ui/area-chart';
 import { RadialBarChart } from '../src/ui/radial-bar-chart';
 
@@ -270,14 +271,16 @@ it('distinguishes an empty pie from a valid zero-progress radial chart and rejec
 });
 
 it.each([
-    [
-        { source: 0, target: 1, value: 5 },
-        { source: 1, target: 0, value: 2 }
-    ],
-    [{ source: 0, target: 2, value: 5 }]
-])('does not lay out an invalid flow and recovers when its links are repaired', async (...broken) => {
+    {
+        broken: [
+            { source: 0, target: 1, value: 5 },
+            { source: 1, target: 0, value: 2 }
+        ]
+    },
+    { broken: [{ source: 0, target: 2, value: 5 }] }
+])('does not lay out an invalid flow and recovers when its links are repaired', async ({ broken }) => {
     function Preview() {
-        const [links, setLinks] = useState(broken);
+        const [links, setLinks] = useState<readonly SankeyLink[]>(broken);
 
         return (
             <div ref={(element) => measureCharts(element)}>

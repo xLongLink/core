@@ -60,7 +60,7 @@ define its `:root` and `.dark` variables after the Core stylesheet.
   `@xlonglink/core/docs/styles.css` instead.
 - Supply data and callbacks from your application. Core works without a router or query client.
 
-Browse the [component examples](https://xlonglink.github.io/core/) or follow the [Vite setup](docs/src/docs/index.mdx) to add documentation to your app.
+Browse the [component examples](https://xlonglink.github.io/core/) or follow the [React setup](docs/src/docs/index.mdx) to add documentation to your app.
 
 ## Create a documentation site
 

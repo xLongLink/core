@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { withMounted } from './render';
-import { expect, it } from 'vitest';
+import { expect, it } from 'bun:test';
 import userEvent from '@testing-library/user-event';
 import { Filters } from '../src/ui/filters';
 it('adds the searched nested field rather than a field with the same id in another branch', async () => {

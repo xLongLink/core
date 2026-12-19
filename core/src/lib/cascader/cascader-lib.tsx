@@ -188,7 +188,7 @@ export function buildCascaderIndex<T = unknown>(
         for (const node of items ?? []) {
             // A nullish entry is a data bug: skip it like a duplicate, say so in dev.
             if (node == null) {
-                if (import.meta.env.DEV) {
+                if (process.env.NODE_ENV !== 'production') {
                     warnCascaderOnce(
                         'nullish-entry',
                         'Ignored a null or undefined entry in `items` or `children`. Check the arrays you pass in.'
@@ -225,7 +225,7 @@ export function buildCascaderIndex<T = unknown>(
             for (const node of nodes ?? []) {
                 // Same degradation as the flat path above.
                 if (node == null) {
-                    if (import.meta.env.DEV) {
+                    if (process.env.NODE_ENV !== 'production') {
                         warnCascaderOnce(
                             'nullish-entry',
                             'Ignored a null or undefined entry in `items` or `children`. Check the arrays you pass in.'
@@ -851,7 +851,7 @@ const CASCADER_WARNED = new Set<string>();
 
 /** Warns once per `key`, never in production, never by throwing. */
 export function warnCascaderOnce(key: string, message: string): void {
-    if (import.meta.env.PROD) return;
+    if (process.env.NODE_ENV === 'production') return;
     if (CASCADER_WARNED.has(key)) return;
     CASCADER_WARNED.add(key);
     console.warn(`[Cascader] ${message}`);

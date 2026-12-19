@@ -1,6 +1,6 @@
 import { act, useState } from 'react';
 import { withMounted } from './render';
-import { it, expect, vi } from 'vitest';
+import { it, expect, vi } from 'bun:test';
 import userEvent from '@testing-library/user-event';
 import { Button, Dropdown } from '../src';
 

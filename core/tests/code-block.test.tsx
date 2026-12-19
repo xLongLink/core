@@ -1,6 +1,6 @@
 import { act, useState } from 'react';
 import { withMounted } from './render';
-import { it, vi, expect } from 'vitest';
+import { it, vi, expect } from 'bun:test';
 import {
     CodeBlock,
     CodeBlockCopyButton,

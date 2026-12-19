@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it } from 'bun:test';
 import { exampleSource } from '../scripts/examples.mjs';
 
 it('publishes the live MDX example without page imports, the sketch, or surrounding prose', () => {

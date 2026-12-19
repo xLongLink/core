@@ -1,5 +1,5 @@
 import { act, useState } from 'react';
-import { it, expect, vi } from 'vitest';
+import { it, expect, vi } from 'bun:test';
 import { Pagination } from '../src';
 import userEvent from '@testing-library/user-event';
 import { renderStatic, withMounted } from './render';

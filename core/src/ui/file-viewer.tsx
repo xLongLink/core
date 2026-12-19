@@ -117,7 +117,7 @@ function PdfFile({ body, title, fit }: { body: Blob; title: string; fit: 'width'
             try {
                 const [pdf, { default: source }, bytes] = await Promise.all([
                     import('pdfjs-dist'),
-                    import('pdfjs-dist/build/pdf.worker.min.mjs?raw'),
+                    import('../workers/pdfjs-dist.js'),
                     body.arrayBuffer()
                 ]);
                 if (cancelled) return;

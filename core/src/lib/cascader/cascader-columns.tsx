@@ -44,7 +44,7 @@ function CascaderColumns({
 
     // Before the early return, so the hook count is the same in both modes.
     React.useEffect(() => {
-        if (import.meta.env.PROD) return;
+        if (process.env.NODE_ENV === 'production') return;
         if (mode === 'columns') return;
         warnCascaderOnce(
             `columns-outside-columns-mode:${mode}`,

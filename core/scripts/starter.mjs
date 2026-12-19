@@ -4,7 +4,7 @@ import docs from '../../docs/package.json' with { type: 'json' };
 
 const target = 'dist/starter';
 cpSync('../docs/starter', target, { recursive: true });
-for (const file of ['guides.ts', 'path.ts', 'pages.jsx']) {
+for (const file of ['guides.ts', 'pages.jsx', 'site.ts']) {
     cpSync(`../docs/${file}`, `${target}/${file}`);
 }
 const dependencies = { [core.name]: core.version };
@@ -13,7 +13,7 @@ for (const name of ['@mdx-js/react', 'react', 'react-dom', 'react-router', 'shik
 }
 const devDependencies = { ...docs.devDependencies };
 delete devDependencies.tailwindcss;
-delete devDependencies['@tailwindcss/vite'];
+delete devDependencies['bun-plugin-tailwind'];
 const project = {
     name: 'docs',
     private: true,

@@ -1,6 +1,6 @@
 import { act, useState } from 'react';
 import { withMounted } from './render';
-import { expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'bun:test';
 import userEvent from '@testing-library/user-event';
 import { useConfirm } from '../src/hooks/use-confirm';
 import { ConfirmationProvider } from '../src/ui/confirmation';

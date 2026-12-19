@@ -5,8 +5,8 @@ singleQuote = true
 tabWidth = 4
 trailingComma = "none"
 
-[lint.globals]
-__GUIDE_DATES__ = "readonly"
+[serve.static]
+plugins = ["./plugin.ts", "bun-plugin-tailwind"]
 
 [lint.rules]
 "react/rules-of-hooks" = "error"

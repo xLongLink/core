@@ -6,6 +6,8 @@ order: 2
 
 ## Create a site
 
+Use Bun 1.5 or later.
+
 New or empty directory:
 
 ```sh
@@ -22,20 +24,48 @@ Entry: `my-docs/src/index.md` · Output: `my-docs/dist/`
 bun add @xlonglink/core react-router
 ```
 
-### Markdown and MDX
+### Markdown and MDX with Bun
 
 ```sh
-bun add -d @mdx-js/rollup remark-gfm
+bun add -d @mdx-js/mdx remark-gfm
 ```
 
 ```js
-// vite.config.js
-import mdx from '@mdx-js/rollup';
+// markdown.js
+import { compile } from '@mdx-js/mdx';
 import gfm from 'remark-gfm';
 
 export default {
-  plugins: [mdx({ remarkPlugins: [gfm] })]
+  name: 'markdown',
+  setup(build) {
+    build.onLoad({ filter: /\.mdx?$/ }, async ({ path }) => {
+      const value = await Bun.file(path).text();
+      const code = await compile({ path, value }, {
+        remarkPlugins: [gfm]
+      });
+      return { contents: String(code), loader: 'js' };
+    });
+  }
 };
+```
+
+Register the plugin in `bunfig.toml` for development:
+
+```toml
+[serve.static]
+plugins = ["./markdown.js"]
+```
+
+Pass the same plugin to `Bun.build` for production:
+
+```js
+import markdown from './markdown.js';
+
+await Bun.build({
+  entrypoints: ['./index.html'],
+  outdir: 'dist',
+  plugins: [markdown]
+});
 ```
 
 ## Connect React Router
@@ -108,5 +138,12 @@ export default function App() {
 
 ## Static hosting
 
-- Route fallback: `index.html`
-- Vite `base`: `<BrowserRouter basename={import.meta.env.BASE_URL}>`
+The starter writes HTML for each route. For a subdirectory, set the base path:
+
+```sh
+bun run build --base /docs/
+bun run preview --base /docs/
+```
+
+In an existing app, set `BrowserRouter`’s `basename` to the deployment path.
+Serve `index.html` for routes without an HTML file.

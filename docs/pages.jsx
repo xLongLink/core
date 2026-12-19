@@ -1,20 +1,13 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import { CodeBlock, DocsTable } from '@xlonglink/core/docs';
-import { guidePath } from './path';
+import files from 'guide-list';
 
-const guides = import.meta.glob('./**/*.{md,mdx}', { base: './src' });
-const files = {
-    ...import.meta.glob('./**/*.{md,mdx}', { base: './src', eager: true, query: '?navigation' }),
-    ...import.meta.glob('./**/*.jsx', { base: './src', eager: true })
-};
-export const navigation = Object.entries(files)
-    .filter(([, page]) => page.default)
-    .map(([file, page]) => {
+export const navigation = files
+    .filter(({ page }) => page.default)
+    .map(({ source, url, page, load }) => {
         const { frontmatter, sketch } = page;
-        const Content = guides[file] ? lazy(guides[file]) : page.default;
-        const source = file.replace(/^\.\//, '');
-        const url = `/${guidePath(source)}`;
+        const Content = load ? lazy(load) : page.default;
         const folder = source.includes('/') ? source.split('/')[0] : 'Guide';
         const title = url.split('/').pop().replaceAll('-', ' ') || 'Home';
         return {

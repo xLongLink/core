@@ -44,10 +44,11 @@
         "./brand/styles.css": "./src/brand/styles.css"
     },
     "scripts": {
-        "test": "bun --bun tsc -p tests && bun --bun vitest run --environment happy-dom",
+        "pretest": "bun scripts/workers.mjs",
+        "test": "bun --bun tsc -p tests && bun test --isolate --environment happy-dom",
         "format": "bun fmt src tests",
         "lint": "bun lint --no-script src tests && bun fmt --check src tests",
-        "prebuild": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+        "prebuild": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && bun scripts/workers.mjs",
         "build": "bun --bun tsc && bun --bun tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify && bun --bun tailwindcss -i src/ui/build.css -o dist/ui/styles.css --minify",
         "postbuild": "bun scripts/examples.mjs && bun scripts/starter.mjs",
         "prepack": "bun run build"
@@ -71,8 +72,8 @@
     "peerDependencies": {
         "@tanstack/react-table": "9.3.1",
         "@tanstack/react-virtual": "^3.14.26",
-        "maplibre-gl": "^6",
-        "pdfjs-dist": "^6.5.438",
+        "maplibre-gl": "6.22.0",
+        "pdfjs-dist": "6.5.438",
         "react": "^18.0.0 || ^19.0.0",
         "react-dom": "^18.0.0 || ^19.0.0",
         "react-error-boundary": "^6.1.7",
@@ -127,11 +128,12 @@
         "@tanstack/react-virtual": "^3.14.26",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/user-event": "^14.6.14",
+        "@types/bun": "1.5.0",
         "@types/react": "^19.2.0",
         "@types/react-dom": "^19.3.0",
         "happy-dom": "^21.0.4",
-        "maplibre-gl": "^6",
-        "pdfjs-dist": "^6.5.438",
+        "maplibre-gl": "6.22.0",
+        "pdfjs-dist": "6.5.438",
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
         "react-error-boundary": "^6.1.7",
@@ -142,8 +144,6 @@
         "sonner": "2.0.8",
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
-        "vite": "^8.4.4",
-        "vitest": "^5.1.2",
         "zod": "^4.6.7"
     },
     "publishConfig": {

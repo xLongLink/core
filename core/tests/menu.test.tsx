@@ -1,5 +1,5 @@
 import { withMounted } from './render';
-import { it, expect, vi } from 'vitest';
+import { it, expect, vi } from 'bun:test';
 import userEvent from '@testing-library/user-event';
 import { Menu } from '../src/ui/menu';
 import { act, useEffect, useState, type FormEvent } from 'react';
