@@ -48,7 +48,7 @@ function ImageContent({
             <Skeleton className={ratio === undefined ? 'h-24 w-full' : 'size-full'} aria-hidden="true" />
         ) : (
             <img
-                {...controlProps(props)}
+                {...props}
                 ref={ref}
                 src={localSrc}
                 alt={alt}

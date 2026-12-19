@@ -14,10 +14,10 @@ export type ArcLayerProps = {
 export function ArcLayer({ data, onSelect, curvature = 0.2, interactive = true }: ArcLayerProps) {
     return (
         <mapcn.MapArc
-            data={[...data]}
+            data={data}
             curvature={curvature}
             interactive={interactive && Boolean(onSelect)}
-            onClick={(event) => onSelect?.(event.arc)}
+            onClick={onSelect}
         />
     );
 }
@@ -47,11 +47,14 @@ export function ClusterLayer({ data, onSelect, radius = 50, interactive = true }
             key={radius}
             data={points}
             clusterRadius={radius}
-            onPointClick={(feature) => {
-                const marker = data.find((location) => location.id === feature.properties.id);
-                if (marker && interactive) onSelect?.(marker);
-            }}
-            onClusterClick={interactive ? undefined : () => {}}
+            interactive={interactive}
+            onPointClick={
+                onSelect &&
+                ((id) => {
+                    const marker = data.find((location) => location.id === id);
+                    if (marker) onSelect(marker);
+                })
+            }
         />
     );
 }
@@ -67,22 +70,24 @@ export function MarkerLayer({ data, onSelect, interactive = true }: MarkerLayerP
     return (
         <>
             {data.map((marker) => (
-                <mapcn.MapMarker key={marker.id} longitude={marker.coordinates[0]} latitude={marker.coordinates[1]}>
-                    <mapcn.MarkerContent>
-                        <button
-                            type="button"
-                            disabled={!interactive}
-                            aria-label={marker.label}
-                            className="size-4 rounded-full border-2 border-background bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                            onClick={() => onSelect?.(marker)}
-                        />
-                    </mapcn.MarkerContent>
-                    <mapcn.MarkerPopup closeButton>
+                <mapcn.MapMarker
+                    key={marker.id}
+                    longitude={marker.coordinates[0]}
+                    latitude={marker.coordinates[1]}
+                    popup={
                         <div className="flex flex-col gap-1">
                             <span className="font-medium">{marker.label}</span>
                             {marker.description && <span className="text-muted-foreground">{marker.description}</span>}
                         </div>
-                    </mapcn.MarkerPopup>
+                    }
+                >
+                    <button
+                        type="button"
+                        disabled={!interactive}
+                        aria-label={marker.label}
+                        className="size-4 rounded-full border-2 border-background bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        onClick={() => onSelect?.(marker)}
+                    />
                 </mapcn.MapMarker>
             ))}
         </>

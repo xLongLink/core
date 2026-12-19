@@ -30,7 +30,11 @@ function MapStatus() {
 }
 
 /** Keeps initialization and resource failures local to the composed map region. */
-export function Map({ children, ...props }: PublicProps<Omit<mapcn.MapProps, 'theme'> & RefAttributes<mapcn.MapRef>>) {
+export function Map({
+    children,
+    theme: _theme,
+    ...props
+}: PublicProps<mapcn.MapProps & RefAttributes<mapcn.MapRef>> & { theme?: never }) {
     return (
         <ErrorBoundary
             fallbackRender={({ resetErrorBoundary }) => (
@@ -43,7 +47,7 @@ export function Map({ children, ...props }: PublicProps<Omit<mapcn.MapProps, 'th
                 </div>
             )}
         >
-            <mapcn.Map {...controlProps(props)} theme={undefined}>
+            <mapcn.Map {...controlProps(props)}>
                 <MapStatus />
                 {children}
             </mapcn.Map>

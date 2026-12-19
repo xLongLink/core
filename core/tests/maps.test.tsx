@@ -4,6 +4,10 @@ import { withMounted } from './render';
 import userEvent from '@testing-library/user-event';
 import { it, expect, vi, beforeEach } from 'bun:test';
 import { StreetMap } from '../src/ui/street-map';
+import { ArcMap } from '../src/ui/arc-map';
+import { ClusterMap } from '../src/ui/cluster-map';
+import type { MapMarker } from '../src/lib/maps/types';
+import { RouteMap } from '../src/ui/route-map';
 import { createExpression } from '@maplibre/maplibre-gl-style-spec';
 import { Map as ViewMap, MapGeoJSON } from '../src/ui/map';
 import type { FeatureCollection, Polygon } from 'geojson';
@@ -12,6 +16,7 @@ type Layer = { id: string; type: string; source: string; paint: Record<string, u
 type Source = {
     data: FeatureCollection<Polygon, { name: string }>;
     setData: (data: FeatureCollection<Polygon, { name: string }>) => Promise<void>;
+    getClusterExpansionZoom?: (id: number) => Promise<number>;
 };
 type Listener = (event?: unknown) => void;
 type Engine = {
@@ -21,6 +26,8 @@ type Engine = {
     sources: Map<string, Source>;
     listeners: Map<string, Set<Listener>>;
     getCenter: () => { lng: number; lat: number };
+    getZoom: () => number;
+    getCanvas: () => HTMLCanvasElement;
     fire: (event: string, layer?: string, value?: unknown) => void;
 };
 
@@ -202,7 +209,7 @@ async function loadMap() {
 /** Finds the actual interactive layer installed by mapcn. */
 function selectionLayer(map: Engine) {
     const layer = [...map.layers.values()].find((layer) => map.listeners.has(`click:${layer.id}`));
-    if (!layer) throw new Error('Expected interactive country layer');
+    if (!layer) throw new Error('Expected interactive map layer');
     return layer;
 }
 
@@ -284,6 +291,91 @@ it('falls back from document themes to the light system theme without recreating
         if (originalTheme === null) root.removeAttribute('data-theme');
         else root.setAttribute('data-theme', originalTheme);
     }
+});
+
+it('shows a pointer over selectable arcs and returns the matching arc', async () => {
+    const select = vi.fn();
+    const from: [number, number] = [170, 10];
+    const to: [number, number] = [-170, 20];
+    const arcs = [
+        { id: 'out', from, to },
+        { id: 'back', from: to, to: from }
+    ];
+    await withMounted(<ArcMap controls={false} data={arcs} onSelect={select} />, async () => {
+        const map = await loadMap();
+        const layer = selectionLayer(map);
+        map.fire('mouseenter', layer.id);
+        expect(map.getCanvas().style.cursor).toBe('pointer');
+        map.fire('click', layer.id, { features: [{ id: 'back' }] });
+        expect(select).toHaveBeenCalledWith(arcs[1]);
+        map.fire('mouseleave', layer.id);
+        expect(map.getCanvas().style.cursor).toBe('');
+    });
+});
+
+it('selects a location by ID when clustered points share a label', async () => {
+    const select = vi.fn();
+    const locations: MapMarker[] = [
+        { id: 'west', label: 'Station', coordinates: [-120, 30] },
+        { id: 'east', label: 'Station', coordinates: [120, 30] }
+    ];
+    await withMounted(<ClusterMap controls={false} data={locations} onSelect={select} />, async () => {
+        const map = await loadMap();
+        const layer = [...map.layers.values()].find((item) => item.id.startsWith('unclustered-point-'));
+        if (!layer) throw new Error('Expected individual points');
+        map.fire('click', layer.id, { features: [{ properties: { id: 'east' } }] });
+        expect(select).toHaveBeenCalledWith(locations[1]);
+    });
+});
+
+it('expands the topmost cluster and stops responding when interaction is disabled', async () => {
+    const locations: MapMarker[] = [{ id: 'east', label: 'Station', coordinates: [30, 20] }];
+    function Locations() {
+        const [interactive, setInteractive] = React.useState(true);
+        return (
+            <>
+                <button onClick={() => setInteractive(false)}>Disable</button>
+                <ClusterMap controls={false} data={locations} interactive={interactive} />
+            </>
+        );
+    }
+    await withMounted(<Locations />, async (root) => {
+        const map = await loadMap();
+        const layer = selectionLayer(map);
+        const source = map.sources.get(layer.source);
+        if (!source) throw new Error('Missing cluster source');
+        source.getClusterExpansionZoom = async (id) => (id === 7 ? 11 : 8);
+        const first = { properties: { cluster_id: 7 }, geometry: { type: 'Point', coordinates: [30, 20] } };
+        const second = { properties: { cluster_id: 8 }, geometry: { type: 'Point', coordinates: [31, 21] } };
+        map.fire('mouseenter', layer.id);
+        expect(map.getCanvas().style.cursor).toBe('pointer');
+        await act(async () => map.fire('click', layer.id, { features: [first, second] }));
+        expect(map.getCenter()).toEqual({ lng: 30, lat: 20 });
+        expect(map.getZoom()).toBe(11);
+
+        await act(async () => root.querySelector('button')!.click());
+        map.fire('mouseenter', layer.id);
+        await act(async () => map.fire('click', layer.id, { features: [second] }));
+        expect(map.getCanvas().style.cursor).toBe('');
+        expect(map.getCenter()).toEqual({ lng: 30, lat: 20 });
+        expect(map.getZoom()).toBe(11);
+    });
+});
+
+it('selects the route drawn by the clicked layer', async () => {
+    const select = vi.fn();
+    const coordinates: [number, number][] = [
+        [10, 20],
+        [30, 40]
+    ];
+    const route = { id: 'east', coordinates };
+    await withMounted(<RouteMap controls={false} data={[route]} onSelect={select} />, async () => {
+        const map = await loadMap();
+        const layer = selectionLayer(map);
+        expect(map.sources.get(layer.source)?.data).toMatchObject({ geometry: { type: 'LineString', coordinates } });
+        await act(async () => map.fire('click', layer.id));
+        expect(select).toHaveBeenCalledWith(route);
+    });
 });
 
 it('recovers a street map resource failure without discarding sibling input', async () => {

@@ -79,11 +79,10 @@ export function useFilterOptions<V, O>(
     enabled: boolean,
     debounceMs = 250
 ): FilterOptionsState<O> {
-    const [query, setQueryState] = React.useState('');
+    const [query, setQuery] = React.useState('');
     const [state, setState] = React.useState<OptionsInternalState<O>>(IDLE as OptionsInternalState<O>);
 
     const cache = React.useRef(new Map<string, FilterOption<O>>());
-    const requestId = React.useRef(0);
     const abortRef = React.useRef<AbortController | null>(null);
 
     // Read directly, so this degrades outside a `Filters` root instead of throwing.
@@ -123,14 +122,12 @@ export function useFilterOptions<V, O>(
             abortRef.current?.abort();
             const controller = new AbortController();
             abortRef.current = controller;
-            const id = ++requestId.current;
 
             setState((previous) => ({ ...previous, loading: true, error: false, items: append ? previous.items : [] }));
 
             try {
                 const result = await loadOptions(nextQuery, { signal: controller.signal, cursor });
-                // A superseded request must not write; the id, not the abort, decides.
-                if (id !== requestId.current) return;
+                if (controller !== abortRef.current) return;
 
                 const normalized: FilterLoadResult<O> = Array.isArray(result) ? { items: result } : result;
 
@@ -142,7 +139,7 @@ export function useFilterOptions<V, O>(
                     cursor: normalized.nextCursor
                 }));
             } catch (error) {
-                if (id !== requestId.current) return;
+                if (controller !== abortRef.current) return;
                 if ((error as Error)?.name === 'AbortError') return;
                 setState((previous) => ({ ...previous, loading: false, error: true, hasMore: false }));
             }
@@ -157,7 +154,10 @@ export function useFilterOptions<V, O>(
     }, [enabled, isAsync, query, debounceMs, run]);
 
     React.useEffect(() => {
-        return () => abortRef.current?.abort();
+        return () => {
+            abortRef.current?.abort();
+            abortRef.current = null;
+        };
     }, []);
 
     const normalizedQuery = normalizeFilterQuery(query);
@@ -167,8 +167,6 @@ export function useFilterOptions<V, O>(
         if (isAsync) return state.items;
         return filterFilterOptions(staticOptions ?? [], normalizedQuery);
     }, [isAsync, state.items, staticOptions, normalizedQuery]);
-
-    const setQuery = React.useCallback((next: string) => setQueryState(next), []);
 
     const loadMore = React.useCallback(() => {
         if (!state.hasMore || state.loading) return;

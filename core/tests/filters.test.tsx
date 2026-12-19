@@ -1,8 +1,50 @@
 import { act } from 'react';
 import { withMounted } from './render';
-import { expect, it } from 'bun:test';
+import { expect, it, vi } from 'bun:test';
 import userEvent from '@testing-library/user-event';
 import { Filters } from '../src/ui/filters';
+import { useFilterOptions } from '../src/lib/filters/filters-editors';
+
+it('keeps the latest options when superseded loaders ignore cancellation', async () => {
+    const pending = new Map<string, { resolve: (label: string) => void; reject: (error: Error) => void }>();
+    const field = {
+        id: 'city',
+        label: 'City',
+        loadOptions: (query: string) =>
+            new Promise<{ value: string; label: string }[]>((resolve, reject) => {
+                pending.set(query, { resolve: (label) => resolve([{ value: label, label }]), reject });
+            })
+    };
+
+    function Cities() {
+        const { items, error, setQuery } = useFilterOptions(field, true, 0);
+        return (
+            <>
+                <input onChange={(event) => setQuery(event.target.value)} />
+                <output>{error ? 'Failed' : items[0]?.label}</output>
+            </>
+        );
+    }
+
+    await withMounted(<Cities />, async (root) => {
+        const input = root.querySelector('input')!;
+        const user = userEvent.setup();
+        for (const query of ['', 'p', 'pa']) {
+            await act(async () => {
+                if (query) await user.type(input, query.slice(-1));
+            });
+            await vi.waitFor(() => expect(pending.has(query)).toBe(true));
+        }
+        await act(async () => pending.get('pa')!.resolve('Paris'));
+        expect(root.textContent).toBe('Paris');
+        await act(async () => {
+            pending.get('p')!.resolve('Porto');
+            pending.get('')!.reject(new Error('Late failure'));
+        });
+        expect(root.textContent).toBe('Paris');
+    });
+});
+
 it('adds the searched nested field rather than a field with the same id in another branch', async () => {
     // Arrange
     const changes: Parameters<NonNullable<Parameters<typeof Filters>[0]['onQueryChange']>>[] = [];
