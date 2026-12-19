@@ -2,9 +2,7 @@ import { compile } from '@mdx-js/mdx';
 import { dirname } from 'node:path';
 import shiki from '@shikijs/rehype';
 import slug from 'rehype-slug';
-import frontmatter from 'remark-frontmatter';
 import gfm from 'remark-gfm';
-import metadata from 'remark-mdx-frontmatter';
 import type { BunPlugin } from 'bun';
 
 export function sources() {
@@ -48,17 +46,20 @@ export function guides({ split, dates = {}, transform }: Options = {}): BunPlugi
             }));
             async function load(path: string, navigation: boolean) {
                 let source = await Bun.file(path).text();
+                const header = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?=\r?\n|$)/);
+                if (header) source = source.slice(header[0].length);
                 if (navigation) {
-                    const header = source.match(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/)?.[0] ?? '';
-                    const sketch =
-                        source.match(/^import .*?\r?\n\r?\nexport const sketch = \([\s\S]*?^\);/m)?.[0] ?? '';
-                    source = `${header}\n\n${sketch}\n`;
+                    source = source.match(/^import .*?\r?\n\r?\nexport const sketch = \([\s\S]*?^\);/m)?.[0] ?? '';
                 } else if (transform) source = transform(source, path);
+                if (header) {
+                    const metadata = Bun.YAML.parse(header[1]);
+                    source = `export const frontmatter = ${JSON.stringify(metadata)};\n\n${source}`;
+                }
                 const code = await compile(
                     { path, value: source },
                     {
                         providerImportSource: '@mdx-js/react',
-                        remarkPlugins: [frontmatter, metadata, gfm],
+                        remarkPlugins: [gfm],
                         rehypePlugins: navigation
                             ? []
                             : [

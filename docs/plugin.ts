@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import { guides } from './guides';
 import { exampleSource } from '../core/scripts/examples.mjs';
 import tailwind from 'bun-plugin-tailwind';
@@ -6,14 +5,17 @@ import { views } from './views.jsx';
 
 /** Read the latest commit date per source without using checkout timestamps. */
 function guideDates() {
+    if (!Bun.which('git')) return {};
     const git = (...args: string[]) =>
-        spawnSync('git', args, { cwd: import.meta.dirname, encoding: 'utf8' }).stdout?.trim();
+        Bun.spawnSync(['git', ...args], { cwd: import.meta.dir })
+            .stdout.toString()
+            .trim();
     if (git('rev-parse', '--is-shallow-repository') !== 'false') return {};
 
     const history = git('log', '--relative', '--format=@%cs', '--name-only', '--no-renames', '--', 'src', 'views.jsx');
     const dates: Record<string, string> = {};
     let date;
-    for (const line of history?.split('\n') ?? []) {
+    for (const line of history.split('\n')) {
         if (line.startsWith('@')) date = line.slice(1);
         else if (line && date) dates[line] ??= date;
     }
