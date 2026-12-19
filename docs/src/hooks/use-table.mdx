@@ -1,0 +1,31 @@
+---
+title: useTable
+section: Hooks
+icon: settings
+---
+
+Use `useTable` with `dataGridFeatures` to control a [DataGrid](/components/data-grid) from its parent.
+
+## Example
+
+```jsx
+import { useState } from 'react';
+import { DataGrid, dataGridFeatures, useTable } from '@xlonglink/core';
+
+const columns = [{ accessorKey: 'name', header: 'File' }];
+
+export default function Files({ data }) {
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 5 });
+  const table = useTable({
+    features: dataGridFeatures,
+    data,
+    columns,
+    state: { pagination },
+    onPaginationChange: setPagination
+  });
+
+  return <DataGrid table={table} />;
+}
+```
+
+See [Frame](/components/frame) for a grid with search and pagination controls.

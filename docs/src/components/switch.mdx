@@ -1,0 +1,42 @@
+---
+title: Switch
+icon: toggle-left
+section: Forms
+order: 14
+---
+
+import { ComponentPreview } from '../../preview.jsx';
+
+<ComponentPreview name="switch" />
+
+## Example
+
+```jsx
+function Example() {
+  const [checked, setChecked] = useState(true);
+
+  return (
+    <Switch
+      name="notifications"
+      label="Email notifications"
+      description="Receive an email when an order changes."
+      checked={checked}
+      onCheckedChange={setChecked}
+    />
+  );
+}
+```
+
+## Properties
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` | `string` | - |
+| `description` | `string` | - |
+| `error` | `string` | - |
+| `checked` | `boolean` | - |
+| `defaultChecked` | `boolean` | - |
+| `onCheckedChange` | `(checked, eventDetails) => void` | - |
+| `size` | `"sm" \| "md"` | `"md"` |
+| `disabled` | `boolean` | - |
+| `name` | `string` | - |

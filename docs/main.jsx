@@ -1,27 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { MDXProvider } from '@mdx-js/react';
+import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router';
 import { createRoot } from 'react-dom/client';
 import { Moon, Sun } from 'lucide-react';
-import { createPages, Documentation } from '@xlonglink/core/docs';
+import { DocsLayout } from '@xlonglink/core/docs';
+import { components, navigationFor, routes, useGuideLocation } from './pages.jsx';
 import { Logo } from '@xlonglink/core/react';
 import { LandingPage } from './src/index.jsx';
 import './style.css';
 
 const github = 'https://github.com/xLongLink/core';
 const base = import.meta.env.BASE_URL;
-
-/** Resolve root-relative Markdown links under the deployed site path. */
-function GuideLink({ href, ...props }) {
-    const internal = href?.startsWith('/') && !href.startsWith('//');
-    return <a {...props} href={internal ? base + href.slice(1) : href} />;
-}
-
-const files = import.meta.glob('./**/*.{md,mdx}', { base: './src', eager: true });
-const layout = {
-    pages: createPages(files, base),
-    home: { title: 'LongLink Core', href: base },
-    logo: <Logo size={28} aria-hidden />,
-    github
-};
 
 /** Open a guide in the local editor through Vite. */
 async function openEditor(file) {
@@ -40,10 +29,6 @@ function editPage(source) {
     return import.meta.env.DEV ? () => openEditor(file) : `${github}/edit/main/docs/${file}`;
 }
 
-const container = document.getElementById('root');
-const root = createRoot(container);
-const routes = new Set([base, ...layout.pages.map(page => page.url)]);
-
 /** Use the system preference until the reader chooses a theme. */
 function initialTheme() {
     try {
@@ -56,8 +41,15 @@ function initialTheme() {
 }
 
 /** Keep the selected theme across landing page and guide navigation. */
-function App({ pathname }) {
+function App() {
+    const location = useGuideLocation();
+    const { pathname } = location;
+    const guide = routes.find((item) => item.url === pathname);
     const [theme, setTheme] = useState(initialTheme);
+    useEffect(() => {
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+    }, [theme]);
     const next = theme === 'dark' ? 'light' : 'dark';
 
     function toggleTheme() {
@@ -69,36 +61,50 @@ function App({ pathname }) {
         }
     }
 
-    const headerActions = (
+    const actions = (
         <button type="button" aria-label={`Switch to ${next} theme`} onClick={toggleTheme}>
             {next === 'dark' ? <Moon /> : <Sun />}
         </button>
     );
-    const props = { ...layout, className: theme, headerActions };
-    return pathname === base ? (
-        <LandingPage {...props} />
-    ) : (
-        <Documentation {...props} pathname={pathname} editPage={editPage} components={{ a: GuideLink }} />
+    const layout = {
+        home: { href: '/', title: 'LongLink Core' },
+        logo: <Logo size={28} aria-hidden />,
+        github,
+        actions,
+        className: theme,
+        link: Link
+    };
+    return (
+        <div data-theme={theme}>
+            <Routes location={location}>
+                <Route path="/" element={<LandingPage {...layout} />} />
+                <Route
+                    element={
+                        <DocsLayout
+                            {...layout}
+                            navigation={navigationFor(guide)}
+                            currentPath={pathname}
+                            updated={guide?.updated}
+                            edit={guide?.source && editPage(guide.source)}
+                        >
+                            <Outlet />
+                        </DocsLayout>
+                    }
+                >
+                    {routes.map(({ url, element }) => (
+                        <Route key={url} path={url} element={element} />
+                    ))}
+                    <Route path="*" element={<h1>Page not found</h1>} />
+                </Route>
+            </Routes>
+        </div>
     );
 }
 
-/** Reuse the mounted reader when navigating between guides. */
-function renderPage() {
-    root.render(<App pathname={location.pathname.replace(/\/index\.html$/, '/')} />);
-}
-
-container.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('a[href]');
-    if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
-    if (!routes.has(link.pathname) || link.pathname === location.pathname && link.hash) return;
-
-    event.preventDefault();
-    link.closest('dialog')?.close();
-    if (link.href !== location.href) history.pushState(null, '', link.href);
-    window.scrollTo(0, 0);
-    renderPage();
-});
-
-window.addEventListener('popstate', renderPage);
-renderPage();
+createRoot(document.getElementById('root')).render(
+    <BrowserRouter basename={base}>
+        <MDXProvider components={components}>
+            <App />
+        </MDXProvider>
+    </BrowserRouter>
+);

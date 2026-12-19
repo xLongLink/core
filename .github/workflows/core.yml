@@ -17,9 +17,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            core/package-lock.json
-            docs/package-lock.json
+          cache-dependency-path: core/package-lock.json
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: docs/package.json
       - name: Check release tag
         if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./core/package.json').version")"
@@ -28,8 +29,13 @@ jobs:
       - run: npm --prefix core test
       - run: npm pack
         working-directory: core
-      - run: npm --prefix docs ci
-      - run: npm --prefix docs run build -- --base /core/
+      - name: Verify the docs starter
+        run: |
+          bun core/bin/core.js init "$RUNNER_TEMP/my-docs"
+          bun run --cwd "$RUNNER_TEMP/my-docs" build
+      - run: bun install --frozen-lockfile
+        working-directory: docs
+      - run: bun run --cwd docs build --base /core/
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:

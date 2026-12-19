@@ -1,0 +1,45 @@
+---
+title: Getting started
+icon: rocket
+order: 1
+updated: '2026-12-19'
+---
+
+import { Sketch, Stroke, Hatch } from '@xlonglink/core/react';
+
+## Introduction
+
+LongLink Core builds on familiar React components from [shadcn/ui](https://ui.shadcn.com/). Inspired by [Astryx at Meta](https://astryx.atmeta.com/docs/principles), Core keeps composition simple: combine components without writing custom CSS.
+
+## Design philosophy
+
+Give each component one job. Combine them to build something more useful.
+
+<Sketch
+    viewBox="0 0 560 198"
+    width="100%"
+    role="img"
+    aria-label="A status selector and a reset button come together in a horizontal Stack to form an order filter."
+    overlay={
+        <g fill="currentColor" textAnchor="middle" fontFamily="var(--longlink-handwriting)" fontSize="26" fontWeight="600">
+            <text x="84" y="30">Select</text>
+            <text x="84" y="189">Button</text>
+            <text x="401" y="48">Stack</text>
+            <text x="68" y="69">Status</text>
+            <text x="84" y="148">Reset</text>
+            <text x="332" y="110">Status</text>
+            <text x="479" y="110">Reset</text>
+        </g>
+    }>
+    <Stroke d="M20 39H148Q154 39 154 45V71Q154 79 148 79H20Q14 79 14 72V45Q14 39 20 39ZM121 56l8 8 8-8" />
+    <Stroke color="amber" d="M76 99h16M84 91v16" />
+    <Hatch d="M39 119H129V159H39Z" />
+    <Stroke color="amber" d="M174 99Q206 90 237 100M222 87L237 100 219 107" />
+    <Stroke d="M284 80H412Q418 80 418 86V112Q418 120 412 120H284Q278 120 278 113V86Q278 80 284 80ZM385 97l8 8 8-8" />
+    <Hatch d="M434 80H524V120H434Z" />
+    <Stroke color="amber" d="M261 78V62H541V78M261 122V138H541V122" />
+</Sketch>
+
+## How it works
+
+[Stack](/components/stack) places the [Select](/components/select) and [Button](/components/button) side by side. Core handles spacing, focus and keyboard navigation. Your app decides which orders to show when someone chooses a status or resets the filter.

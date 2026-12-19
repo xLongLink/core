@@ -1,0 +1,26 @@
+---
+title: Currency
+icon: dollar-sign
+section: Display
+order: 13
+---
+
+import { ComponentPreview } from '../../preview.jsx';
+
+<ComponentPreview name="currency" />
+
+## Example
+
+```jsx
+function Example() {
+  return <Currency value={1234.5} currency="USD" />;
+}
+```
+
+## Properties
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` | `number` | - |
+| `currency` | `string` | - |
+| `locale` | `string` | - |

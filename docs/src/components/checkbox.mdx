@@ -1,0 +1,40 @@
+---
+title: Checkbox
+icon: square-check
+section: Forms
+order: 14
+---
+
+import { ComponentPreview } from '../../preview.jsx';
+
+<ComponentPreview name="checkbox" />
+
+## Example
+
+```jsx
+function Example() {
+  return (
+    <Checkbox
+      name="approved"
+      label="Approved"
+      description="Mark this order as ready for fulfillment."
+      defaultChecked
+    />
+  );
+}
+```
+
+## Properties
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` | `string` | - |
+| `description` | `string` | - |
+| `error` | `string` | - |
+| `checked` | `boolean` | - |
+| `defaultChecked` | `boolean` | - |
+| `indeterminate` | `boolean` | - |
+| `onCheckedChange` | `(checked, eventDetails) => void` | - |
+| `name` | `string` | - |
+| `required` | `boolean` | - |
+| `disabled` | `boolean` | - |

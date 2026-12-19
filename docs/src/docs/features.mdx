@@ -1,0 +1,100 @@
+---
+title: Documentation features
+icon: book
+order: 8
+---
+
+Use Markdown or MDX to document a journal entry. Each example shows the result followed by its Markdown source.
+
+## Code blocks
+
+Wrap code in three backticks. Add a language such as `js`, `sh` or `jsx` after the opening backticks.
+The copy button copies the code without the backticks.
+
+```js
+function isBalanced(debit, credit) {
+    return debit === credit;
+}
+```
+
+````md
+```js
+function isBalanced(debit, credit) {
+    return debit === credit;
+}
+```
+````
+
+In React, use `CodeBlock` inside `DocsLayout` to display a command outside a Markdown page.
+
+```jsx
+import { CodeBlock } from '@xlonglink/core/docs';
+
+export function Install() {
+    return <CodeBlock><code>npm install @xlonglink/core</code></CodeBlock>;
+}
+```
+
+## Tables
+
+Separate columns with `|`. Use `---:` to align amounts to the right.
+Wide tables scroll horizontally within the article.
+
+| Account | Debit | Credit |
+| --- | ---: | ---: |
+| Cash | €80 | — |
+| Repairs | — | €80 |
+| **Total** | **€80** | **€80** |
+
+```md
+| Account | Debit | Credit |
+| --- | ---: | ---: |
+| Cash | €80 | — |
+| Repairs | — | €80 |
+| **Total** | **€80** | **€80** |
+```
+
+## Mermaid charts
+
+Use `mermaid` as the code block language. Core loads Mermaid on demand and renders hand-drawn diagrams in the reader’s theme.
+
+### Ledger structure
+
+Use `TD` for a top-down layout. Add `:::primary` to highlight a node with the site’s accent color.
+
+```mermaid
+flowchart TD
+    ledger[Ledger]:::primary --> accounts[Accounts]
+    ledger --> journal[Journal]
+    ledger --> periods[Periods]
+```
+
+````md
+```mermaid
+flowchart TD
+    ledger[Ledger]:::primary --> accounts[Accounts]
+    ledger --> journal[Journal]
+    ledger --> periods[Periods]
+```
+````
+
+### Balance check
+
+Use `LR` for a left-to-right layout. Put the question in braces and each branch label between `|` characters.
+
+```mermaid
+flowchart LR
+    check{Balanced?}:::primary -->|Yes| post[Post entry]
+    check -->|No| review[Review amounts]
+```
+
+````md
+```mermaid
+flowchart LR
+    check{Balanced?}:::primary -->|Yes| post[Post entry]
+    check -->|No| review[Review amounts]
+```
+````
+
+If a chart displays as code, check the Mermaid syntax and the [React setup](/docs#connect-react-router).
+If you use `@shikijs/rehype`, set `addLanguageClass: true` so `CodeBlock` can detect `language-mermaid`.

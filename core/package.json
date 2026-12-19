@@ -9,7 +9,12 @@
     },
     "license": "UNLICENSED",
     "type": "module",
+    "bin": {
+        "core": "bin/core.js"
+    },
     "files": [
+        "bin/core.js",
+        "dist/starter",
         "assets",
         "dist/**/*.js",
         "dist/**/*.d.ts",
@@ -43,7 +48,7 @@
         "lint": "oxlint --config ../.oxlintrc.json src tests && oxfmt --config ../.oxfmtrc.json --check src tests",
         "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
         "build": "tsc && tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify && tailwindcss -i src/ui/build.css -o dist/ui/styles.css --minify",
-        "postbuild": "node scripts/examples.mjs",
+        "postbuild": "node scripts/examples.mjs && node scripts/starter.mjs",
         "prepack": "npm run build"
     },
     "dependencies": {

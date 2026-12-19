@@ -15,10 +15,10 @@ React components, drawing tools, and brand assets for LongLink applications and 
 
 ## What it does
 
-- 🧩 **React components**: Build responsive layouts with [Stack](docs/src/components/stack.md) and [Grid](docs/src/components/grid.md), then add forms, tables, charts, and maps.
-- 📚 **Documentation**: Render [Markdown and MDX](docs/src/docs/index.md) in React with search and page navigation.
-- ✏️ **Drawing tools**: Create [sketches](docs/src/drawing/index.md) with SVG or Canvas, or compose [React illustrations](docs/src/drawing/react.md).
-- 🎨 **Brand assets**: Use LongLink’s [colors and typography](docs/src/brand/index.md) and [logos](docs/src/brand/assets.md).
+- 🧩 **React components**: Build responsive layouts with [Stack](docs/src/components/stack.mdx) and [Grid](docs/src/components/grid.mdx), then add forms, tables, charts, and maps.
+- 📚 **Documentation**: Share a [React layout](docs/src/docs/index.mdx) across JSX, Markdown and MDX pages.
+- ✏️ **Drawing tools**: Create [sketches](docs/src/drawing/index.mdx) with SVG or Canvas, or compose [React illustrations](docs/src/drawing/react.mdx).
+- 🎨 **Brand assets**: Use LongLink’s [colors and typography](docs/src/brand/index.mdx) and [logos](docs/src/brand/assets.mdx).
 
 <br />
 
@@ -58,13 +58,22 @@ and alignment. Connect your data and event handlers through props.
   `@xlonglink/core/docs/styles.css` instead.
 - Supply data and callbacks from your application. Core works without a router or query client.
 
-Browse the [component examples](https://xlonglink.github.io/core/) or follow the [Vite setup](docs/src/docs/index.md) to add documentation to your app.
+Browse the [component examples](https://xlonglink.github.io/core/) or follow the [Vite setup](docs/src/docs/index.mdx) to add documentation to your app.
+
+## Create a documentation site
+
+```sh
+bunx @xlonglink/core init my-docs
+```
+
+The command creates a project and installs its dependencies. Use a new or empty directory.
+Run `bun run --cwd my-docs dev` to preview the site. Add `.md`, `.mdx` or `.jsx` pages under `my-docs/src/`.
 
 <br />
 
 ## Contribute to LongLink Core
 
-Use Node.js 24 and npm. Run these commands from the repository root:
+Use Node.js 24 and npm for Core, and Bun 1.5 for documentation. Run these commands from the repository root:
 
 ### Preview the documentation
 
@@ -72,17 +81,16 @@ Use Node.js 24 and npm. Run these commands from the repository root:
 npm --prefix core ci
 npm --prefix core test
 npm --prefix core run build
-npm --prefix docs ci
+bun install --cwd docs --frozen-lockfile
 make docs
 ```
 
 Open <http://localhost:5173>. Edit the [landing page](docs/src/index.jsx) or the [guides](docs/src/).
 
 The [React example](docs/) uses the local Core build. Run `npm --prefix core run build` after changing Core.
-Run `npm --prefix docs run build` to generate the site in `docs/dist/`.
+Run `bun run --cwd docs build` to generate the site in `docs/dist/`.
 
-To use the example outside this repository, replace `file:../core` in `docs/package.json` with a released version or a local tarball path.
-Run `npm install` in `docs/` to update the lockfile.
+To test the initializer with the local Core build, run `bun core/bin/core.js init my-docs`.
 
 ### Test a local package
 
@@ -100,9 +108,8 @@ From a clean `main`, run the following for a patch release. Use `minor` or `majo
 
 ```sh
 npm --prefix core version patch --no-git-tag-version
-npm --prefix docs install --package-lock-only
 tag="v$(node -p "require('./core/package.json').version")"
-git add core/package.json core/package-lock.json docs/package-lock.json
+git add core/package.json core/package-lock.json
 git commit -m "Release $tag"
 git tag "$tag"
 git push --atomic origin main "$tag"

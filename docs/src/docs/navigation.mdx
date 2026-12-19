@@ -1,0 +1,44 @@
+---
+title: Sidebar navigation
+icon: list-tree
+order: 3
+---
+
+Pass an ordered list to `navigation`. The layout groups adjacent links with the same `section`.
+
+```jsx
+const navigation = [
+    { title: 'Getting started', url: '/getting-started', section: 'Guide' },
+    { title: 'Colors', url: '/brand', section: 'Brand' },
+    { title: 'Assets', url: '/brand/assets', section: 'Brand', icon: 'folder' }
+];
+```
+
+Set `currentPath` to the active URL. The layout uses the list order for **Previous** and **Next**.
+Links use standard anchors by default. Pass React Router's `Link` to `link` for client-side navigation.
+
+## How this site builds navigation
+
+This site derives sections from folders. Files at the root appear under **Guide**.
+
+| File | Section | URL |
+| --- | --- | --- |
+| `getting-started.mdx` | Guide | `/getting-started` |
+| `brand/index.mdx` | Brand | `/brand` |
+| `brand/assets.mdx` | Brand | `/brand/assets` |
+
+Set `section` in frontmatter to override the folder name. For example, to show `brand/assets.mdx` under **Resources**:
+
+```yaml
+---
+title: Assets
+section: Resources
+icon: folder
+order: 5
+---
+```
+
+The first page in each section sets its position. Lower `order` values come first.
+Pages without `order` appear last within their section, sorted by URL.
+
+The default `icon` is `book`.

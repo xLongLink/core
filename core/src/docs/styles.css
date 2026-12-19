@@ -79,32 +79,8 @@
             width: 28px;
             max-height: 32px;
         }
-        .search-trigger {
-            display: flex;
-            gap: 8px;
-            width: 200px;
-            height: 40px;
-            border-radius: 24px;
-            padding: 12px;
-            background: var(--muted);
-            font-size: 13px;
-            color: var(--muted-foreground);
-        }
         .docs-menu {
             display: none;
-        }
-        dialog {
-            background: var(--muted);
-            color: inherit;
-            border: 1px solid var(--border);
-        }
-        dialog::backdrop {
-            background: #0009;
-        }
-        dialog a,
-        dialog span {
-            display: block;
-            padding: 10px;
         }
         h1,
         h2,
@@ -130,6 +106,9 @@
         }
         .reader > nav [aria-current] {
             border-color: var(--primary);
+        }
+        .reader > article {
+            grid-column: 2;
         }
         article {
             min-width: 0;
@@ -187,7 +166,7 @@
             border-radius: 10px;
             background: var(--muted);
             color: var(--foreground);
-            font: 600 clamp(21px, 3vw, 24px)/1.25 var(--longlink-handwriting);
+            font: 400 16px/1.6 var(--longlink-sans);
             font-variant-numeric: tabular-nums;
         }
         thead,
@@ -200,12 +179,12 @@
         }
         td,
         th {
-            padding: 11px clamp(12px, 2.4vw, 19.2px);
+            padding: 11px 10px;
             text-align: start;
         }
+        caption,
         th {
-            font-size: clamp(23px, 3.5vw, 28px);
-            font-weight: inherit;
+            font: 600 clamp(23px, 3.5vw, 28px)/1.25 var(--longlink-handwriting);
         }
         th:first-child {
             min-width: min(6em, 32vw);
@@ -441,6 +420,9 @@
             }
         }
         @media (max-width: 800px) {
+            .reader > article {
+                grid-column: 1;
+            }
             .reader {
                 grid-template-columns: minmax(0, 640px);
             }
@@ -459,14 +441,6 @@
         @media (max-width: 640px) {
             :scope.documentation {
                 --header-height: 64px;
-            }
-            .search-trigger {
-                width: 36px;
-                padding: 10px;
-                background: none;
-            }
-            .search-trigger span {
-                display: none;
             }
         }
     }

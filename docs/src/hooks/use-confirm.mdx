@@ -1,0 +1,40 @@
+---
+title: useConfirm
+section: Hooks
+icon: bell
+---
+
+Call `useConfirm` inside `ConfirmationProvider` to ask before running an action.
+
+## Example
+
+```jsx
+import { Button, ConfirmationProvider, useConfirm } from '@xlonglink/core';
+
+function DeleteButton({ onDelete }) {
+  const confirm = useConfirm();
+  return (
+    <Button
+      variant="destructive"
+      onClick={() => confirm({
+        title: 'Delete this order?',
+        actionLabel: 'Delete',
+        actionVariant: 'destructive',
+        onAction: onDelete
+      })}
+    >
+      Delete
+    </Button>
+  );
+}
+
+export default function Order({ onDelete }) {
+  return (
+    <ConfirmationProvider>
+      <DeleteButton onDelete={onDelete} />
+    </ConfirmationProvider>
+  );
+}
+```
+
+Return a promise from `onAction` for asynchronous work. The dialog stays open if the action fails.

@@ -4,7 +4,7 @@ const directory = '../docs/src/components';
 const examples = {};
 
 for (const file of readdirSync(directory).sort()) {
-    if (!file.endsWith('.md')) continue;
+    if (!/\.mdx?$/.test(file)) continue;
     const markdown = readFileSync(`${directory}/${file}`, 'utf8').replaceAll('\r\n', '\n');
     const name = markdown.match(/^title: (\w+)$/m)?.[1];
     const code = markdown.match(/^## Example\n+```jsx\n([\s\S]+?)\n```$/m)?.[1];
