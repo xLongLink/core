@@ -107,19 +107,15 @@ bun add ./core.tgz
 
 ### Release
 
-From a clean `main`, run the following for a patch release. Use `minor` or `major` for larger changes.
+From an up-to-date `main`, push a new `vX.Y.Z` tag. For example:
 
 ```sh
-bun pm --cwd core version patch --no-git-tag-version
-tag="v$(bun -p "require('./core/package.json').version")"
-git add core/package.json
-git commit -m "Release $tag"
-git tag "$tag"
-git push --atomic origin main "$tag"
+git tag v0.9.4
+git push origin v0.9.4
 ```
 
-Pushing a `vX.Y.Z` tag triggers the Core workflow. It checks the package version, builds Core and the example,
-publishes to npm through trusted publishing, and attaches the same archive to a GitHub release.
+Leave `core/package.json` at `0.0.0`. The Core workflow sets the package version from the tag before building.
+It checks the packed version, publishes to npm through trusted publishing, and attaches the same archive to a GitHub release.
 Bun 1.5 does not generate npm provenance statements.
 
 <br />
