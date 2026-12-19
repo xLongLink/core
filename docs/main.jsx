@@ -10,7 +10,7 @@ import { components, createNavigation, useGuideLocation } from 'docs-starter/pag
 import { pages } from 'docs-starter/build.ts' with { type: 'macro' };
 import { Logo } from '@xlonglink/core/react';
 import { LandingPage } from './src/index.jsx';
-import './app/style.css';
+import './style.css';
 
 const routes = createNavigation(pages(), import.meta.glob('./src/**/*.{md,mdx}'), {
     ...import.meta.glob('./src/**/*.{md,mdx}', { eager: true, query: '?nav' }),
