@@ -1,7 +1,6 @@
-import React, { act, createElement, useState } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import React, { act, useState } from 'react';
 import { expect, it } from 'bun:test';
-import { DocsLayout, sidebarIcons } from '../src/docs/components';
+import { DocsLayout } from '../src/docs/components';
 import { withMounted } from './render';
 
 it('tracks routed children and adjacent pages across navigation', async () => {
@@ -37,22 +36,4 @@ it('tracks routed children and adjacent pages across navigation', async () => {
         expect(root.querySelector('[aria-current="page"]').textContent).toBe('Second');
         expect(root.querySelector('a[rel="prev"]').pathname).toBe('/a');
     });
-});
-
-it('gives each configured navigation glyph a distinct registered icon', async () => {
-    const files = Array.from(new Bun.Glob('**/*.{md,mdx}').scanSync({ cwd: '../docs/src', absolute: true }));
-    const glyphs = new Set();
-
-    expect(files.length).toBeGreaterThan(0);
-    for (const file of files) {
-        const source = await Bun.file(file).text();
-        const frontmatter = source.match(/^---\n([\s\S]*?)\n---/)?.[1];
-        if (!frontmatter) continue;
-        const icon = frontmatter?.match(/^icon: (.+)$/m)?.[1];
-        expect(icon, `${file} needs an explicit icon`).toBeDefined();
-        expect(Object.hasOwn(sidebarIcons, icon), `${file} needs a registered icon`).toBe(true);
-        const glyph = renderToStaticMarkup(createElement(sidebarIcons[icon])).replace(/^<svg[^>]*>|<\/svg>$/g, '');
-        expect(glyphs.has(glyph), `${file} reuses another page's glyph`).toBe(false);
-        glyphs.add(glyph);
-    }
 });

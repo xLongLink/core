@@ -20,7 +20,6 @@ jobs:
         if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(bun -p "require('./core/package.json').version")"
       - run: bun install --cwd core --frozen-lockfile
-      - run: bun install --cwd docs --frozen-lockfile
       - run: bun run --cwd core lint
       - run: bun run --cwd core test
       - run: bun pm pack --quiet
@@ -29,6 +28,9 @@ jobs:
         run: |
           bun core/bin/core.js init "$RUNNER_TEMP/my-docs"
           bun run --cwd "$RUNNER_TEMP/my-docs" build
+      - run: bun install --cwd docs --frozen-lockfile
+      - run: bun test
+        working-directory: docs
       - run: bun run --cwd docs build --base /core/
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

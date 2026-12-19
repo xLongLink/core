@@ -6,11 +6,16 @@ import { createRoot } from 'react-dom/client';
 import { ArrowLeft, Moon, Sun } from 'lucide-react';
 import { DocsLayout } from '@xlonglink/core/docs';
 import { Box } from '@xlonglink/core/ui/box';
-import { components, navigation as routes, useGuideLocation } from './app/pages.jsx';
+import { components, createNavigation, useGuideLocation } from 'docs-starter/pages.jsx';
+import { pages } from 'docs-starter/build.ts' with { type: 'macro' };
 import { Logo } from '@xlonglink/core/react';
 import { LandingPage } from './src/index.jsx';
 import './app/style.css';
 
+const routes = createNavigation(pages(), import.meta.glob('./src/**/*.{md,mdx}'), {
+    ...import.meta.glob('./src/**/*.{md,mdx}', { eager: true, query: '?nav' }),
+    ...import.meta.glob('./src/**/*.jsx', { eager: true })
+});
 const github = 'https://github.com/xLongLink/core';
 const base = new URL(document.baseURI).pathname;
 const groups = Map.groupBy(routes, (page) => page.section);

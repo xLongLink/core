@@ -1,0 +1,25 @@
+{
+    "name": "docs-starter",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "bun build.ts dev",
+        "build": "bun build.ts build",
+        "preview": "bun build.ts preview"
+    },
+    "dependencies": {
+        "@mdx-js/react": "^3.1.1",
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0",
+        "react-router": "^7.18.8",
+        "shiki": "^4.6.1"
+    },
+    "devDependencies": {
+        "@mdx-js/mdx": "^3.1.1",
+        "@shikijs/rehype": "^4.6.1",
+        "rehype-slug": "^6.0.0",
+        "remark-gfm": "^4.0.1",
+        "vfile": "^6.0.3",
+        "vfile-matter": "^5.0.1"
+    }
+}

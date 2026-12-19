@@ -15,8 +15,8 @@ if (command !== 'init' || !directory || directory.startsWith('-') || extra.lengt
 
 const target = resolve(directory);
 const root = resolve(import.meta.dir, '..');
-const starter = resolve(root, 'dist/starter');
-if (!(await Bun.file(resolve(starter, 'package.json')).exists())) {
+const starter = resolve(root, 'starter');
+if (!(await Bun.file(resolve(root, 'dist/docs/components.js')).exists())) {
     console.error('Build Core before running the local CLI.');
     process.exit(1);
 }
@@ -27,17 +27,19 @@ if (readdirSync(target).length) {
     process.exit(1);
 }
 
-for (const file of readdirSync(starter)) {
+for (const file of ['index.html', 'main.jsx', 'pages.jsx', 'build.ts', 'plugin.ts', 'src']) {
     cpSync(resolve(starter, file), resolve(target, file), { recursive: true, force: false, errorOnExist: true });
 }
 writeFileSync(resolve(target, '.gitignore'), 'node_modules/\ndist/\n', { flag: 'wx' });
 writeFileSync(resolve(target, 'bunfig.toml'), '[serve.static]\nplugins = ["./plugin.ts"]\n', { flag: 'wx' });
-if (await Bun.file(resolve(root, 'src/docs/components.tsx')).exists()) {
-    const manifest = Bun.file(resolve(target, 'package.json'));
-    const project = await manifest.json();
-    project.dependencies['@xlonglink/core'] = `link:${root}`;
-    await Bun.write(manifest, JSON.stringify(project, null, 4) + '\n');
-}
+const core = await Bun.file(resolve(root, 'package.json')).json();
+const project = await Bun.file(resolve(starter, 'package.json')).json();
+project.name = 'docs';
+project.packageManager = core.packageManager;
+project.dependencies[core.name] = (await Bun.file(resolve(root, 'src/docs/components.tsx')).exists())
+    ? `link:${root}`
+    : core.version;
+writeFileSync(resolve(target, 'package.json'), JSON.stringify(project, null, 4) + '\n', { flag: 'wx' });
 const install = Bun.spawnSync([process.execPath, 'install'], { cwd: target, stdio: ['inherit', 'inherit', 'inherit'] });
 if (install.exitCode !== 0) process.exit(install.exitCode || 1);
 console.log(`Created ${target}\nRun bun run dev in that directory.`);

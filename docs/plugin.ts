@@ -1,4 +1,4 @@
-import { mdx } from './starter/plugin';
+import { mdx } from 'docs-starter/plugin.ts';
 import tailwind from 'bun-plugin-tailwind';
 
 /** Display the live example as copyable JSX without MDX-only exports. */

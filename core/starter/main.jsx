@@ -3,7 +3,13 @@ import { MDXProvider } from '@mdx-js/react';
 import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router';
 import { DocsLayout } from '@xlonglink/core/docs';
 import '@xlonglink/core/docs/styles.css';
-import { components, navigation, useGuideLocation } from './app/pages.jsx';
+import { components, createNavigation, useGuideLocation } from './pages.jsx';
+import { pages } from './build.ts' with { type: 'macro' };
+
+const navigation = createNavigation(pages(), import.meta.glob('./src/**/*.{md,mdx}'), {
+    ...import.meta.glob('./src/**/*.{md,mdx}', { eager: true, query: '?nav' }),
+    ...import.meta.glob('./src/**/*.jsx', { eager: true })
+});
 
 function App() {
     const location = useGuideLocation();

@@ -20,7 +20,7 @@ export function mdx(
         name: 'mdx',
         setup(build) {
             build.onResolve({ filter: /^react(-dom)?(\/.*)?$/ }, ({ path }) => ({
-                path: Bun.resolveSync(path, import.meta.dir)
+                path: Bun.resolveSync(path, process.cwd())
             }));
             build.onResolve({ filter: /\.mdx?\?nav$/ }, ({ path, importer }) => ({
                 path: resolve(dirname(importer), path.slice(0, -4)),

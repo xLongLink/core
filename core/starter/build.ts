@@ -1,5 +1,5 @@
 import { cpSync, existsSync, rmSync } from 'node:fs';
-import { relative } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 /** Use the same routes for React Router and GitHub Pages. */
@@ -17,7 +17,7 @@ if (import.meta.main) {
     if (!/^\/(?:[\w-]+\/)*$/.test(base)) throw new Error('Expected a base path such as /core/');
 
     if (Bun.argv[2] === 'build') {
-        const { plugins } = await import('./plugin');
+        const { plugins } = await import(resolve('plugin.ts'));
         rmSync('dist', { force: true, recursive: true });
         if (existsSync('public')) cpSync('public', 'dist', { recursive: true });
         await Bun.build({
@@ -28,7 +28,7 @@ if (import.meta.main) {
             minify: true,
             plugins
         });
-        const html = (await Bun.file('dist/index.html').text()).replace('<base href="/">', `<base href="${base}">`);
+        const html = (await Bun.file('dist/index.html').text()).replace('<base href="/"', `<base href="${base}"`);
         await Bun.write('dist/index.html', html);
         for (const { url } of pages()) {
             if (url !== '/') await Bun.write(`dist${url}/index.html`, html);
@@ -46,7 +46,7 @@ if (import.meta.main) {
             port: Number(values.port ?? 0),
             development: dev,
             routes: dev
-                ? { ...routes, '/*': (await import('./index.html')).default }
+                ? { ...routes, '/*': (await import(resolve('index.html'))).default }
                 : { [base + '*']: { dir: './dist' } }
         });
         console.log(new URL(base, server.url).href);
