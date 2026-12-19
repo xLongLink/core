@@ -23,7 +23,7 @@ jobs:
         run: bun pm version "${GITHUB_REF_NAME#v}" --no-git-tag-version
       - run: bun run --cwd core lint
       - run: bun run --cwd core test
-      - run: bun pm pack --quiet
+      - run: bun pm pack --quiet --filename core.tgz
         working-directory: core
       - name: Verify the docs starter
         run: |
@@ -38,9 +38,10 @@ jobs:
         with:
           path: docs/dist
       - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
         with:
           name: core
-          path: 'core/xlonglink-core-*.tgz'
+          path: core/core.tgz
 
   pages:
     needs: verify
@@ -59,7 +60,7 @@ jobs:
 
   publish:
     needs: verify
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -68,9 +69,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: core
-      - run: tar -xOf ./xlonglink-core-*.tgz package/package.json > package.json
+      - run: tar -xOf core.tgz package/package.json > package.json
       - name: Verify packed version against release tag
-        run: jq -e --arg version "${GITHUB_REF_NAME#v}" '.version == $version' package.json
+        run: test "v$(jq -er .version package.json)" = "$GITHUB_REF_NAME"
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -83,7 +84,7 @@ jobs:
           token=$(curl -fsS -X POST -H "Authorization: Bearer $identity" \
             'https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/@xlonglink%2fcore' | jq -er .token)
           echo "::add-mask::$token"
-          NPM_CONFIG_TOKEN="$token" bun publish ./xlonglink-core-*.tgz --access public
+          NPM_CONFIG_TOKEN="$token" bun publish ./core.tgz --access public
 
   release:
     needs: publish
@@ -94,7 +95,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: core
-      - run: gh release create "$GITHUB_REF_NAME" ./xlonglink-core-*.tgz --verify-tag --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" ./core.tgz --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

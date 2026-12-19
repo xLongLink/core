@@ -114,8 +114,7 @@ git tag v0.9.4
 git push origin v0.9.4
 ```
 
-Leave `core/package.json` at `0.0.0`. The Core workflow sets the package version from the tag before building.
-It checks the packed version, publishes to npm through trusted publishing, and attaches the same archive to a GitHub release.
+The Git tag determines the npm package version. No manual version bump is required.
 Bun 1.5 does not generate npm provenance statements.
 
 <br />
