@@ -5,7 +5,7 @@ import type { IconName } from 'lucide-react/dynamic';
 import { spacing } from '../lib/spacing.js';
 import { Icon } from './icon.js';
 import { Button, buttonVariants } from '../lib/native-button.js';
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '../lib/collapsible.js';
+import { Collapsible } from '@base-ui/react/collapsible';
 
 type MenuSection = {
     entries: readonly MenuEntry[];
@@ -120,8 +120,8 @@ export function Menu({
                                     const { icon, label } = entry;
 
                                     return (
-                                        <Collapsible defaultOpen={false} key={label}>
-                                            <CollapsibleTrigger
+                                        <Collapsible.Root key={label}>
+                                            <Collapsible.Trigger
                                                 type="button"
                                                 render={
                                                     <Button
@@ -136,16 +136,16 @@ export function Menu({
                                                     className="size-4 shrink-0 group-aria-expanded/section:rotate-180"
                                                     aria-hidden="true"
                                                 />
-                                            </CollapsibleTrigger>
-                                            <CollapsibleContent
+                                            </Collapsible.Trigger>
+                                            <Collapsible.Panel
                                                 keepMounted
                                                 role="group"
                                                 aria-label={label}
                                                 className="flex min-w-0 flex-col gap-0.5 ps-6"
                                             >
                                                 {entry.items.map(renderItem)}
-                                            </CollapsibleContent>
-                                        </Collapsible>
+                                            </Collapsible.Panel>
+                                        </Collapsible.Root>
                                     );
                                 }
 

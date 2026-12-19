@@ -30,7 +30,7 @@ export function Button({ children, onClick, ...props }: ButtonProps) {
             <span className={isPending ? 'inline-flex items-center gap-[inherit] opacity-0' : 'contents'}>
                 {children}
             </span>
-            {isPending && <Spinner aria-hidden="true" className="absolute motion-reduce:animate-none" />}
+            {isPending && <Spinner aria-hidden="true" className="absolute" />}
         </NativeButton>
     );
 }

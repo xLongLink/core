@@ -107,7 +107,7 @@ function NavigationLink({
         },
         children: (
             <>
-                {isPending && <Spinner aria-label="Loading" className="motion-reduce:animate-none" />}
+                {isPending && <Spinner />}
                 {children}
                 {opensNewTab && <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />}
                 {opensNewTab && <span className="sr-only">(opens in new tab)</span>}
@@ -156,7 +156,7 @@ function ActionLink({
         >
             {isPending && (
                 <span role="status" aria-label="Loading" className="inline-flex align-middle">
-                    <Spinner aria-hidden="true" className="motion-reduce:animate-none" />
+                    <Spinner aria-hidden="true" />
                 </span>
             )}
             {children}

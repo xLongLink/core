@@ -73,11 +73,7 @@ export function Tabs({
                     <Suspense
                         fallback={
                             <div className="grid min-h-24 place-items-center">
-                                <Spinner
-                                    role="status"
-                                    aria-label="Loading tab content"
-                                    className="motion-reduce:animate-none"
-                                />
+                                <Spinner aria-label="Loading tab content" />
                             </div>
                         }
                     >

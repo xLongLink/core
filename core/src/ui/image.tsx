@@ -2,7 +2,6 @@ import { controlProps, type PublicProps } from '../lib/props.js';
 import { useState, type ComponentProps } from 'react';
 import { Skeleton } from '../lib/skeleton.js';
 import { useImageResource } from '../hooks/use-image-resource.js';
-import { AspectRatio } from '../lib/aspect-ratio.js';
 
 type ImageProps = Omit<PublicProps<ComponentProps<'img'>>, 'src' | 'alt'> & {
     src: string | Blob | null | undefined;
@@ -64,8 +63,8 @@ function ImageContent({
     return ratio === undefined ? (
         content
     ) : (
-        <AspectRatio ratio={ratio} className="overflow-hidden">
+        <div className="relative overflow-hidden" style={{ aspectRatio: ratio }}>
             {content}
-        </AspectRatio>
+        </div>
     );
 }
