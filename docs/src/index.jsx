@@ -4,7 +4,6 @@ import { paper } from '@xlonglink/core/ink';
 import { Hatch, Sketch, Stroke } from '@xlonglink/core/react';
 
 export function LandingPage(layout) {
-    const base = new URL(document.baseURI).pathname;
     return (
         <DocsLayout {...layout}>
             <div aria-hidden className="pointer-events-none absolute inset-0 -z-1"
@@ -49,7 +48,7 @@ export function LandingPage(layout) {
                     <InstallCommand>bun add @xlonglink/core</InstallCommand>
                 </Hero>
                 <GuideCards>
-                    <GuideCard href={`${base}getting-started`}>
+                    <GuideCard href="getting-started">
                         <Sketch viewBox="0 0 264 152" aria-hidden="true"
                             overlay={<>
                                 <text x="153" y="29">main.jsx</text>
@@ -65,7 +64,7 @@ export function LandingPage(layout) {
                         </Sketch>
                         <strong>Getting started</strong>
                     </GuideCard>
-                    <GuideCard href={`${base}docs`}>
+                    <GuideCard href="docs">
                         <Sketch viewBox="0 0 264 152" aria-hidden="true">
                             <Hatch d="M52 30l102-9 9 108-103 9z" />
                             <Stroke fill={paper} d="M61 18h82l24 24v87H61z" />
@@ -77,7 +76,7 @@ export function LandingPage(layout) {
                         </Sketch>
                         <strong>Docs</strong>
                     </GuideCard>
-                    <GuideCard href={`${base}brand`}>
+                    <GuideCard href="brand">
                         <Sketch viewBox="0 0 264 152" aria-hidden="true" overlay={<text x="177" y="72">{amber}</text>}>
                             <g transform="rotate(-30 86 118)">
                                 <Stroke d="M66 133V18h41v115zM66 55h41M66 91h41" />

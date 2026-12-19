@@ -21,23 +21,19 @@ const base = new URL(document.baseURI).pathname;
 const groups = Map.groupBy(routes, (page) => page.section);
 const views = groups.get('Views');
 const categories = views.filter((view) => view.group);
-const parents = new Map(categories.map((view) => [view.group, view]));
+const sidebars = new Map();
+for (const { group, title, icon, url } of categories) {
+    sidebars.set(group, [
+        { url, title: `Back to ${title}`, icon: ArrowLeft },
+        ...groups.get(group).map((page) => ({ ...page, section: title, sectionIcon: icon }))
+    ]);
+}
 const navigation = [
     ...Array.from(groups)
-        .filter(([section]) => section !== 'Views' && !parents.has(section))
+        .filter(([section]) => section !== 'Views' && !sidebars.has(section))
         .flatMap(([, pages]) => pages),
     ...views
 ];
-
-/** Show sibling guides when reading a category. */
-function navigationFor(guide) {
-    const parent = parents.get(guide?.section);
-    if (!parent) return navigation;
-    return [
-        { url: parent.url, title: `Back to ${parent.title}`, icon: ArrowLeft },
-        ...groups.get(guide.section).map((page) => ({ ...page, section: parent.title, sectionIcon: parent.icon }))
-    ];
-}
 
 /** Keep live examples isolated from guide typography and rendering errors. */
 function Preview({ title, children }) {
@@ -76,7 +72,7 @@ function App() {
                 element={
                     <DocsLayout
                         {...layout}
-                        navigation={navigationFor(guide)}
+                        navigation={sidebars.get(guide?.section) ?? navigation}
                         currentPath={pathname}
                         updated={guide?.updated}
                         edit={guide && `${github}/edit/main/docs/${guide.source}`}
