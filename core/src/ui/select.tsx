@@ -1,43 +1,21 @@
 import { FieldFrame } from '../lib/field-layout.js';
-import { bindField } from '../lib/binding.js';
+import { bindField, type FieldOptions } from '../lib/binding.js';
 import * as fields from '../lib/fields.js';
 import type { ComponentProps } from 'react';
 import * as select from '../lib/native-select.js';
 import type { Select as SelectPrimitive } from '@base-ui/react/select';
 
 /** Owns select composition while preserving single and multiple selection contracts. */
-function SelectControl<Multiple extends boolean = false>({
-    options,
-    placeholder,
-    size,
-    ref,
-    onBlur,
-    onFocus,
-    ...props
-}: fields.FieldProps &
-    Pick<
-        SelectPrimitive.Root.Props<string, Multiple>,
-        | 'name'
-        | 'form'
-        | 'autoComplete'
-        | 'required'
-        | 'readOnly'
-        | 'disabled'
-        | 'multiple'
-        | 'value'
-        | 'defaultValue'
-        | 'onValueChange'
-        | 'inputRef'
-    > &
-    Pick<ComponentProps<typeof select.SelectTrigger>, 'ref' | 'onBlur' | 'onFocus' | 'size'> & {
-        options: readonly fields.FormOption[];
-        placeholder?: string;
-    }) {
-    const { field, control } = fields.splitFieldProps(props);
+type Props = fields.ChoiceProps &
+    Pick<SelectPrimitive.Root.Props<string>, 'form' | 'autoComplete' | 'readOnly' | 'disabled' | 'inputRef'> &
+    Pick<ComponentProps<typeof select.SelectTrigger>, 'ref' | 'onBlur' | 'onFocus' | 'size'>;
+
+function SelectControl({ options, placeholder, size, ref, onBlur, onFocus, ...props }: Props & FieldOptions) {
+    const { field, control } = fields.splitFieldProps(fields.choiceRoot(props));
     return (
         <FieldFrame field={field} disabled={props.disabled} form={props.form}>
             {(attributes) => (
-                <select.Select {...control} items={options}>
+                <select.Select<string, boolean> {...control} items={options}>
                     <select.SelectTrigger
                         {...attributes}
                         ref={ref}
@@ -61,4 +39,4 @@ function SelectControl<Multiple extends boolean = false>({
     );
 }
 
-export const Select = bindField(SelectControl, 'choice');
+export const Select = bindField<Props>(SelectControl, fields.initialChoice);

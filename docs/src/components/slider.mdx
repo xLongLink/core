@@ -14,15 +14,13 @@ import { ComponentPreview } from '../../preview.jsx';
 ```jsx
 function Example() {
   return (
-    <Slider
+    <Field
       name="progress"
       label="Progress"
       description="Percentage complete."
-      defaultValue={60}
-      min={0}
-      max={100}
-      step={1}
-    />
+    >
+      <Slider defaultValue={60} min={0} max={100} step={1} />
+    </Field>
   );
 }
 ```
@@ -31,11 +29,7 @@ function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `label` | `string` | - |
-| `description` | `string` | - |
-| `error` | `string` | - |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
-| `name` | `string` | - |
 | `form` | `string` | - |
 | `disabled` | `boolean` | - |
 | `min` | `number` | `0` |
@@ -43,7 +37,7 @@ function Example() {
 | `step` | `number` | `1` |
 | `value` | `number \| readonly number[]` | - |
 | `defaultValue` | `number \| readonly number[]` | - |
-| `onValueChange` | `(value: Value, details: SliderChangeEventDetails) => void` | - |
+| `onChange` | `(value: Value) => void` | - |
 | `onValueCommitted` | `(value: Value, details: SliderCommitEventDetails) => void` | - |
 | `minStepsBetweenValues` | `number` | `0` |
 | `largeStep` | `number` | `10` |

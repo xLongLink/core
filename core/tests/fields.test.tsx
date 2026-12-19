@@ -3,25 +3,28 @@ import { withMounted } from './render';
 import { it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { Controller, useForm } from 'react-hook-form';
-import { Input, Select, Slider, Switch, Checkbox, Combobox, Textarea, RadioGroup } from '../src';
+import { Field, Form, Input, Select, Slider, Switch, Checkbox, Combobox, Textarea, RadioGroup } from '../src';
 
 it('focuses the invalid text field and preserves its descriptions after correction', async () => {
     function EmailForm() {
         const form = useForm({ defaultValues: { email: '' } });
 
         return (
-            <form noValidate onSubmit={form.handleSubmit(() => {})}>
+            <Form form={form} noValidate onSubmit={form.handleSubmit(() => {})}>
                 <p id="policy">Only work accounts.</p>
-                <Input
-                    {...form.register('email', { required: 'Enter a work email.' })}
+                <Field
+                    name="email"
+                    required
                     id="email"
                     label="Email"
                     description="Your account email."
                     aria-describedby="policy"
-                    error={form.formState.errors.email?.message}
-                />
+                    error={form.formState.errors.email && 'Enter a work email.'}
+                >
+                    <Input />
+                </Field>
                 <button type="submit">Save</button>
-            </form>
+            </Form>
         );
     }
 
@@ -59,18 +62,21 @@ it.each([Input, Textarea])(
                 <>
                     <h2 id="account-heading">Account email</h2>
                     <p id="account-policy">Only work accounts.</p>
-                    <Control
+                    <Field
                         id="account-email"
                         label="Email"
                         description="Your account email."
-                        aria-label="Work email"
-                        aria-labelledby="account-heading"
                         aria-describedby="account-policy"
-                        aria-invalid="grammar"
                         error={value ? undefined : 'Enter a work email.'}
-                        value={value}
-                        onChange={(event) => setValue(event.target.value)}
-                    />
+                    >
+                        <Control
+                            aria-label="Work email"
+                            aria-labelledby="account-heading"
+                            aria-invalid="grammar"
+                            value={value}
+                            onChange={setValue}
+                        />
+                    </Field>
                 </>
             );
         }
@@ -121,16 +127,15 @@ it.each([Select, Combobox, RadioGroup])(
                         control={form.control}
                         rules={{ required: 'Choose a plan.' }}
                         render={({ field, fieldState }) => (
-                            <Control
-                                name={field.name}
-                                ref={field.ref}
-                                onBlur={field.onBlur}
-                                value={field.value}
-                                onValueChange={field.onChange}
-                                label="Plan"
-                                error={fieldState.error?.message}
-                                options={[{ value: 'team', label: 'Team' }]}
-                            />
+                            <Field name={field.name} label="Plan" error={fieldState.error?.message}>
+                                <Control
+                                    ref={field.ref}
+                                    onBlur={field.onBlur}
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    options={[{ value: 'team', label: 'Team' }]}
+                                />
+                            </Field>
                         )}
                     />
                     <button type="submit">Save</button>
@@ -159,26 +164,19 @@ it.each([Select, Combobox])(
         await withMounted(
             <form>
                 <p id="teams-policy">Choose your teams.</p>
-                <Control
-                    multiple
-                    name="teams"
-                    label="Teams"
-                    description="Teams with access."
-                    aria-describedby="teams-policy"
-                    defaultValue={['design']}
-                    options={[
-                        { value: 'design', label: 'Design' },
-                        { value: 'engineering', label: 'Engineering' }
-                    ]}
-                />
-                <Control
-                    multiple
-                    name="excluded"
-                    label="Unavailable"
-                    defaultValue={['private']}
-                    disabled
-                    options={[{ value: 'private', label: 'Private' }]}
-                />
+                <Field name="teams" label="Teams" description="Teams with access." aria-describedby="teams-policy">
+                    <Control
+                        multiple
+                        defaultValue={['design']}
+                        options={[
+                            { value: 'design', label: 'Design' },
+                            { value: 'engineering', label: 'Engineering' }
+                        ]}
+                    />
+                </Field>
+                <Field name="excluded" label="Unavailable" disabled>
+                    <Control multiple defaultValue={['private']} options={[{ value: 'private', label: 'Private' }]} />
+                </Field>
                 <button type="reset">Reset</button>
             </form>,
             async (output) => {
@@ -231,6 +229,39 @@ it.each([Select, Combobox])(
     }
 );
 
+it.each([Checkbox, Switch])('submits boolean changes and restores the form default', async (Control) => {
+    const saved = vi.fn();
+    const changed = vi.fn();
+    function Preferences() {
+        const form = useForm({ defaultValues: { approved: true, locked: true } });
+        return (
+            <Form form={form} onSubmit={form.handleSubmit((values) => saved(values))}>
+                <Field name="approved" label="Approved">
+                    <Control onChange={changed} />
+                </Field>
+                <Field name="locked" label="Locked" disabled>
+                    <Control />
+                </Field>
+                <button type="submit">Save</button>
+                <button type="reset">Reset</button>
+            </Form>
+        );
+    }
+    await withMounted(<Preferences />, async (output) => {
+        const control = output.querySelector('[role="checkbox"], [role="switch"]');
+        const save = output.querySelector('[type="submit"]');
+        const reset = output.querySelector('[type="reset"]');
+        if (!control || !save || !reset) throw new Error('Missing preferences controls');
+        const user = userEvent.setup();
+        await act(async () => user.click(control));
+        expect(changed).toHaveBeenCalledWith(false);
+        await act(async () => user.click(save));
+        expect(saved).toHaveBeenCalledWith({ approved: false });
+        await act(async () => user.click(reset));
+        expect(control.getAttribute('aria-checked')).toBe('true');
+    });
+});
+
 it.each([Checkbox, Switch])(
     'resets a field associated with an external form without changing its label',
     async (Control) => {
@@ -240,7 +271,9 @@ it.each([Checkbox, Switch])(
                 <form id="preferences">
                     <button type="reset">Reset</button>
                 </form>
-                <Control form="preferences" name="updates" label="Updates" defaultChecked />
+                <Field name="updates" label="Updates">
+                    <Control form="preferences" />
+                </Field>
             </>,
             async (output) => {
                 const form = output.querySelector('form');
@@ -253,13 +286,13 @@ it.each([Checkbox, Switch])(
 
                 // Act
                 await act(async () => user.click(control));
-                expect(new FormData(form).has('updates')).toBe(false);
+                expect(new FormData(form).has('updates')).toBe(true);
                 await act(async () => user.click(reset));
 
                 // Assert
                 const restored = output.querySelector<HTMLElement>('[role="checkbox"], [role="switch"]');
                 const nativeControl = output.querySelector<HTMLInputElement>('input[name="updates"]');
-                expect(new FormData(form).has('updates')).toBe(true);
+                expect(new FormData(form).has('updates')).toBe(false);
                 expect(output.querySelector('label')?.htmlFor).toBe(id);
                 expect(nativeControl?.id).toBe(id);
                 expect(nativeControl?.form).toBe(form);
@@ -274,15 +307,15 @@ it.each([Checkbox, Switch])(
 it('searches option labels, recovers from no results, and submits a value rather than the search text', async () => {
     await withMounted(
         <form>
-            <Combobox
-                name="assignee"
-                label="Assignee"
-                emptyText="No matching people"
-                options={[
-                    { value: 'person-42', label: 'Mara Lind' },
-                    { value: 'person-93', label: 'Elena Rossi' }
-                ]}
-            />
+            <Field name="assignee" label="Assignee">
+                <Combobox
+                    emptyText="No matching people"
+                    options={[
+                        { value: 'person-42', label: 'Mara Lind' },
+                        { value: 'person-93', label: 'Elena Rossi' }
+                    ]}
+                />
+            </Field>
         </form>,
         async (output) => {
             const input = output.querySelector<HTMLInputElement>('[role="combobox"]');
@@ -313,17 +346,17 @@ it('keeps controlled radio selection and option labels associated after a caller
 
         return (
             <form>
-                <RadioGroup
-                    name="plan"
-                    label="Plan"
-                    value={plan}
-                    onValueChange={setPlan}
-                    options={[
-                        { value: 'solo', label: 'Solo' },
-                        { value: 'unavailable', label: 'Unavailable', disabled: true },
-                        { value: 'team', label: 'Team' }
-                    ]}
-                />
+                <Field name="plan" label="Plan">
+                    <RadioGroup
+                        value={plan}
+                        onChange={setPlan}
+                        options={[
+                            { value: 'solo', label: 'Solo' },
+                            { value: 'unavailable', label: 'Unavailable', disabled: true },
+                            { value: 'team', label: 'Team' }
+                        ]}
+                    />
+                </Field>
                 <output>{plan}</output>
             </form>
         );
@@ -351,17 +384,17 @@ it('keeps the first duplicate combobox option authoritative and refreshes labels
 
         return (
             <form>
-                <Combobox
-                    multiple
-                    name="teams"
-                    label="Teams"
-                    defaultValue={['design', 'retired']}
-                    options={[
-                        { value: 'design', label: updated ? 'Product design' : 'Design', disabled: true },
-                        { value: 'design', label: 'Duplicate design' },
-                        { value: 'engineering', label: 'Engineering' }
-                    ]}
-                />
+                <Field name="teams" label="Teams">
+                    <Combobox
+                        multiple
+                        defaultValue={['design', 'retired']}
+                        options={[
+                            { value: 'design', label: updated ? 'Product design' : 'Design', disabled: true },
+                            { value: 'design', label: 'Duplicate design' },
+                            { value: 'engineering', label: 'Engineering' }
+                        ]}
+                    />
+                </Field>
                 <button type="button" onClick={() => setUpdated(true)}>
                     Refresh
                 </button>
@@ -421,15 +454,9 @@ function measureSlider(form: HTMLFormElement | null) {
 it('submits one keyboard-edited value from the labeled scalar slider example', async () => {
     await withMounted(
         <form ref={measureSlider}>
-            <Slider
-                name="progress"
-                label="Progress"
-                description="Percentage complete."
-                defaultValue={60}
-                min={0}
-                max={100}
-                step={1}
-            />
+            <Field name="progress" label="Progress" description="Percentage complete.">
+                <Slider defaultValue={60} min={0} max={100} step={1} />
+            </Field>
         </form>,
         async (output) => {
             const form = output.querySelector('form');
@@ -456,16 +483,9 @@ it('preserves thumb focus and range values while editing the internally composed
 
         return (
             <form ref={measureSlider}>
-                <Slider
-                    name="range"
-                    label="Budget"
-                    description="Choose a budget range."
-                    value={value}
-                    onValueChange={setValue}
-                    min={0}
-                    max={100}
-                    step={5}
-                />
+                <Field name="range" label="Budget" description="Choose a budget range.">
+                    <Slider value={value} onChange={setValue} min={0} max={100} step={5} />
+                </Field>
                 <output>{value.join(',')}</output>
             </form>
         );

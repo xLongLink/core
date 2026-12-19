@@ -1,7 +1,7 @@
 import type { PublicProps } from '../lib/props.js';
 import { useId } from 'react';
 import { FieldFrame, FieldLabel } from '../lib/field-layout.js';
-import { bindField } from '../lib/binding.js';
+import { bindField, type FieldOptions } from '../lib/binding.js';
 import * as fields from '../lib/fields.js';
 
 import { cn } from '../utils.js';
@@ -9,15 +9,15 @@ import { Radio as RadioPrimitive } from '@base-ui/react/radio';
 import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group';
 
 /** Builds a named radio group from string options with independent option labels. */
-function RadioGroupControl({
-    options,
-    ref,
-    ...props
-}: fields.FieldProps &
-    Omit<PublicProps<RadioGroupPrimitive.Props<string>>, 'children' | 'ref' | 'inputRef'> & {
-        options: readonly fields.FormOption[];
-        ref?: RadioGroupPrimitive.Props<string>['inputRef'];
-    }) {
+type Props = Omit<
+    fields.ControlProps<PublicProps<RadioGroupPrimitive.Props<string>>>,
+    'ref' | 'inputRef' | 'onValueChange'
+> & {
+    options: readonly fields.FormOption[];
+    ref?: RadioGroupPrimitive.Props<string>['inputRef'];
+    onChange?: (value: string) => void;
+};
+function RadioGroupControl({ options, ref, onChange, ...props }: Props & FieldOptions) {
     const optionId = useId();
     const { field, control } = fields.splitFieldProps(props);
 
@@ -28,6 +28,7 @@ function RadioGroupControl({
                     {...control}
                     {...attributes}
                     inputRef={ref}
+                    onValueChange={(value) => onChange?.(value)}
                     className={undefined}
                     style={undefined}
                     render={undefined}
@@ -53,9 +54,9 @@ function RadioGroupControl({
     );
 }
 
-export const RadioGroup = bindField(RadioGroupControl, 'choice');
+export const RadioGroup = bindField<Props>(RadioGroupControl, () => '');
 
-function RadioGroupRoot({ className, ...props }: RadioGroupPrimitive.Props) {
+function RadioGroupRoot({ className, ...props }: RadioGroupPrimitive.Props<string>) {
     return <RadioGroupPrimitive data-slot="radio-group" className={cn('grid w-full gap-2', className)} {...props} />;
 }
 

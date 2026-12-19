@@ -1,5 +1,5 @@
 import { FieldFrame } from '../lib/field-layout.js';
-import { bindField } from '../lib/binding.js';
+import { bindField, type FieldOptions } from '../lib/binding.js';
 import * as fields from '../lib/fields.js';
 import type { ComponentProps } from 'react';
 import { cn } from '../utils.js';
@@ -8,6 +8,24 @@ import { Slider as SliderPrimitive } from '@base-ui/react/slider';
 /* oxlint-disable react/no-array-index-key -- Thumb identity must survive changes to its value. */
 
 /** Builds one thumb per value and associates every thumb with field feedback. */
+type Props<Value extends number | readonly number[]> = Omit<
+    SliderPrimitive.Root.Props<Value>,
+    | 'children'
+    | 'className'
+    | 'style'
+    | 'dangerouslySetInnerHTML'
+    | 'render'
+    | 'ref'
+    | 'onBlur'
+    | 'onFocus'
+    | 'onChange'
+    | 'onValueChange'
+    | 'name'
+> &
+    Pick<ComponentProps<typeof SliderThumb>, 'onBlur' | 'onFocus'> & {
+        ref?: ComponentProps<typeof SliderThumb>['inputRef'];
+        onChange?: (value: Value extends number ? number : Value) => void;
+    };
 function SliderField<Value extends number | readonly number[] = number>({
     min = 0,
     value,
@@ -15,15 +33,9 @@ function SliderField<Value extends number | readonly number[] = number>({
     ref,
     onBlur,
     onFocus,
+    onChange,
     ...props
-}: fields.FieldProps &
-    Omit<
-        SliderPrimitive.Root.Props<Value>,
-        'children' | 'className' | 'style' | 'dangerouslySetInnerHTML' | 'render' | 'ref' | 'onBlur' | 'onFocus'
-    > &
-    Pick<ComponentProps<typeof SliderThumb>, 'onBlur' | 'onFocus'> & {
-        ref?: ComponentProps<typeof SliderThumb>['inputRef'];
-    }) {
+}: Props<Value> & FieldOptions) {
     const { field, control } = fields.splitFieldProps(props);
     const values = value ?? defaultValue ?? min;
     const thumbs = Array.isArray(values) ? values : [values];
@@ -38,6 +50,7 @@ function SliderField<Value extends number | readonly number[] = number>({
                     {...attributes}
                     min={min}
                     value={value}
+                    onValueChange={(value) => onChange?.(value)}
                     defaultValue={defaultValue}
                     className="data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full"
                     style={undefined}
@@ -71,7 +84,7 @@ function SliderField<Value extends number | readonly number[] = number>({
     );
 }
 
-export const Slider = bindField(SliderField, 'slider');
+export const Slider = bindField(SliderField, (props) => props.min ?? 0);
 
 function SliderControl({ className, ...props }: SliderPrimitive.Control.Props) {
     return (

@@ -13,13 +13,16 @@ import { ComponentPreview } from '../../preview.jsx';
 
 ```jsx
 function Example() {
+  const [approved, setApproved] = useState(true);
+
   return (
-    <Checkbox
+    <Field
       name="approved"
       label="Approved"
       description="Mark this order as ready for fulfillment."
-      defaultChecked
-    />
+    >
+      <Checkbox value={approved} onChange={setApproved} />
+    </Field>
   );
 }
 ```
@@ -28,13 +31,6 @@ function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `label` | `string` | - |
-| `description` | `string` | - |
-| `error` | `string` | - |
-| `checked` | `boolean` | - |
-| `defaultChecked` | `boolean` | - |
-| `indeterminate` | `boolean` | - |
-| `onCheckedChange` | `(checked, eventDetails) => void` | - |
-| `name` | `string` | - |
-| `required` | `boolean` | - |
+| `value` | `boolean` | - |
+| `onChange` | `(value: boolean) => void` | - |
 | `disabled` | `boolean` | - |

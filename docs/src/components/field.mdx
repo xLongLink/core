@@ -40,7 +40,8 @@ export default function Quantity({ onSave = () => {} } = {}) {
 | Prop | Type | Default |
 | --- | --- | --- |
 | `name` | `string` | - |
-| `children` | `({ value, onChange, onBlur, ref, name, disabled, id, ...aria }) => ReactNode` | - |
+| `required` | `boolean` | - |
+| `children` | `ReactElement` or `({ value, onChange, onBlur, ref, name, disabled, required, id, ...aria }) => ReactNode` | - |
 | `label` | `string` | - |
 | `description` | `string` | - |
 | `error` | `string` | - |

@@ -1,5 +1,5 @@
 import { FieldFrame } from '../lib/field-layout.js';
-import { bindField } from '../lib/binding.js';
+import { bindField, type FieldOptions } from '../lib/binding.js';
 import * as fields from '../lib/fields.js';
 import { useRef, type ComponentProps } from 'react';
 import { cn } from '../utils.js';
@@ -10,7 +10,13 @@ import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '../lib/input-group.js';
 
 /** Keeps search, keyboard selection, and chips inside a single options-based control. */
-function ComboboxControl<Multiple extends boolean = false>({
+type Props = fields.ChoiceProps &
+    Pick<
+        ComboboxPrimitive.Root.Props<string>,
+        'form' | 'autoComplete' | 'readOnly' | 'disabled' | 'inputRef' | 'inputValue' | 'onInputValueChange'
+    > &
+    Pick<ComponentProps<typeof ComboboxInput>, 'ref' | 'onBlur' | 'onFocus'> & { emptyText?: string };
+function ComboboxControl({
     options,
     placeholder,
     emptyText = 'No results',
@@ -18,30 +24,9 @@ function ComboboxControl<Multiple extends boolean = false>({
     onBlur,
     onFocus,
     ...props
-}: fields.FieldProps &
-    Pick<
-        ComboboxPrimitive.Root.Props<string, Multiple>,
-        | 'name'
-        | 'form'
-        | 'autoComplete'
-        | 'required'
-        | 'readOnly'
-        | 'disabled'
-        | 'multiple'
-        | 'value'
-        | 'defaultValue'
-        | 'onValueChange'
-        | 'inputRef'
-        | 'inputValue'
-        | 'onInputValueChange'
-    > &
-    Pick<ComponentProps<typeof ComboboxInput>, 'ref' | 'onBlur' | 'onFocus'> & {
-        options: readonly fields.FormOption[];
-        placeholder?: string;
-        emptyText?: string;
-    }) {
+}: Props & FieldOptions) {
     const anchor = useRef<HTMLDivElement | null>(null);
-    const { field, control } = fields.splitFieldProps(props);
+    const { field, control } = fields.splitFieldProps(fields.choiceRoot(props));
 
     // Keep the first option authoritative when values repeat.
     const optionsByValue = new Map<string, fields.FormOption>();
@@ -52,7 +37,7 @@ function ComboboxControl<Multiple extends boolean = false>({
     return (
         <FieldFrame field={field} disabled={props.disabled} form={props.form}>
             {(attributes) => (
-                <ComboboxRoot
+                <ComboboxRoot<string, boolean>
                     {...control}
                     items={options.map((option) => option.value)}
                     itemToStringLabel={(value) => optionsByValue.get(value)?.label ?? value}
@@ -116,7 +101,7 @@ function ComboboxControl<Multiple extends boolean = false>({
     );
 }
 
-export const Combobox = bindField(ComboboxControl, 'choice');
+export const Combobox = bindField<Props>(ComboboxControl, fields.initialChoice);
 
 const ComboboxRoot = ComboboxPrimitive.Root;
 

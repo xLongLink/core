@@ -24,7 +24,9 @@ function Example() {
       trigger={<Button variant="outline">Open dialog</Button>}
       footer={<Button type="button" variant="outline" onClick={() => setOpen(false)}>Done</Button>}
     >
-      <Input name="reference" label="Reference" defaultValue="PO-871" />
+      <Field name="reference" label="Reference">
+        <Input defaultValue="PO-871" />
+      </Field>
     </Dialog>
   );
 }

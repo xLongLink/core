@@ -14,16 +14,19 @@ import { ComponentPreview } from '../../preview.jsx';
 ```jsx
 function Example() {
   return (
-    <RadioGroup
+    <Field
       name="plan"
       label="Plan"
       description="Choose a plan for this workspace."
-      defaultValue="team"
-      options={[
-        { value: "solo", label: "Solo" },
-        { value: "team", label: "Team" },
-      ]}
-    />
+    >
+      <RadioGroup
+        defaultValue="team"
+        options={[
+          { value: 'solo', label: 'Solo' },
+          { value: 'team', label: 'Team' }
+        ]}
+      />
+    </Field>
   );
 }
 ```
@@ -32,13 +35,8 @@ function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `label` | `string` | - |
-| `description` | `string` | - |
-| `error` | `string` | - |
 | `options` | `readonly FormOption[]` | - |
-| `name` | `string` | - |
-| `required` | `boolean` | - |
 | `disabled` | `boolean` | - |
 | `value` | `string` | - |
 | `defaultValue` | `string` | - |
-| `onValueChange` | `(value: string, eventDetails) => void` | - |
+| `onChange` | `(value: string) => void` | - |

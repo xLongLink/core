@@ -16,13 +16,13 @@ function Example() {
   const [checked, setChecked] = useState(true);
 
   return (
-    <Switch
+    <Field
       name="notifications"
       label="Email notifications"
       description="Receive an email when an order changes."
-      checked={checked}
-      onCheckedChange={setChecked}
-    />
+    >
+      <Switch value={checked} onChange={setChecked} />
+    </Field>
   );
 }
 ```
@@ -31,12 +31,7 @@ function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `label` | `string` | - |
-| `description` | `string` | - |
-| `error` | `string` | - |
-| `checked` | `boolean` | - |
-| `defaultChecked` | `boolean` | - |
-| `onCheckedChange` | `(checked, eventDetails) => void` | - |
+| `value` | `boolean` | - |
+| `onChange` | `(value: boolean) => void` | - |
 | `size` | `"sm" \| "md"` | `"md"` |
 | `disabled` | `boolean` | - |
-| `name` | `string` | - |

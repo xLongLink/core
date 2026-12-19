@@ -2,6 +2,7 @@ import { act, useState } from 'react';
 import { withMounted } from './render';
 import { it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
+import { Field } from '../src/ui/field';
 import { Input } from '../src/ui/input';
 import { Button } from '../src/ui/button';
 import { Dialog } from '../src/ui/dialog';
@@ -37,7 +38,9 @@ it('closes without submitting and submits from the owned footer', async () => {
                             setOpen(false);
                         }}
                     >
-                        <Input name="reference" label="Reference" defaultValue="PO-871" />
+                        <Field name="reference" label="Reference">
+                            <Input defaultValue="PO-871" />
+                        </Field>
                     </form>
                 </Dialog>
             </>
@@ -106,7 +109,9 @@ it('blocks user dismissal during pending work but permits a caller-controlled su
                     trigger={<Button>Upload</Button>}
                     footer={<Button onClick={() => setOpen(false)}>Finish</Button>}
                 >
-                    <Input label="Filename" defaultValue="report.pdf" />
+                    <Field label="Filename">
+                        <Input defaultValue="report.pdf" />
+                    </Field>
                 </Dialog>
             </>
         );
@@ -151,7 +156,9 @@ it('retains an uncontrolled draft and host activity when the caller cancels Esca
                     if (details.reason === 'escape-key') details.cancel();
                 }}
             >
-                <Input name="draft" label="Draft" defaultValue="Initial" />
+                <Field name="draft" label="Draft">
+                    <Input defaultValue="Initial" />
+                </Field>
             </Dialog>
         </>,
         async (output) => {
@@ -206,7 +213,9 @@ it('reports actual controlled visibility when the caller ignores open and close 
                     trigger={<Button>Edit</Button>}
                     footer={<Button onClick={() => setOpen(false)}>Finish</Button>}
                 >
-                    <Input name="draft" label="Draft" defaultValue="Initial" />
+                    <Field name="draft" label="Draft">
+                        <Input defaultValue="Initial" />
+                    </Field>
                 </Dialog>
             </>
         );

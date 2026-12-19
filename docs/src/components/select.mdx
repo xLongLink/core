@@ -14,16 +14,19 @@ import { ComponentPreview } from '../../preview.jsx';
 ```jsx
 function Example() {
   return (
-    <Select
+    <Field
       name="status"
       label="Status"
       description="Choose the current order status."
-      defaultValue="open"
-      options={[
-        { value: "open", label: "Open" },
-        { value: "closed", label: "Closed" },
-      ]}
-    />
+    >
+      <Select
+        defaultValue="open"
+        options={[
+          { value: 'open', label: 'Open' },
+          { value: 'closed', label: 'Closed' }
+        ]}
+      />
+    </Field>
   );
 }
 ```
@@ -40,16 +43,11 @@ function Example() {
 | `ref` | `Ref<HTMLButtonElement>` | - |
 | `onBlur / onFocus` | `FocusEventHandler<HTMLButtonElement>` | - |
 | `aria-label / aria-labelledby / aria-describedby / aria-invalid` | `ARIA attributes` | - |
-| `label` | `string` | - |
-| `description` | `string` | - |
-| `error` | `string` | - |
 | `options` | `readonly FormOption[]` | - |
 | `placeholder` | `string` | - |
 | `multiple` | `boolean` | `false` |
 | `value` | `string \| readonly string[] \| null` | - |
 | `defaultValue` | `string \| readonly string[] \| null` | - |
-| `onValueChange` | `(value, details) => void` | - |
-| `name` | `string` | - |
-| `required` | `boolean` | - |
+| `onChange` | `(value: string \| string[] \| null) => void` | - |
 | `disabled` | `boolean` | - |
 | `size` | `"default" \| "sm"` | `"default"` |

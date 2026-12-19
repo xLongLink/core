@@ -14,13 +14,13 @@ import { ComponentPreview } from '../../preview.jsx';
 ```jsx
 function Example() {
   return (
-    <Textarea
+    <Field
       name="notes"
       label="Notes"
       description="Instructions for fulfilling this order."
-      rows={4}
-      placeholder="Add order notes"
-    />
+    >
+      <Textarea rows={4} placeholder="Add order notes" />
+    </Field>
   );
 }
 ```
@@ -29,15 +29,10 @@ function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `label` | `string` | - |
-| `description` | `string` | - |
-| `error` | `string` | - |
-| `name` | `string` | - |
 | `rows` | `number` | - |
-| `required` | `boolean` | - |
 | `disabled` | `boolean` | - |
 | `readOnly` | `boolean` | - |
 | `maxLength` | `number` | - |
-| `onChange` | `ChangeEventHandler<HTMLTextAreaElement>` | - |
+| `onChange` | `(value: string) => void` | - |
 | `value` | `string` | - |
 | `defaultValue` | `string` | - |

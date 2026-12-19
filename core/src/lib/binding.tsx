@@ -1,8 +1,12 @@
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
+import { createContext, useContext, useEffect, useRef, type ReactElement, type Ref, type FocusEvent } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
-import { useEffect, useRef, type ReactElement, type Ref, type ChangeEvent, type FocusEvent } from 'react';
+import type { FieldProps } from './fields.js';
 
-/** Object and array controls can receive errors at paths below their registered name. */
+export type FieldOptions = FieldProps & { name?: string; disabled?: boolean; required?: boolean };
+export const FieldContext = createContext<FieldOptions | null>(null);
+
+/** Object and array controls can receive errors below their registered name. */
 export function fieldMessage(error: unknown): string | undefined {
     if (!error || typeof error !== 'object') return;
     if ('message' in error && typeof error.message === 'string') return error.message;
@@ -13,112 +17,63 @@ export function fieldMessage(error: unknown): string | undefined {
     }
 }
 
-type BindingProps = {
-    name?: string;
-    error?: string;
+type ControlProps = {
     disabled?: boolean;
     ref?: Ref<HTMLElement>;
     type?: string;
-    min?: string | number;
-    multiple?: boolean;
-    value?: unknown;
-    checked?: boolean;
     defaultValue?: unknown;
-    defaultChecked?: boolean;
     onBlur?(event: FocusEvent<HTMLElement>): void;
-    onChange?(event: ChangeEvent<HTMLElement>): void;
-    onCheckedChange?(value: boolean, details: unknown): void;
-    onValueChange?(value: unknown, details: unknown): void;
+    onChange?(value: unknown): void;
 };
 
-export function bindField<Props extends BindingProps>(
-    Control: (props: Props) => ReactElement,
-    kind: 'text' | 'checked' | 'choice' | 'slider'
+export function bindField<Props extends ControlProps>(
+    Control: (props: Props & FieldOptions) => ReactElement,
+    initial: (props: Props) => unknown
 ) {
-    function Bound({ name, props }: { name: string; props: Props }) {
-        const file = props.type === 'file';
-        const checked = kind === 'checked' || props.type === 'checkbox';
-        let initial = props.defaultValue;
-        if (checked) initial = props.defaultChecked ?? false;
-        else if (initial === undefined) {
-            if (kind === 'slider') initial = props.min ?? 0;
-            else if (file || kind === 'choice') initial = props.multiple ? [] : null;
-            else initial = '';
-        }
+    function Bound({ props, name }: { props: Props & FieldOptions; name: string }) {
         const { field, fieldState } = useController<Record<string, unknown>>({
             name,
             disabled: props.disabled,
-            defaultValue: initial
+            defaultValue: props.defaultValue ?? initial(props),
+            rules: { required: props.required }
         });
         const element = useRef<HTMLElement>(null);
         const ref = useMergedRefs(props.ref, field.ref, element);
         useEffect(() => {
             if (
-                file &&
+                props.type === 'file' &&
                 element.current instanceof HTMLInputElement &&
                 (field.value == null || (Array.isArray(field.value) && !field.value.length))
-            )
+            ) {
                 element.current.value = '';
-        }, [file, field.value]);
-
-        const binding = {
-            ...props,
-            ref,
-            error: props.error ?? fieldMessage(fieldState.error),
-            onBlur(event: FocusEvent<HTMLElement>) {
-                props.onBlur?.(event);
-                field.onBlur();
             }
-        };
-        if (kind === 'text') {
-            return (
-                <Control
-                    {...binding}
-                    defaultValue={undefined}
-                    defaultChecked={undefined}
-                    value={file || checked ? props.value : (field.value ?? '')}
-                    checked={checked ? !!field.value : undefined}
-                    onChange={(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-                        props.onChange?.(event);
-                        if (file && event.target instanceof HTMLInputElement) {
-                            const files = Array.from(event.target.files ?? []);
-                            field.onChange(props.multiple ? files : (files[0] ?? null));
-                        } else field.onChange(event);
-                    }}
-                />
-            );
-        }
-        if (kind === 'checked') {
-            return (
-                <Control
-                    {...binding}
-                    defaultChecked={undefined}
-                    checked={!!field.value}
-                    onCheckedChange={(value: boolean, details: { isCanceled: boolean }) => {
-                        props.onCheckedChange?.(value, details);
-                        if (!details.isCanceled) field.onChange(value);
-                    }}
-                />
-            );
-        }
+        }, [props.type, field.value]);
         return (
             <Control
-                {...binding}
+                {...props}
+                ref={ref}
+                disabled={field.disabled ?? props.disabled}
+                error={props.error ?? fieldMessage(fieldState.error)}
+                aria-invalid={fieldState.invalid || props['aria-invalid']}
                 defaultValue={undefined}
-                value={field.value === undefined ? initial : field.value}
-                onValueChange={(value: unknown, details: { isCanceled: boolean }) => {
-                    props.onValueChange?.(value, details);
-                    if (!details.isCanceled) field.onChange(value);
+                value={field.value}
+                onBlur={(event: FocusEvent<HTMLElement>) => {
+                    props.onBlur?.(event);
+                    field.onBlur();
+                }}
+                onChange={(value: unknown) => {
+                    field.onChange({ target: { value } });
+                    props.onChange?.(value);
                 }}
             />
         );
     }
 
     return function FormControl(props: Props) {
+        const context = useContext(FieldContext);
         const form = useFormContext();
-        const controlled =
-            kind === 'checked' || props.type === 'checkbox' ? props.checked !== undefined : props.value !== undefined;
-        if (!form || !props.name || controlled) return <Control {...props} />;
-        return <Bound name={props.name} props={props} />;
+        const control = { ...props, ...context, disabled: context?.disabled || props.disabled };
+        if (!form || !context?.name) return <Control {...control} />;
+        return <Bound name={context.name} props={control} />;
     };
 }

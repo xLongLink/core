@@ -27,7 +27,9 @@ export default function OrderStatus({ onSave = () => {} } = {}) {
     <Box width={320} maxWidth="100%">
       <Form form={form} onSubmit={form.handleSubmit(onSave)}>
         <Stack gap={3}>
-          <Select name="status" label="Status" options={statusOptions} />
+          <Field name="status" label="Status">
+            <Select options={statusOptions} />
+          </Field>
           <Stack direction="horizontal" gap={2}>
             <Button type="submit">Save</Button>
             <Button type="reset" variant="outline" disabled={!isDirty || isSubmitting}>

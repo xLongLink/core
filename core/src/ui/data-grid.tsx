@@ -186,8 +186,8 @@ function RowsGrid<Data extends object>({
                     aria-label="Search rows"
                     placeholder="Search"
                     value={search}
-                    onChange={(event) => {
-                        setSearch(event.currentTarget.value);
+                    onChange={(value) => {
+                        setSearch(value);
                         table.setPageIndex(0);
                     }}
                 />
