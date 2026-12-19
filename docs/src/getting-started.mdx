@@ -7,22 +7,23 @@ updated: '2026-12-19'
 
 import { Sketch, Stroke, Hatch } from '@xlonglink/core/react';
 
-## Introduction
+## Install Core
 
 ```sh
 bun add @xlonglink/core
 ```
 
-For maps or PDF previews, install the matching worker dependency:
+## Import styles
 
-```sh
-bun add maplibre-gl@6.22.0
-bun add pdfjs-dist@6.5.438
+Import the stylesheet once in your React entry file.
+
+```js
+import '@xlonglink/core/styles.css';
 ```
 
-## Design philosophy
+## Compose your first interface
 
-[shadcn/ui](https://ui.shadcn.com/) · [Astryx at Meta](https://astryx.atmeta.com/docs/principles)
+Place a [Select](/components/select) and a [Button](/components/button) in a horizontal [Stack](/components/stack).
 
 <Sketch
     viewBox="0 0 560 198"
@@ -49,17 +50,47 @@ bun add pdfjs-dist@6.5.438
     <Stroke color="amber" d="M261 78V62H541V78M261 122V138H541V122" />
 </Sketch>
 
-## How it works
+```jsx
+import { useState } from 'react';
+import { Button, Select, Stack } from '@xlonglink/core';
 
-[Stack](/components/stack) · [Select](/components/select) · [Button](/components/button)
+export function OrderFilter() {
+  const [status, setStatus] = useState(null);
 
-## Apply a shadcn theme
+  return (
+    <Stack direction="horizontal" gap={2}>
+      <Select
+        aria-label="Status"
+        placeholder="Status"
+        value={status}
+        onChange={setStatus}
+        options={[
+          { value: 'open', label: 'Open' },
+          { value: 'closed', label: 'Closed' }
+        ]}
+      />
+      <Button onClick={() => setStatus(null)}>Reset</Button>
+    </Stack>
+  );
+}
+```
 
-[shadcn/ui theming](https://ui.shadcn.com/docs/theming)
+## Install optional dependencies
+
+Install only the worker dependencies you need.
+
+```sh
+# Maps
+bun add maplibre-gl@6.22.0
+# PDF previews
+bun add pdfjs-dist@6.5.438
+```
+
+## Customize the theme
+
+Override [shadcn/ui theme tokens](https://ui.shadcn.com/docs/theming) in your CSS after the Core stylesheet.
 
 ```css
-@import '@xlonglink/core/styles.css';
-
 :root {
   --primary: oklch(0.42 0.12 160);
   --primary-foreground: white;

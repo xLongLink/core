@@ -15,10 +15,6 @@ export const sketch = (
   </>
 );
 
-<Preview title={frontmatter.title}>
-  <Example />
-</Preview>
-
 ## Example
 
 ```jsx live
@@ -58,17 +54,8 @@ export function Example() {
 }
 ```
 
+import ChartProperties from '../../app/chart-properties.mdx';
+
 ## Properties
 
-| Prop | Type | Default |
-| --- | --- | --- |
-| `xTickFormatter` | `(value: string \| number) => string` | - |
-| `yTickFormatter` | `(value: number) => string` | - |
-| `padding` | `number` | - |
-| `data` | `readonly Row[]` | - |
-| `xKey` | `keyof Row` | - |
-| `axes` | `boolean` | `false` |
-| `series` | `readonly ChartSeries<Row>[]` | - |
-| `legend` | `boolean` | `false` |
-| `tooltip` | `boolean` | `false` |
-| `aria-label` | `string` | - |
+<ChartProperties />

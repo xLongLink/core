@@ -15,10 +15,6 @@ export const sketch = (
   </>
 );
 
-<Preview title={frontmatter.title}>
-  <Example />
-</Preview>
-
 ## Example
 
 ```jsx live
@@ -48,23 +44,33 @@ export const Example = function Files() {
 
 ### DataGrid
 
+Pass either `data` or `table`. Do not pass `columns` with `table`.
+
+#### Local data
+
+Pass `data` to let DataGrid manage the table. Omit `columns` to infer them from the first row.
+
 | Prop | Type | Default |
 | --- | --- | --- |
 | `data` | `T[]` | - |
-| `columns` | `DataGridColumn<T>[]` | - |
+| `columns` | `readonly DataGridColumn<T>[]` | - |
 | `searchable` | `boolean` | `false` |
 | `sortable` | `boolean` | `false` |
 | `pageSize` | `number` | `10` |
 | `selectable` | `boolean \| "single" \| "multiple"` | `false` |
 | `rowKey` | `keyof T` | `"id"` |
 | `onSelectionChange` | `(rows: T[]) => void` | - |
+
+#### Controlled table
+
+Create the table with [useTable](/hooks/use-table). Configure its data, columns and pagination there.
+
+| Prop | Type | Default |
+| --- | --- | --- |
 | `table` | `ReactTable<DataGridFeatures, T>` | - |
-| `emptyMessage` | `ReactNode` | - |
 | `children` | `ReactNode` | - |
-| `isLoading` | `boolean` | `false` |
 | `loadingMode` | `"skeleton" \| "spinner"` | `"skeleton"` |
 | `loadingMessage` | `ReactNode` | - |
-| `onRowClick` | `(row: T) => void` | - |
 | `onCellsChange` | `(details: DataGridCellsChangeDetails<T>) => void` | - |
 | `onCellEditRequest` | `(request: DataGridCellEditRequest<T>) => void` | - |
 | `onCellSelectionChange` | `(snapshot: DataGridCellSelectionSnapshot) => void` | - |
@@ -84,6 +90,14 @@ export const Example = function Files() {
 | `tableLayout.cellFillHandleVariant` | `"dot" \| "ring" \| "square"` | `"dot"` |
 | `i18n` | `{ labels?: Partial<DataGridI18nLabels> }` | - |
 | `tableLayout` | `DataGridProps<F, T>["tableLayout"]` | - |
+
+#### Shared properties
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `emptyMessage` | `ReactNode` | - |
+| `isLoading` | `boolean` | `false` |
+| `onRowClick` | `(row: T) => void` | - |
 
 ### DataGridColumnMeta
 

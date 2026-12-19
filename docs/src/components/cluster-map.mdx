@@ -14,10 +14,6 @@ export const sketch = (
   </>
 );
 
-<Preview title={frontmatter.title}>
-  <Example />
-</Preview>
-
 ## Example
 
 ```jsx live
@@ -59,6 +55,8 @@ export function Example() {
 }
 ```
 
+import MapProperties from '../../app/map-properties.mdx';
+
 ## Properties
 
 | Prop | Type | Default |
@@ -66,12 +64,5 @@ export function Example() {
 | `data` | `readonly MapMarker[]` | - |
 | `onSelect` | `(marker: MapMarker) => void` | - |
 | `radius` | `number` | `50` |
-| `center` | `[number, number]` | `[0,20]` |
-| `zoom` | `number` | `2` |
-| `controls` | `boolean \| MapControlsOptions` | `true` |
-| `interactive` | `boolean` | `true` |
-| `blank` | `boolean` | `false` |
-| `projection` | `"mercator" \| "globe"` | `"mercator"` |
-| `viewport` | `Partial<MapViewport>` | - |
-| `onViewportChange` | `(viewport: MapViewport) => void` | - |
-| `aria-label` | `string` | `"Map"` |
+
+<MapProperties />
