@@ -16,7 +16,7 @@
         --header-height: 80px;
         background: var(--background);
         color: var(--foreground);
-        font: 400 16px/1.6 var(--longlink-sans);
+        font: 400 16px/1.6 var(--font-sans, var(--longlink-sans));
         min-height: 100dvh;
         isolation: isolate;
         position: relative;
@@ -145,7 +145,7 @@
         }
         .section-name {
             color: var(--foreground);
-            font: 500 12px/20px var(--longlink-sans);
+            font: 500 12px/20px var(--font-sans, var(--longlink-sans));
         }
         h2 {
             font-size: 32px;
@@ -166,7 +166,7 @@
             border-radius: 10px;
             background: var(--muted);
             color: var(--foreground);
-            font: 400 16px/1.6 var(--longlink-sans);
+            font: 400 16px/1.6 var(--font-sans, var(--longlink-sans));
             font-variant-numeric: tabular-nums;
         }
         thead,
@@ -221,7 +221,7 @@
             clip-path: polygon(0 45%, 34% 0, 100% 38%, 100% 70%, 34% 92%, 0 75%);
         }
         code {
-            font: 400 15px/24px var(--longlink-mono);
+            font: 400 15px/24px var(--font-mono, var(--longlink-mono));
         }
         :not(pre) > code {
             background: var(--muted);
@@ -318,7 +318,7 @@
         .guide-card > svg text {
             fill: currentColor;
             stroke: none;
-            font: 500 14px var(--longlink-mono);
+            font: 500 14px var(--font-mono, var(--longlink-mono));
         }
         @media (prefers-reduced-motion: no-preference) {
             .guide-card {

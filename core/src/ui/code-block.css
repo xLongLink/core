@@ -40,7 +40,7 @@
             color: var(--primary);
         }
         pre {
-            font-family: var(--longlink-mono);
+            font-family: var(--font-mono, var(--longlink-mono));
             margin: 0;
             overflow: auto;
             padding: 16px;

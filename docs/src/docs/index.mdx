@@ -87,7 +87,8 @@ See [Documentation features](/docs/features) for rendered examples and their Mar
 
 ## Theme
 
-The stylesheet sets global LongLink defaults for `--background`, `--foreground`, `--muted`, `--muted-foreground`, `--border`, `--card` and `--primary`. Override these variables in your app’s CSS. Use `color-scheme` or the `.dark` class for dark mode.
+The documentation stylesheet shares [theme variables](/getting-started#apply-a-shadcn-theme) such as `--background`, `--foreground`, `--muted`, `--border` and `--primary`.
+Override them after `@xlonglink/core/docs/styles.css`. Set `.dark` on `<html>` to apply your dark palette.
 
 Pass a theme switcher to `actions`. To customize the header, use `renderHeader` and include the controls it receives.
 

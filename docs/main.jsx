@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { MDXProvider } from '@mdx-js/react';
 import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router';
 import { createRoot } from 'react-dom/client';
@@ -46,9 +46,10 @@ function App() {
     const { pathname } = location;
     const guide = routes.find((item) => item.url === pathname);
     const [theme, setTheme] = useState(initialTheme);
-    useEffect(() => {
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme;
+    useLayoutEffect(() => {
+        const classes = document.documentElement.classList;
+        classes.toggle('dark', theme === 'dark');
+        classes.toggle('light', theme === 'light');
     }, [theme]);
     const next = theme === 'dark' ? 'light' : 'dark';
 
@@ -71,33 +72,30 @@ function App() {
         logo: <Logo size={28} aria-hidden />,
         github,
         actions,
-        className: theme,
         link: Link
     };
     return (
-        <div data-theme={theme}>
-            <Routes location={location}>
-                <Route path="/" element={<LandingPage {...layout} />} />
-                <Route
-                    element={
-                        <DocsLayout
-                            {...layout}
-                            navigation={navigationFor(guide)}
-                            currentPath={pathname}
-                            updated={guide?.updated}
-                            edit={guide?.source && editPage(guide.source)}
-                        >
-                            <Outlet />
-                        </DocsLayout>
-                    }
-                >
-                    {routes.map(({ url, element }) => (
-                        <Route key={url} path={url} element={element} />
-                    ))}
-                    <Route path="*" element={<h1>Page not found</h1>} />
-                </Route>
-            </Routes>
-        </div>
+        <Routes location={location}>
+            <Route path="/" element={<LandingPage {...layout} />} />
+            <Route
+                element={
+                    <DocsLayout
+                        {...layout}
+                        navigation={navigationFor(guide)}
+                        currentPath={pathname}
+                        updated={guide?.updated}
+                        edit={guide?.source && editPage(guide.source)}
+                    >
+                        <Outlet />
+                    </DocsLayout>
+                }
+            >
+                {routes.map(({ url, element }) => (
+                    <Route key={url} path={url} element={element} />
+                ))}
+                <Route path="*" element={<h1>Page not found</h1>} />
+            </Route>
+        </Routes>
     );
 }
 

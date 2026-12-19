@@ -48,11 +48,11 @@
         --invert-foreground: var(--background);
     }
 
-    :where(.dark) {
-        color-scheme: dark;
-    }
-    :where(.light) {
+    :where(.light, [data-theme='light']) {
         color-scheme: light;
+    }
+    :where(.dark, [data-theme='dark']:not(.light)) {
+        color-scheme: dark;
     }
 }
 

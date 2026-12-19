@@ -48,6 +48,8 @@ export function FormActions() {
 
 Core owns styling and interaction defaults. Use layout components for spacing
 and alignment. Connect your data and event handlers through props.
+To [apply a shadcn theme](docs/src/getting-started.mdx#apply-a-shadcn-theme),
+define its `:root` and `.dark` variables after the Core stylesheet.
 
 ### Upgrade to 0.9
 

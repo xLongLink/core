@@ -37,7 +37,14 @@ export function Frame({
                     )}
                 </FrameHeader>
             )}
-            <FramePanel className={padding === 'none' ? 'p-0' : undefined}>{children}</FramePanel>
+            <FramePanel
+                className={cn(
+                    props.variant === 'inverse' ? 'text-foreground' : 'text-card-foreground',
+                    padding === 'none' && 'p-0'
+                )}
+            >
+                {children}
+            </FramePanel>
             {footer != null && <FrameFooter>{footer}</FrameFooter>}
         </FrameRoot>
     );
@@ -52,17 +59,11 @@ export function Frame({
 const frameVariants = cva(
     [
         'relative flex flex-col bg-muted/50 gap-(--frame-gap) px-(--frame-px) py-(--frame-py) rounded-(--frame-radius)',
-        // Each rung is the radius that style's own shadcn Card resolves through, so
-        // a FrameRoot and a Card side by side agree. lyra/sera are 0px, NOT
-        // var(--radius-none): no such token exists, and it only reached 0 by being
-        // invalid, which also left --frame-radius empty for anything reading it.
-        '[--frame-radius:var(--radius-xl)]',
+        '[--frame-radius:--theme(--radius-xl)]',
         '[--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-header-gap:0rem] [--frame-panel-footer-gap:--spacing(1)]',
         '[--frame-panel-px-adjust:0px] [--frame-panel-py-adjust:0px] [--frame-panel-header-px-adjust:0px] [--frame-panel-header-py-adjust:0px] [--frame-panel-footer-px-adjust:0px] [--frame-panel-footer-py-adjust:0px]',
         '[--frame-panel-px:calc(var(--frame-panel-px-base)+var(--frame-panel-px-adjust))] [--frame-panel-py:calc(var(--frame-panel-py-base)+var(--frame-panel-py-adjust))] [--frame-panel-header-px:calc(var(--frame-panel-header-px-base)+var(--frame-panel-header-px-adjust))] [--frame-panel-header-py:calc(var(--frame-panel-header-py-base)+var(--frame-panel-header-py-adjust))] [--frame-panel-footer-px:calc(var(--frame-panel-footer-px-base)+var(--frame-panel-footer-px-adjust))] [--frame-panel-footer-py:calc(var(--frame-panel-footer-py-base)+var(--frame-panel-footer-py-adjust))]',
-        // Luma alone re-times the frame: wider gap and padding, roomier bars.
-        '',
-        '[--frame-panel-bg:var(--color-card)] [--frame-panel-border-color:var(--color-border)] [--frame-border-color:var(--color-border)]',
+        '[--frame-panel-bg:var(--card)] [--frame-panel-border-color:var(--border)] [--frame-border-color:var(--border)]',
         // Concentric: the panel nests inside the frame's corner rather than copying
         // it. It is inset by the 1px border plus --frame-px, so subtracting exactly
         // that keeps the two arcs parallel. `ghost` drops the border term (no
@@ -74,7 +75,7 @@ const frameVariants = cva(
             variant: {
                 default: 'border border-[var(--frame-border-color)] bg-clip-padding',
                 inverse:
-                    '[--frame-panel-bg:color-mix(in_oklch,var(--color-muted)_40%,transparent)] border border-[var(--frame-border-color)] bg-background bg-clip-padding',
+                    '[--frame-panel-bg:color-mix(in_oklch,var(--muted)_40%,transparent)] border border-[var(--frame-border-color)] bg-background bg-clip-padding',
                 ghost: '[--frame-panel-radius:calc(var(--frame-radius)-var(--frame-px))]'
             },
             // Bars read as chrome, not a second content block: py runs 0.5/1.5/2/2.5

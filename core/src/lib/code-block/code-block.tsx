@@ -135,7 +135,7 @@ function useCodeBlockConfig(part: string): CodeBlockConfigValue & { code: string
    rung is a style someone forgot. The parity suite enforces all-eight-or-one. */
 const ROOT_GHOST_CLASS = '[--code-block-bg:transparent]';
 
-const ROOT_RADIUS_CLASS = '[--code-block-radius:var(--radius-lg)]';
+const ROOT_RADIUS_CLASS = '[--code-block-radius:var(--radius)]';
 
 /*
  * Colour vars use the BASE theme tokens (--card, --primary, ...), never the

@@ -27,7 +27,7 @@ import { cn } from '../utils.js';
 const iconTileVariants = cva(
     [
         'relative inline-flex shrink-0 items-center justify-center align-middle',
-        'size-(--icon-tile-size) rounded-[var(--icon-tile-radius,min(var(--radius-md),calc(var(--icon-tile-size)/3)))]',
+        'size-(--icon-tile-size) rounded-(--icon-tile-radius)',
         '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-(--icon-tile-icon-size)'
     ],
     {
@@ -46,7 +46,7 @@ const iconTileVariants = cva(
                 soft: [
                     'isolate p-(--icon-tile-inset) text-primary bg-current/10',
                     'after:absolute after:-z-10 after:inset-(--icon-tile-inset)',
-                    'after:rounded-[calc(var(--icon-tile-radius,min(var(--radius-md),calc(var(--icon-tile-size)/3)))-var(--icon-tile-inset))]',
+                    'after:rounded-[calc(var(--icon-tile-radius)-var(--icon-tile-inset))]',
                     'after:border after:border-current/20 after:bg-current/5'
                 ],
                 /** Filled tone with a contrasting glyph. Retint with `bg-*` + a text color. */
@@ -55,7 +55,7 @@ const iconTileVariants = cva(
                 frame: [
                     'isolate border border-border bg-muted/50 p-(--icon-tile-inset)',
                     'after:absolute after:-z-10 after:inset-(--icon-tile-inset)',
-                    'after:rounded-[calc(var(--icon-tile-radius,min(var(--radius-md),calc(var(--icon-tile-size)/3)))-var(--icon-tile-inset))]',
+                    'after:rounded-[calc(var(--icon-tile-radius)-var(--icon-tile-inset))]',
                     'after:border after:border-border after:bg-card after:shadow-xs'
                 ]
             },
@@ -68,21 +68,10 @@ const iconTileVariants = cva(
                 xl: '[--icon-tile-size:--spacing(14)] [--icon-tile-icon-size:--spacing(7)] [--icon-tile-inset:--spacing(1)]'
             },
             /**
-             * `default`: active style radius. `full`: circular.
-             * No bare rung beside the ladder: the registry transform writes the
-             * installed style's rung bare, and a second bare rung would leave class
-             * order to pick the winner. The no-style fallback lives in the var()
-             * that reads the radius instead.
-             *
-             * Each style token is clamped to a fraction of the tile. A flat radius
-             * is a circle once it reaches half the box, so the soft styles used to
-             * render `xs` (24px) and `sm` (32px) as plain circles and swallow the
-             * `full` variant's meaning. Clamping keeps one corner ratio at every
-             * size instead, so a tile still reads as the same shape when it scales.
-             * Luma and Rhea take the gentler quarter ratio; Maia stays at a third.
+             * Clamp the radius so only `full` turns small tiles into circles.
              */
             radius: {
-                default: '[--icon-tile-radius:min(var(--radius-md),calc(var(--icon-tile-size)/3))]',
+                default: '[--icon-tile-radius:min(--theme(--radius-md),calc(var(--icon-tile-size)/3))]',
                 full: '[--icon-tile-radius:calc(infinity*1px)]'
             }
         },

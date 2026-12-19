@@ -3,12 +3,12 @@
 @source "../../dist/lib/**/*.js";
 
 @custom-variant dark {
-    @scope ([data-theme='dark']) to ([data-theme]) {
+    @scope (.dark, [data-theme='dark']:not(.light)) to (.dark, .light, [data-theme]) {
         @slot;
     }
 
     @media (prefers-color-scheme: dark) {
-        @scope (html:not([data-theme]), [data-theme='system']) to ([data-theme]) {
+        @scope (html:not(.light, .dark, [data-theme]), [data-theme='system']:not(.light, .dark)) to (.dark, .light, [data-theme]) {
             @slot;
         }
     }
@@ -58,6 +58,7 @@
     --color-invert-foreground: var(--invert-foreground);
     --color-focus: var(--ring);
     --color-focus-foreground: var(--foreground);
+    --radius-xs: calc(var(--radius) * 0.4);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -65,25 +66,16 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
-    --font-sans: var(--longlink-sans);
-    --font-mono: var(--longlink-mono);
     --font-handwritten: var(--longlink-handwriting);
 }
 
+@theme {
+    --font-sans: var(--longlink-sans);
+    --font-mono: var(--longlink-mono);
+}
+
 @layer theme {
-    :root {
-        color-scheme: light dark;
-    }
-
-    [data-theme='light'] {
-        color-scheme: light;
-    }
-
-    [data-theme='dark'] {
-        color-scheme: dark;
-    }
-
-    [data-theme='system'] {
+    :where(:root:not(.light, .dark, [data-theme]), [data-theme='system']:not(.light, .dark)) {
         color-scheme: light dark;
     }
 }

@@ -43,3 +43,35 @@ Give each component one job. Combine them to build something more useful.
 ## How it works
 
 [Stack](/components/stack) places the [Select](/components/select) and [Button](/components/button) side by side. Core handles spacing, focus and keyboard navigation. Your app decides which orders to show when someone chooses a status or resets the filter.
+
+## Apply a shadcn theme
+
+Import `@xlonglink/core/styles.css` once in your React app. It includes the compiled Tailwind utilities and LongLink defaults.
+Copy the `:root` and `.dark` variables from a [shadcn theme](https://ui.shadcn.com/docs/theming) into your global CSS after the import.
+You can also override just a few tokens:
+
+```css
+@import '@xlonglink/core/styles.css';
+
+:root {
+    --primary: oklch(0.42 0.12 160);
+    --primary-foreground: white;
+    --ring: var(--primary);
+    --radius: 0.375rem;
+}
+
+.dark {
+    --primary: oklch(0.83 0.14 160);
+    --primary-foreground: oklch(0.2 0.03 160);
+}
+```
+
+Use complete CSS colors such as `oklch(...)` or hex. Set each surface and its foreground together for contrast.
+For example, `Button` and `Badge` share the primary pair. `Card` uses `--card` and `--card-foreground`.
+Set `--font-sans` and `--font-mono` to change the interface and code fonts.
+
+Set `class="dark"` or `class="light"` on `<html>` so menus and dialogs share the page theme.
+Without an explicit mode, LongLink follows the system preference. If your palette uses `.dark`, your app must apply that class for dark mode.
+The `data-theme` values `light`, `dark` and `system` still work with LongLink defaults.
+
+For Solution Views, set the theme in the host. Keep CSS and imports out of each View.
