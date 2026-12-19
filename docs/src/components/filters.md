@@ -10,7 +10,7 @@ Let users build filters and keep the query state in the parent component.
 
 ```jsx
 export default function Example() {
-  return <Filters id="inventory" fields={[{ id: 'city', label: 'City' }]} />;
+  return <Filters fields={[{ id: 'city', label: 'City' }]} />;
 }
 ```
 
@@ -20,11 +20,10 @@ export default function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `id` | `string` | - |
 | `fields` | `FilterField[]` | - |
 | `query` | `FilterQuery` | - |
 | `defaultQuery` | `FilterQuery` | - |
-| `onQueryChange` | `(query: FilterQuery, details: FilterChangeDetails \| { reason: 'restore'; rule: null; field: null }) => void` | - |
+| `onQueryChange` | `(query: FilterQuery, details: FilterChangeDetails) => void` | - |
 | `onBeforeQueryChange` | `(query: FilterQuery, details: FilterChangeDetails) => boolean \| void` | - |
 | `labels` | `Partial<FilterLabels>` | - |
 | `operatorLabels` | `FilterOperatorLabels` | - |

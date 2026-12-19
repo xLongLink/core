@@ -4,7 +4,6 @@ import { expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { useConfirm } from '../src/hooks/use-confirm';
 import { ConfirmationProvider } from '../src/ui/confirmation';
-import { DialogActivityContext } from '../src/runtime/view-capabilities';
 
 it('keeps keyboard focus usable during a pending destructive confirmation and restores the opener', async () => {
     let finish!: () => void;
@@ -35,11 +34,11 @@ it('keeps keyboard focus usable during a pending destructive confirmation and re
     }
 
     await withMounted(
-        <DialogActivityContext value={activity}>
-            <ConfirmationProvider>
+        <>
+            <ConfirmationProvider onVisibilityChange={activity}>
                 <Probe />
             </ConfirmationProvider>
-        </DialogActivityContext>,
+        </>,
         async (output) => {
             const events = userEvent.setup();
             const trigger = output.querySelector('button');

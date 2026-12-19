@@ -9,11 +9,11 @@ Preview an image, PDF, text file, audio clip, or video. Set `title` to identify 
 ## Example
 
 ```jsx
-function Example() {
+function Example({ file }) {
   return (
     <Dialog title="Report" size="full" trigger={<Button>Open report</Button>}>
       <Box width="100%" height="100%">
-        <FileViewer src="/api/reports/latest" title="report.pdf" fit="page" />
+        <FileViewer file={file} title="report.pdf" fit="page" />
       </Box>
     </Dialog>
   );
@@ -24,5 +24,7 @@ function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `src` | `string` | - |
+| `file` | `Blob` | - |
+| `error` | `Error` | - |
+| `fit` | `"width" \| "page"` | `"width"` |
 | `title` | `string` | - |

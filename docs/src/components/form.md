@@ -9,20 +9,20 @@ Bind named controls to `useForm` to validate, submit, and reset their values. Us
 ## Example
 
 ```jsx
+import { useForm } from 'react-hook-form';
+
 const statusOptions = [
   { value: 'open', label: 'Open' },
   { value: 'closed', label: 'Closed' }
 ];
 
-const schema = z.object({ status: z.enum(['open', 'closed']) });
-
-export default function OrderStatus() {
-  const form = useForm('/api/orders', { schema, defaultValues: { status: 'open' } });
+export default function OrderStatus({ onSave }) {
+  const form = useForm({ defaultValues: { status: 'open' } });
   const { errors, isDirty, isSubmitting, isSubmitSuccessful } = form.formState;
 
   return (
     <Box width={320} maxWidth="100%">
-      <Form form={form}>
+      <Form form={form} onSubmit={form.handleSubmit(onSave)}>
         <Stack gap={3}>
           <Select name="status" label="Status" options={statusOptions} />
           <Stack direction="horizontal" gap={2}>

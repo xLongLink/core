@@ -3,7 +3,6 @@ import { it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { Menu } from '../src/ui/menu';
 import { act, useEffect, useState, type FormEvent } from 'react';
-import { MenuNavigationContext } from '../src/runtime/view-capabilities';
 
 it('mounts only selected content and responds to both user selection and an external fragment change', async () => {
     const loaded: string[] = [];
@@ -38,11 +37,14 @@ it('mounts only selected content and responds to both user selection and an exte
         const [hash, setHash] = useState('');
 
         return (
-            <MenuNavigationContext value={{ hash, select: (id) => setHash(`#${id}`) }}>
+            <>
+                {' '}
                 <button type="button" onClick={() => setHash('#unknown')}>
                     Unknown fragment
                 </button>
                 <Menu
+                    value={hash.slice(1)}
+                    onValueChange={(id) => setHash(`#${id}`)}
                     sections={[
                         {
                             title: 'Workspace',
@@ -53,7 +55,7 @@ it('mounts only selected content and responds to both user selection and an exte
                         }
                     ]}
                 />
-            </MenuNavigationContext>
+            </>
         );
     }
 
@@ -82,25 +84,23 @@ it('retains the draft when expanding navigation and keeps it expanded during edi
     const user = userEvent.setup();
 
     await withMounted(
-        <MenuNavigationContext value={{ hash: '', select: () => {} }}>
-            <Menu
-                sections={[
-                    {
-                        title: 'Workspace',
-                        isHeaderHidden: true,
-                        entries: [
-                            { kind: 'item', label: 'Orders', content: <input aria-label="Order draft" /> },
-                            {
-                                kind: 'subsection',
-                                label: 'Advanced',
-                                icon: 'database',
-                                items: [{ label: 'Billing', content: 'Billing settings' }]
-                            }
-                        ]
-                    }
-                ]}
-            />
-        </MenuNavigationContext>,
+        <Menu
+            sections={[
+                {
+                    title: 'Workspace',
+                    isHeaderHidden: true,
+                    entries: [
+                        { kind: 'item', label: 'Orders', content: <input aria-label="Order draft" /> },
+                        {
+                            kind: 'subsection',
+                            label: 'Advanced',
+                            icon: 'database',
+                            items: [{ label: 'Billing', content: 'Billing settings' }]
+                        }
+                    ]
+                }
+            ]}
+        />,
         async (output) => {
             const input = output.querySelector<HTMLInputElement>('input');
             const trigger = output.querySelector<HTMLButtonElement>('button');
@@ -129,22 +129,22 @@ it('supports keyboard disclosure without submitting and leaves modified or cance
 
     await withMounted(
         <form onSubmit={submit}>
-            <MenuNavigationContext value={{ hash: '#billing', select }}>
-                <Menu
-                    sections={[
-                        {
-                            title: 'Workspace',
-                            entries: [
-                                {
-                                    kind: 'subsection',
-                                    label: 'Advanced',
-                                    items: [{ label: 'Billing', content: 'Billing settings' }]
-                                }
-                            ]
-                        }
-                    ]}
-                />
-            </MenuNavigationContext>
+            <Menu
+                value="billing"
+                onValueChange={select}
+                sections={[
+                    {
+                        title: 'Workspace',
+                        entries: [
+                            {
+                                kind: 'subsection',
+                                label: 'Advanced',
+                                items: [{ label: 'Billing', content: 'Billing settings' }]
+                            }
+                        ]
+                    }
+                ]}
+            />
         </form>,
         async (output) => {
             const trigger = output.querySelector('button');
@@ -179,23 +179,23 @@ it('preserves punctuation-derived fragments when selecting nested items', async 
     const select = vi.fn();
 
     await withMounted(
-        <MenuNavigationContext value={{ hash: '#tax-fees-2026', select }}>
-            <Menu
-                sections={[
-                    {
-                        title: 'Workspace',
-                        entries: [
-                            {
-                                kind: 'subsection',
-                                label: 'Finance',
-                                items: [{ label: '  Tax & fees (2026)!  ', content: <p>Tax settings</p> }]
-                            },
-                            { kind: 'item', label: 'Later', content: <p>Later settings</p> }
-                        ]
-                    }
-                ]}
-            />
-        </MenuNavigationContext>,
+        <Menu
+            value="tax-fees-2026"
+            onValueChange={select}
+            sections={[
+                {
+                    title: 'Workspace',
+                    entries: [
+                        {
+                            kind: 'subsection',
+                            label: 'Finance',
+                            items: [{ label: '  Tax & fees (2026)!  ', content: <p>Tax settings</p> }]
+                        },
+                        { kind: 'item', label: 'Later', content: <p>Later settings</p> }
+                    ]
+                }
+            ]}
+        />,
         async (output) => {
             const link = output.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
 

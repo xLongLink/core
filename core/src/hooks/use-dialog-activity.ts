@@ -1,8 +1,6 @@
-import { useContext, useEffect } from 'react';
-import { DialogActivityContext } from '../runtime/view-capabilities.js';
+import { useEffect } from 'react';
 
-export function useDialogActivity(open: boolean) {
-    const activity = useContext(DialogActivityContext);
+export function useDialogActivity(open: boolean, activity?: (open: boolean) => void) {
     useEffect(() => {
         if (!open || !activity) return;
         activity(true);

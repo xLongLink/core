@@ -45,6 +45,8 @@ function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
+| `value` | `string` | - |
+| `onValueChange` | `(value: string) => void` | - |
 | `sections` | `readonly MenuSection[]` | - |
 | `gap` | `number` | `3` |
 | `sections[].entries` | `readonly MenuEntry[]` | - |

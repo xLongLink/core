@@ -1,5 +1,4 @@
 import { CircleX } from 'lucide-react';
-import { ReportedError } from '../runtime/reported.js';
 import { Button } from '../lib/native-button.js';
 import { useDialogActivity } from '../hooks/use-dialog-activity.js';
 import { Alert, AlertDescription } from '../lib/alert.js';
@@ -16,13 +15,21 @@ import {
 } from '../lib/alert-dialog.js';
 
 /** Owns confirmation rendering and retains failed actions for retry. */
-export function ConfirmationProvider({ children }: { children: ReactNode }) {
+export function ConfirmationProvider({
+    children,
+    onVisibilityChange,
+    onActionError
+}: {
+    children: ReactNode;
+    onVisibilityChange?: (open: boolean) => void;
+    onActionError?: (error: unknown) => boolean;
+}) {
     const [confirmation, setConfirmation] = useState<{ options: ConfirmationOptions; error: string | null } | null>(
         null
     );
     const { isPending, inFlight: pending, run } = useConfirmAction();
     const cancel = useRef<HTMLButtonElement>(null);
-    useDialogActivity(confirmation !== null);
+    useDialogActivity(confirmation !== null, onVisibilityChange);
 
     // A running server operation cannot be canceled by dismissing or replacing its dialog.
     const show = useCallback(
@@ -43,12 +50,11 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
         if (!confirmation) return;
         run(async () => {
             setConfirmation({ ...confirmation, error: null });
-            // Scoped request failures are already reported by the host.
             try {
                 await confirmation.options.onAction();
                 setConfirmation(null);
             } catch (failure) {
-                if (!(failure instanceof ReportedError)) {
+                if (!onActionError?.(failure)) {
                     setConfirmation({
                         ...confirmation,
                         error: failure instanceof Error ? failure.message : 'The action failed. Please try again.'

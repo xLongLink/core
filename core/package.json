@@ -1,6 +1,6 @@
 {
     "name": "@xlonglink/core",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "description": "LongLink brand assets, drawing tools, React UI and documentation components.",
     "repository": {
         "type": "git",
@@ -24,7 +24,6 @@
     ],
     "exports": {
         ".": "./dist/index.js",
-        "./runtime": "./dist/runtime/index.js",
         "./assets/*": "./assets/*",
         "./brand": "./dist/brand/constants.js",
         "./drawing": "./dist/drawing.js",
@@ -34,7 +33,6 @@
         "./ui/*": "./dist/ui/*.js",
         "./docs": "./dist/docs/components.js",
         "./docs/examples.json": "./dist/docs/examples.json",
-        "./vite": "./dist/vite.js",
         "./styles.css": "./src/ui/styles.css",
         "./docs/styles.css": "./src/docs/styles.css",
         "./brand/styles.css": "./src/brand/styles.css"
@@ -65,38 +63,24 @@
         "tailwind-merge": "^3.7.3"
     },
     "peerDependencies": {
-        "@hookform/resolvers": "^7.0.15",
-        "@tanstack/react-query": "^5.108.7",
         "@tanstack/react-table": "9.3.1",
         "@tanstack/react-virtual": "^3.14.26",
-        "fumadocs-mdx": "^16.1.4",
         "maplibre-gl": "^6",
         "pdfjs-dist": "^6.5.438",
         "react": "^18.0.0 || ^19.0.0",
         "react-dom": "^18.0.0 || ^19.0.0",
         "react-error-boundary": "^6.1.7",
         "react-hook-form": "^7.93.0",
-        "react-router": "8.5.4",
         "recharts": "^3.11.0",
         "shiki": "^4.6.1",
         "sonner": "^2.0.8",
-        "vite": "^8.4.4",
         "zod": "^4.6.7"
     },
     "peerDependenciesMeta": {
-        "@hookform/resolvers": {
-            "optional": true
-        },
-        "@tanstack/react-query": {
-            "optional": true
-        },
         "@tanstack/react-table": {
             "optional": true
         },
         "@tanstack/react-virtual": {
-            "optional": true
-        },
-        "fumadocs-mdx": {
             "optional": true
         },
         "maplibre-gl": {
@@ -117,16 +101,10 @@
         "react-hook-form": {
             "optional": true
         },
-        "react-router": {
-            "optional": true
-        },
         "recharts": {
             "optional": true
         },
         "sonner": {
-            "optional": true
-        },
-        "vite": {
             "optional": true
         },
         "zod": {
@@ -137,17 +115,14 @@
         }
     },
     "devDependencies": {
-        "@hookform/resolvers": "^7.0.15",
         "@maplibre/maplibre-gl-style-spec": "^27.6.0",
         "@tailwindcss/cli": "^4.3.5",
-        "@tanstack/react-query": "^5.108.7",
         "@tanstack/react-table": "9.3.1",
         "@tanstack/react-virtual": "^3.14.26",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/user-event": "^14.6.14",
         "@types/react": "^19.2.0",
         "@types/react-dom": "^19.3.0",
-        "fumadocs-mdx": "^16.1.4",
         "happy-dom": "^21.0.4",
         "maplibre-gl": "^6",
         "oxfmt": "^0.83.0",
@@ -157,7 +132,6 @@
         "react-dom": "^19.2.0",
         "react-error-boundary": "^6.1.7",
         "react-hook-form": "^7.93.0",
-        "react-router": "8.5.4",
         "recharts": "3.11.0",
         "shadcn": "4.24.1",
         "shiki": "^4.6.1",

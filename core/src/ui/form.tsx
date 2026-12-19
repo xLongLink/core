@@ -1,7 +1,6 @@
 import { controlProps, type PublicProps } from '../lib/props.js';
 import type { ComponentProps } from 'react';
-import type { useForm } from '../hooks/use-form.js';
-import { FormProvider, type FieldValues } from 'react-hook-form';
+import { FormProvider, type FieldValues, type UseFormReturn } from 'react-hook-form';
 
 export { Controller } from 'react-hook-form';
 
@@ -12,18 +11,17 @@ type NativeProps = PublicProps<
 export function Form<T extends FieldValues, U extends FieldValues>({
     form,
     onReset,
+    onSubmit,
     ...props
-}: NativeProps & ({ form?: never } | { form: ReturnType<typeof useForm<T, U>>; onSubmit?: never })) {
-    if (!form) return <form {...controlProps(props)} onReset={onReset} />;
-    if (props.onSubmit) throw new Error('Form accepts either form or onSubmit.');
+}: NativeProps & { form?: UseFormReturn<T, unknown, U> }) {
+    if (!form) return <form {...controlProps(props)} onReset={onReset} onSubmit={onSubmit} />;
 
     return (
         <FormProvider {...form}>
             <form
-                noValidate={!!form.schema}
                 {...controlProps(props)}
                 aria-busy={form.formState.isSubmitting || undefined}
-                onSubmit={form.onSubmit}
+                onSubmit={onSubmit}
                 onReset={(event) => {
                     onReset?.(event);
                     if (event.defaultPrevented) return;

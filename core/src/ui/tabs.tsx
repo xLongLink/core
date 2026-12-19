@@ -1,5 +1,4 @@
 import { Spinner } from '../lib/spinner.js';
-import { useUrlSelection } from '../hooks/use-url-state.js';
 import { Suspense, useCallback, useState, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '../utils.js';
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
@@ -43,26 +42,15 @@ export function Tabs({
             items.find((item) => item.value === selection && !item.disabled)?.value ?? fallback,
         [items, fallback]
     );
-    const restore = useCallback(
-        (raw: string | null, previousId?: string) => {
-            if (previousId !== id && raw === null) return;
-            const selected = resolve(raw);
-            if (selected !== undefined && selected !== value) onValueChange?.(selected);
-        },
-        [id, resolve, value, onValueChange]
-    );
-    const navigation = useUrlSelection(id, value === undefined ? undefined : restore);
-
     return (
         <TabsRoot
             {...props}
             id={id}
             orientation="horizontal"
-            value={value ?? resolve(navigation ? navigation.raw : localValue) ?? null}
+            value={value ?? resolve(localValue) ?? null}
             onValueChange={(value) => {
                 if (typeof value !== 'string' || value.length === 0 || value.length > 256) return;
-                if (navigation) navigation.select(value === fallback ? null : value);
-                else setLocalValue(value);
+                setLocalValue(value);
                 onValueChange?.(value);
             }}
             className={undefined}

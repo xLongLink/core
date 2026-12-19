@@ -1,6 +1,6 @@
 import { fumadocsMdx } from 'fumadocs-mdx/vite';
 import type { Plugin } from 'vite';
-import { guidePath } from './docs/path.js';
+import { guidePath } from '../core/src/docs/path.js';
 
 /** Compile guides and serve each route from a static copy of the application shell. */
 export function docs(): Plugin[] {

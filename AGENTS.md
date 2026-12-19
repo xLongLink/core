@@ -3,7 +3,15 @@
 This repository ships `@xlonglink/core` and its documentation site. Core owns
 component appearance, accessibility, and default behavior. Applications and
 Solution Views compose components, provide data, and handle business logic.
-Both use the same component API.
+
+## Package boundary
+
+- DO keep Core usable in a standalone React application.
+- DO keep documentation build plugins in the documentation application.
+- DO accept data and callbacks through component props for application behavior.
+- DON'T re-export unrelated library APIs, React hooks, or application services.
+- DON'T require a router, query client, sandbox, or LongLink runtime to render UI.
+- DON'T implement API calls, URL synchronization, request policies, or SDK bindings in Core.
 
 ## Build a component
 
@@ -11,8 +19,8 @@ Both use the same component API.
   local helpers, and related parts together, such as `Stack` and `StackItem`.
 - Export the same component from `core/src/index.ts` and `@xlonglink/core/ui/<name>`.
   Import siblings directly inside Core to avoid cycles.
-- Keep shared hooks in `hooks/`, private helpers in `lib/`, and host capabilities
-  in `runtime/`. Keep large engines such as grid virtualization private.
+- Keep shared UI hooks in `hooks/` and private helpers in `lib/`.
+  Keep large engines such as grid virtualization private.
 - Use accessible library behavior directly. Avoid parallel platform and View
   implementations, pass-through wrappers, and public third-party configuration.
 - Choose defaults that work without configuration. Use design tokens internally.

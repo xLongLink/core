@@ -5,7 +5,6 @@ import userEvent from '@testing-library/user-event';
 import { Input } from '../src/ui/input';
 import { Button } from '../src/ui/button';
 import { Dialog } from '../src/ui/dialog';
-import { DialogActivityContext } from '../src/runtime/view-capabilities';
 
 it('closes without submitting and submits from the owned footer', async () => {
     const saved: FormData[] = [];
@@ -16,8 +15,9 @@ it('closes without submitting and submits from the owned footer', async () => {
         const [open, setOpen] = useState(false);
 
         return (
-            <DialogActivityContext value={activity}>
+            <>
                 <Dialog
+                    onVisibilityChange={activity}
                     title="Edit order"
                     description="Update the order reference."
                     open={open}
@@ -40,7 +40,7 @@ it('closes without submitting and submits from the owned footer', async () => {
                         <Input name="reference" label="Reference" defaultValue="PO-871" />
                     </form>
                 </Dialog>
-            </DialogActivityContext>
+            </>
         );
     }
 
@@ -93,8 +93,9 @@ it('blocks user dismissal during pending work but permits a caller-controlled su
         const [open, setOpen] = useState(false);
 
         return (
-            <DialogActivityContext value={activity}>
+            <>
                 <Dialog
+                    onVisibilityChange={activity}
                     title="Upload"
                     dismissible={false}
                     open={open}
@@ -107,7 +108,7 @@ it('blocks user dismissal during pending work but permits a caller-controlled su
                 >
                     <Input label="Filename" defaultValue="report.pdf" />
                 </Dialog>
-            </DialogActivityContext>
+            </>
         );
     }
 
@@ -141,8 +142,9 @@ it('retains an uncontrolled draft and host activity when the caller cancels Esca
     const activity = vi.fn();
 
     await withMounted(
-        <DialogActivityContext value={activity}>
+        <>
             <Dialog
+                onVisibilityChange={activity}
                 title="Order details"
                 trigger={<Button>Edit</Button>}
                 onOpenChange={(_open, details) => {
@@ -151,7 +153,7 @@ it('retains an uncontrolled draft and host activity when the caller cancels Esca
             >
                 <Input name="draft" label="Draft" defaultValue="Initial" />
             </Dialog>
-        </DialogActivityContext>,
+        </>,
         async (output) => {
             const trigger = output.querySelector('button');
 
@@ -194,9 +196,10 @@ it('reports actual controlled visibility when the caller ignores open and close 
         const [open, setOpen] = useState(false);
 
         return (
-            <DialogActivityContext value={activity}>
+            <>
                 <Button onClick={() => setOpen(true)}>Show editor</Button>
                 <Dialog
+                    onVisibilityChange={activity}
                     title="Edit draft"
                     open={open}
                     onOpenChange={changes}
@@ -205,7 +208,7 @@ it('reports actual controlled visibility when the caller ignores open and close 
                 >
                     <Input name="draft" label="Draft" defaultValue="Initial" />
                 </Dialog>
-            </DialogActivityContext>
+            </>
         );
     }
 

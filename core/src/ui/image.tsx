@@ -5,8 +5,7 @@ import { useImageResource } from '../hooks/use-image-resource.js';
 import { AspectRatio } from '../lib/aspect-ratio.js';
 
 type ImageProps = Omit<PublicProps<ComponentProps<'img'>>, 'src' | 'alt'> & {
-    /** Scoped Solution image path, or an image data/blob URL. */
-    src: string;
+    src: string | Blob | null | undefined;
     /** Accessible description of the photo. */
     alt: string;
     /** Optional frame ratio; omitted images retain their intrinsic proportions. */
@@ -17,9 +16,8 @@ type ImageProps = Omit<PublicProps<ComponentProps<'img'>>, 'src' | 'alt'> & {
     dangerouslySetInnerHTML?: never;
 };
 
-/** Resolves images through the isolated runtime's scoped file capability. */
 export function Image(props: ImageProps) {
-    return <ImageContent key={props.src} {...controlProps(props)} />;
+    return <ImageContent key={typeof props.src === 'string' ? props.src : undefined} {...controlProps(props)} />;
 }
 
 function ImageContent({
@@ -37,7 +35,7 @@ function ImageContent({
     const { src: localSrc, source, unavailable } = useImageResource(src);
     const [broken, setBroken] = useState<Blob | string>();
 
-    // Keep framing opt-in and prevent native source overrides from bypassing the host.
+    // Keep framing opt-in and prevent native source overrides from replacing the source.
     const content =
         unavailable || (broken !== undefined && broken === source) ? (
             <div

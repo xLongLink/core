@@ -1,54 +1,7 @@
-import { act, useState } from 'react';
+import { act } from 'react';
 import { withMounted } from './render';
-import { it, expect, vi } from 'vitest';
-import { Tabs } from '../src/ui/tabs';
-import { UrlStateContext } from '../src/runtime/view-capabilities';
+import { it, expect } from 'vitest';
 import { Stack, StackItem } from '../src/ui/stack';
-
-it('restores controlled tabs from navigation without echoing local selections or resetting a new key', async () => {
-    const change = vi.fn();
-    function Example() {
-        const [id, setId] = useState('orders');
-        const [search, setSearch] = useState('?orders=history');
-        return (
-            <UrlStateContext
-                value={{
-                    search,
-                    keys: ['orders', 'returns'],
-                    subscribe: () => () => {},
-                    select: (key, value) => setSearch(value ? `?${key}=${value}` : '')
-                }}
-            >
-                <Tabs
-                    id={id}
-                    value="history"
-                    onValueChange={change}
-                    items={[
-                        { value: 'active', label: 'Active' },
-                        { value: 'history', label: 'History' }
-                    ]}
-                />
-                <button onClick={() => setId('returns')}>Returns</button>
-                <button onClick={() => setSearch('?returns=history')}>Back</button>
-                <button onClick={() => setSearch('')}>Forward</button>
-            </UrlStateContext>
-        );
-    }
-    await withMounted(<Example />, async (output) => {
-        const click = async (label: string) => {
-            const button = [...output.querySelectorAll('button')].find((item) => item.textContent === label);
-            if (!button) throw new Error(`Missing ${label}`);
-            await act(async () => button.click());
-        };
-        await click('Active');
-        await click('Returns');
-        expect(change).toHaveBeenCalledExactlyOnceWith('active');
-        await click('Back');
-        await click('Forward');
-        expect(change.mock.calls).toEqual([['active'], ['active']]);
-    });
-});
-
 it('names a scrolling StackItem only while its retained content overflows', async () => {
     await withMounted(
         <div className="grid h-25 grid-rows-[minmax(0,1fr)]">

@@ -9,7 +9,7 @@ Navigate to a page, download a file, or run an action.
 ## Example
 
 ```jsx
-function Example() {
+function Example({ file }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -21,7 +21,7 @@ function Example() {
       <Link onClick={() => setIsOpen(true)} aria-haspopup="dialog">Preview document</Link>
       {isOpen && (
         <Dialog title="sample-document.txt" open onOpenChange={setIsOpen}>
-          <FileViewer src="/api/documents/sample" title="sample-document.txt" />
+          <FileViewer file={file} title="sample-document.txt" />
         </Dialog>
       )}
     </Stack>

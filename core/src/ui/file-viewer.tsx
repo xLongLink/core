@@ -1,5 +1,4 @@
 import { Spinner } from '../lib/spinner.js';
-import { useBinaryQuery } from '../hooks/use-binary-query.js';
 import { previewKind } from '../lib/files.js';
 import { Button } from '../lib/native-button.js';
 import { useEffect, useRef, useState } from 'react';
@@ -7,26 +6,25 @@ import { useObjectUrl } from '../hooks/use-object-url.js';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist';
 
-/** Displays supported attachments inside the View using scoped file requests. */
+export { previewKind };
 export function FileViewer({
-    src,
+    file: data,
+    error,
     title,
     fit
 }: {
-    /** Scoped Solution operation path returning the file to preview. */
-    src: string;
+    file?: Blob;
+    error?: unknown;
     /** Accessible name for the embedded file. */
     title: string;
     /** Fits PDF pages to the viewer width or the available width and height. */
     fit?: 'width' | 'page';
 }) {
-    const { data, error, isError } = useBinaryQuery(src);
-
     return (
         <div className="flex size-full min-h-0 min-w-0 items-center justify-center" aria-label={title}>
             {data ? (
                 <FilePreview body={data} title={title} fit={fit} />
-            ) : isError ? (
+            ) : error != null ? (
                 <span role="status">{error instanceof Error ? error.message : 'File preview failed'}</span>
             ) : (
                 <Spinner role="progressbar" aria-label={`Loading ${title}`} />

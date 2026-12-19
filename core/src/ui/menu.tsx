@@ -1,10 +1,9 @@
 import { cn } from '../utils.js';
 import { ChevronDown } from 'lucide-react';
-import { useContext, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { IconName } from 'lucide-react/dynamic';
 import { spacing } from '../lib/spacing.js';
 import { Icon } from './icon.js';
-import { MenuNavigationContext } from '../runtime/view-capabilities.js';
 import { Button, buttonVariants } from '../lib/native-button.js';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '../lib/collapsible.js';
 
@@ -41,17 +40,17 @@ function menuItemId(item: MenuItem): string {
 /** Renders section navigation beside content, or above it at View widths of 768px and below. */
 export function Menu({
     sections,
+    value,
+    onValueChange,
     gap
 }: {
     /** Sections defining navigation and selected content. */
     sections: readonly MenuSection[];
     gap?: number;
+    value?: string;
+    onValueChange?: (value: string) => void;
 }) {
-    const navigation = useContext(MenuNavigationContext);
-
-    // Require the runtime-owned navigation API, not a React Router provider.
-    if (navigation === null) throw new Error('Menu requires MenuNavigationContext');
-    const { hash, select } = navigation;
+    const [selected, setSelected] = useState<string>();
 
     // Resolve selectable items in navigation order.
     const items = sections.flatMap(({ entries }) =>
@@ -59,13 +58,13 @@ export function Menu({
     );
 
     // Preserve first-item fallback when no item matches the current fragment.
-    const activeItem = items.find((item) => `#${menuItemId(item)}` === hash) ?? items[0];
+    const activeItem = items.find((item) => menuItemId(item) === (value ?? selected)) ?? items[0];
 
     /** Renders direct and nested items with the same navigation and selection behavior. */
     function renderItem(item: MenuItem) {
         const id = menuItemId(item);
 
-        // Preserve normal link semantics while routing ordinary clicks through the runtime API.
+        // Preserve normal link semantics while routing ordinary clicks through the selection callback.
         return (
             <a
                 className={cn(
@@ -86,7 +85,8 @@ export function Menu({
                     )
                         return;
                     event.preventDefault();
-                    select(id);
+                    setSelected(id);
+                    onValueChange?.(id);
                 }}
             >
                 {item.icon && <Icon icon={item.icon} size="sm" />}

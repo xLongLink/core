@@ -1,6 +1,4 @@
 import { useRef, useTransition } from 'react';
-import { ReportedError } from '../runtime/reported.js';
-import { isCanceledRequest } from '../runtime/errors.js';
 
 export function useConfirmAction() {
     const inFlight = useRef(false);
@@ -24,8 +22,6 @@ export function useConfirmAction() {
         startTransition(async () => {
             try {
                 await result;
-            } catch (error) {
-                if (!(error instanceof ReportedError) && !isCanceledRequest(error)) throw error;
             } finally {
                 inFlight.current = false;
             }

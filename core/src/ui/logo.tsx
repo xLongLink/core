@@ -7,22 +7,30 @@ import { useImageResource } from '../hooks/use-image-resource.js';
 export function Logo({
     src,
     alt,
+    loading = false,
     variant = 'table',
     padding = 'none'
 }: {
-    src?: string | null;
+    src?: string | Blob | null;
+    loading?: boolean;
     alt: string;
     variant?: 'table' | 'detail';
     padding?: 'none' | 'default';
 }) {
-    const source = src?.trim() || undefined;
+    const source = typeof src === 'string' ? src.trim() || null : loading ? undefined : (src ?? null);
     const detail = variant === 'detail';
 
     return (
         <span
             className={`relative inline-flex ${detail ? 'size-18' : 'size-10'} shrink-0 items-center justify-center overflow-hidden rounded-lg border border-muted bg-muted align-middle`}
         >
-            <LogoContent key={source} src={source} alt={alt} detail={detail} padded={padding === 'default'} />
+            <LogoContent
+                key={typeof source === 'string' ? source : undefined}
+                src={source}
+                alt={alt}
+                detail={detail}
+                padded={padding === 'default'}
+            />
         </span>
     );
 }
@@ -33,7 +41,7 @@ function LogoContent({
     detail,
     padded
 }: {
-    src?: string;
+    src?: string | Blob | null;
     alt: string;
     detail: boolean;
     padded: boolean;

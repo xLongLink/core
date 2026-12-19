@@ -8,15 +8,20 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 
 const sizes = { sm: 'w-md', md: 'w-xl', lg: 'h-140 w-240', full: 'h-[95dvh] w-[95dvw]' };
 
-function DialogPopup({ open, ...props }: ComponentProps<'div'> & { open: boolean }) {
-    useDialogActivity(open);
+function DialogPopup({
+    open,
+    onVisibilityChange,
+    ...props
+}: ComponentProps<'div'> & { open: boolean; onVisibilityChange?: (open: boolean) => void }) {
+    useDialogActivity(open, onVisibilityChange);
     return <div {...props} />;
 }
 
-/** Owns modal layout and dismissal while retaining native focus and isolated-host coordination. */
+/** Owns modal layout and dismissal while retaining native focus. */
 export function Dialog({
     open,
     defaultOpen,
+    onVisibilityChange,
     onOpenChange,
     title,
     size = 'md',
@@ -28,6 +33,7 @@ export function Dialog({
     dismissible = true
 }: Pick<ComponentProps<typeof DialogRoot>, 'open' | 'defaultOpen' | 'onOpenChange'> & {
     title: string;
+    onVisibilityChange?: (open: boolean) => void;
     size?: keyof typeof sizes;
     layout?: 'default' | 'custom';
     description?: string;
@@ -57,7 +63,9 @@ export function Dialog({
         >
             {trigger && <DialogTrigger render={trigger} />}
             <DialogContent
-                render={(props, state) => <DialogPopup {...props} open={state.open} />}
+                render={(props, state) => (
+                    <DialogPopup {...props} open={state.open} onVisibilityChange={onVisibilityChange} />
+                )}
                 showCloseButton={dismissible}
                 className={cn(
                     'flex min-h-0 max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden! p-0 sm:max-w-[calc(100dvw-2rem)]',

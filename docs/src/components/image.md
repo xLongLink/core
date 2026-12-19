@@ -22,6 +22,6 @@ function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `src` | `string` | - |
+| `src` | `string \| Blob` | - |
 | `alt` | `string` | - |
 | `ratio` | `number` | - |

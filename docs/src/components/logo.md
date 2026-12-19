@@ -51,7 +51,7 @@ function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `src` | `string \| null` | - |
+| `src` | `string \| Blob \| null` | - |
 | `alt` | `string` | - |
 | `variant` | `'table' \| 'detail'` | `"table"` |
 | `padding` | `'none' \| 'default'` | `"none"` |

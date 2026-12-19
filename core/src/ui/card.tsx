@@ -88,6 +88,7 @@ type CardInteraction =
 
 type CardProps = CardInteraction &
     Omit<PublicProps<ComponentProps<typeof CardRoot>>, 'onClick' | 'onChange' | 'title'> & {
+        onNavigate?: (event: MouseEvent<HTMLAnchorElement>) => void;
         title?: ReactNode;
         description?: ReactNode;
         action?: ReactNode;
@@ -108,6 +109,7 @@ export function Card({
     onClick,
     href,
     target,
+    onNavigate,
     disabled = false,
     selected,
     onSelectedChange,
@@ -201,6 +203,7 @@ export function Card({
                 <Link
                     data-slot="card-control"
                     href={href}
+                    onClick={onNavigate}
                     disabled={blocked}
                     target={target ?? '_self'}
                     aria-label={label}

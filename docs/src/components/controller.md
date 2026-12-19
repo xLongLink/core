@@ -9,8 +9,10 @@ Use `form.control` to bind a controlled input outside `Form`.
 ## Example
 
 ```jsx
+import { useForm } from 'react-hook-form';
+
 export default function Quantity() {
-  const form = useForm('/api/orders', { defaultValues: { quantity: 1 } });
+  const form = useForm({ defaultValues: { quantity: 1 } });
 
   return (
     <Controller

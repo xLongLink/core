@@ -56,7 +56,7 @@ and alignment. Connect your data and event handlers through props.
   now use the same high-level API. Replace CSS overrides with composition.
 - Import UI styles from `@xlonglink/core/styles.css`. Documentation sites use
   `@xlonglink/core/docs/styles.css` instead.
-- Import host contexts and URL helpers from `@xlonglink/core/runtime`.
+- Supply data and callbacks from your application. Core works without a router or query client.
 
 Browse the [component examples](https://xlonglink.github.io/core/) or follow the [Vite setup](docs/src/docs/index.md) to add documentation to your app.
 

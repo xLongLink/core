@@ -1,8 +1,7 @@
 import { controlProps, type PublicProps } from '../lib/props.js';
 import * as icons from '../lib/icons.js';
 import { cn } from '../utils.js';
-import type { ComponentProps } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState, type ComponentProps } from 'react';
 import type { IconName } from 'lucide-react/dynamic';
 import { IconTile } from '../lib/icon-tile.js';
 import { TriangleExclamationPoint, createLucideIcon } from 'lucide-react';
@@ -33,6 +32,8 @@ const solidColors = {
     success: 'bg-[color-mix(in_oklab,var(--success)_60%,var(--color-green-500))] text-background'
 };
 
+const glyphs = new Map<IconName, Promise<ReturnType<typeof createLucideIcon>>>();
+
 /** Caches on-demand glyphs without suspending the containing page or changing icon dimensions. */
 export function Icon({
     icon,
@@ -47,20 +48,28 @@ export function Icon({
     tone?: keyof typeof iconColors;
 }) {
     // Share both in-flight work and rendered components for repeated uses of the same icon.
-    const { data: component, isError } = useQuery({
-        queryKey: ['icon', icon],
-        queryFn: async () => {
-            const data = await icons.load(icon);
-
-            return createLucideIcon(data);
-        },
-        staleTime: Infinity,
-        gcTime: Infinity,
-        retry: 1
-    });
-
-    // Keep labeled controls usable even if an icon cannot be loaded.
-    const Component = component ?? (isError ? TriangleExclamationPoint : emptyIcon);
+    const [loaded, setLoaded] = useState<{ name: IconName; glyph: ReturnType<typeof createLucideIcon> }>();
+    useEffect(() => {
+        let active = true;
+        let pending = glyphs.get(icon);
+        if (!pending) {
+            pending = icons.load(icon).then((data) => createLucideIcon(data));
+            glyphs.set(icon, pending);
+        }
+        pending.then(
+            (glyph) => {
+                if (active) setLoaded({ name: icon, glyph });
+            },
+            () => {
+                if (glyphs.get(icon) === pending) glyphs.delete(icon);
+                if (active) setLoaded({ name: icon, glyph: TriangleExclamationPoint });
+            }
+        );
+        return () => {
+            active = false;
+        };
+    }, [icon]);
+    const Component = loaded?.name === icon ? loaded.glyph : emptyIcon;
 
     const glyph = (
         <Component

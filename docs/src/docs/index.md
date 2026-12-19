@@ -14,13 +14,13 @@ npm install -D fumadocs-core fumadocs-mdx shiki
 
 ## Configure Vite
 
-Add `docs()` to `vite.config.js` before any React plugin.
+Add `fumadocsMdx()` to `vite.config.js` before any React plugin.
 
 ```js
-import { docs } from '@xlonglink/core/vite';
+import { fumadocsMdx } from 'fumadocs-mdx/vite';
 
 export default {
-    plugins: [docs()]
+    plugins: [fumadocsMdx({ globalOptions: { mdxOptions: { rehypeCodeOptions: { addLanguageClass: true } } } })]
 };
 ```
 

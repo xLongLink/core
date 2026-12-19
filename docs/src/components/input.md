@@ -9,16 +9,15 @@ Use a labeled input with validation feedback.
 ## Example
 
 ```jsx
-const schema = z.object({ name: z.string().trim().min(1, "Enter an order name.") });
+import { useForm } from 'react-hook-form';
 
-function Example() {
-  const form = useForm("/api/orders", {
-    schema,
+function Example({ onSave }) {
+  const form = useForm({
     defaultValues: { name: "New order" },
   });
 
   return (
-    <Form form={form}>
+    <Form form={form} onSubmit={form.handleSubmit(onSave)}>
       <Stack gap={4}>
         <Input name="name" label="Name" description="The order name." />
         <Button type="submit">Save</Button>

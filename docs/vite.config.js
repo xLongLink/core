@@ -1,5 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
-import { docs } from '@xlonglink/core/vite';
+import { docs } from './guides.ts';
 
 export default {
     build: { cssTarget: 'esnext' },
