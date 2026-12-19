@@ -19,7 +19,6 @@ if (Bun.argv[2] === 'build') {
         publicPath: base,
         splitting: true,
         minify: true,
-        define: { 'process.env.NODE_ENV': '"production"' },
         plugins
     });
     const html = (await Bun.file('dist/index.html').text()).replace('<base href="/">', `<base href="${base}">`);
@@ -37,10 +36,10 @@ if (Bun.argv[2] === 'build') {
 } else {
     const dev = Bun.argv[2] === 'dev';
     const root = dev ? 'public' : 'dist';
-    const routes: Record<string, (() => Response) | { POST(request: Request): Promise<Response> }> = {};
+    const routes: Record<string, Response | { POST(request: Request): Promise<Response> }> = {};
     if (existsSync(root)) {
         for (const file of new Bun.Glob('**/*').scanSync(root)) {
-            routes[base + file] = () => new Response(Bun.file(`${root}/${file}`));
+            routes[base + file] = new Response(Bun.file(`${root}/${file}`));
         }
     }
     if (dev && existsSync('views.jsx')) {
@@ -63,11 +62,11 @@ if (Bun.argv[2] === 'build') {
     }
     const server = Bun.serve({
         hostname: 'localhost',
-        port: Number(values.port ?? (dev ? 5173 : 4173)),
+        port: Number(values.port ?? 0),
         development: dev,
         routes: {
             ...routes,
-            '/*': dev ? (await import('./index.html')).default : () => new Response(Bun.file('dist/index.html'))
+            '/*': dev ? (await import('./index.html')).default : new Response(Bun.file('dist/index.html'))
         }
     });
     console.log(new URL(base, server.url).href);

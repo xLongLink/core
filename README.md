@@ -88,7 +88,7 @@ bun install --cwd docs --frozen-lockfile
 bun run --cwd docs dev
 ```
 
-Open <http://localhost:5173>. Edit the [landing page](docs/src/index.jsx) or the [guides](docs/src/).
+Open the URL printed in the terminal. Edit the [landing page](docs/src/index.jsx) or the [guides](docs/src/).
 
 The [React example](docs/) uses the local Core build. Run `bun run --cwd core build` after changing Core.
 Run `bun run --cwd docs build` to generate the site in `docs/dist/`.

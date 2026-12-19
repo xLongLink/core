@@ -1,5 +1,4 @@
 import { guides } from './guides';
-import { exampleSource } from '../core/scripts/examples.mjs';
 import tailwind from 'bun-plugin-tailwind';
 import { views } from './views.jsx';
 
@@ -22,10 +21,21 @@ function guideDates() {
     return dates;
 }
 
-function transform(source: string, path: string) {
+/** Display the live example as copyable JSX without MDX-only exports. */
+export function transform(source: string, path: string) {
     if (!path.includes('/src/components/')) return source;
-    const code = exampleSource(source);
-    return source.replace('## Example', () => `## Example\n\n\`\`\`jsx\n${code}\n\`\`\``);
+    const section = source
+        .replaceAll('\r\n', '\n')
+        .split(/^## Example\n/m)[1]
+        ?.split(/^## /m)[0]
+        .trim();
+    if (!section || !/^export (function \w+|const Example = )/m.test(section)) {
+        throw new Error(`Missing component example in ${path}`);
+    }
+    const code = section
+        .replace(/^export const Example = (\/\*\* .*? \*\/\n)?function /m, '$1export default function ')
+        .replace(/^export (const |function )/gm, '$1');
+    return source.replace(/^## Example$/m, () => `## Example\n\n\`\`\`jsx\n${code}\n\`\`\``);
 }
 
 const options = { dates: guideDates(), transform };

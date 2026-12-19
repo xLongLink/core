@@ -20,7 +20,6 @@
         "dist/**/*.js",
         "dist/**/*.d.ts",
         "dist/docs/utilities.css",
-        "dist/docs/examples.json",
         "dist/ui/styles.css",
         "src/ui/tailwind.css",
         "src/ui/styles.css",
@@ -38,19 +37,18 @@
         "./ui/tailwind.css": "./src/ui/tailwind.css",
         "./ui/*": "./dist/ui/*.js",
         "./docs": "./dist/docs/components.js",
-        "./docs/examples.json": "./dist/docs/examples.json",
         "./styles.css": "./src/ui/styles.css",
         "./docs/styles.css": "./src/docs/styles.css",
         "./brand/styles.css": "./src/brand/styles.css"
     },
     "scripts": {
-        "pretest": "bun scripts/workers.mjs",
+        "pretest": "bun workers.ts",
         "test": "bun --bun tsc -p tests && bun test --isolate --environment happy-dom",
         "format": "bun fmt src tests",
         "lint": "bun lint --no-script src tests && bun fmt --check src tests",
-        "prebuild": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && bun scripts/workers.mjs",
+        "prebuild": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && bun workers.ts",
         "build": "bun --bun tsc && bun --bun tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify && bun --bun tailwindcss -i src/ui/build.css -o dist/ui/styles.css --minify",
-        "postbuild": "bun scripts/examples.mjs && bun scripts/starter.mjs",
+        "postbuild": "bun ../docs/starter/build.ts",
         "prepack": "bun run build"
     },
     "dependencies": {
