@@ -2,6 +2,7 @@
 
 import type * as MapLibreGL from 'maplibre-gl';
 import type { PopupOptions, MarkerOptions } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import type * as GeoJSON from 'geojson';
 import {
     createContext,
@@ -29,13 +30,10 @@ let maplibrePromise: Promise<MapLibreModule> | null = null;
 function loadMapLibre() {
     maplibrePromise ??= Promise.all([
         import('maplibre-gl'),
-        import('../../workers/maplibre-gl.js'),
-        import('maplibre-gl/dist/maplibre-gl.css')
+        import('maplibre-gl/dist/maplibre-gl-worker.mjs', { with: { type: 'file' } })
     ])
-        .then(([lib, { default: workerSource }]) => {
-            if (!lib.getWorkerUrl()) {
-                lib.setWorkerUrl(`data:text/javascript;charset=utf-8,${encodeURIComponent(workerSource)}`);
-            }
+        .then(([lib, { default: workerUrl }]) => {
+            if (!lib.getWorkerUrl()) lib.setWorkerUrl(workerUrl);
             return lib;
         })
         .catch((error) => {

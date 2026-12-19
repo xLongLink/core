@@ -115,16 +115,14 @@ function PdfFile({ body, title, fit }: { body: Blob; title: string; fit: 'width'
 
         async function load() {
             try {
-                const [pdf, { default: source }, bytes] = await Promise.all([
+                const [pdf, { default: workerUrl }, bytes] = await Promise.all([
                     import('pdfjs-dist'),
-                    import('../workers/pdfjs-dist.js'),
+                    import('pdfjs-dist/build/pdf.worker.min.mjs', { with: { type: 'file' } }),
                     body.arrayBuffer()
                 ]);
                 if (cancelled) return;
 
-                port = new Worker(`data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`, {
-                    type: 'module'
-                });
+                port = new Worker(workerUrl, { type: 'module' });
                 port.addEventListener('error', fail);
                 worker = pdf.PDFWorker.create({ port });
                 task = pdf.getDocument({

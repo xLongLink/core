@@ -42,11 +42,10 @@
         "./brand/styles.css": "./src/brand/styles.css"
     },
     "scripts": {
-        "pretest": "bun workers.ts",
         "test": "bun --bun tsc -p tests && bun test --isolate --environment happy-dom",
         "format": "bun fmt src tests",
         "lint": "bun lint --no-script src tests && bun fmt --check src tests",
-        "prebuild": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && bun workers.ts",
+        "prebuild": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
         "build": "bun --bun tsc && bun --bun tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify && bun --bun tailwindcss -i src/ui/build.css -o dist/ui/styles.css --minify",
         "postbuild": "bun ../docs/starter/build.ts",
         "prepack": "bun run build"
