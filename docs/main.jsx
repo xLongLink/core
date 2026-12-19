@@ -3,18 +3,37 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { MDXProvider } from '@mdx-js/react';
 import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router';
 import { createRoot } from 'react-dom/client';
-import { Moon, Sun } from 'lucide-react';
+import { ArrowLeft, Moon, Sun } from 'lucide-react';
 import { DocsLayout } from '@xlonglink/core/docs';
 import { Box } from '@xlonglink/core/ui/box';
-import { components, useGuideLocation } from './pages.jsx';
-import { navigationFor, routes } from './navigation.jsx';
+import { components, navigation as routes, useGuideLocation } from './app/pages.jsx';
 import { Logo } from '@xlonglink/core/react';
 import { LandingPage } from './src/index.jsx';
-import './style.css';
+import './app/style.css';
 import { dates } from 'guide-list';
 
 const github = 'https://github.com/xLongLink/core';
 const base = new URL(document.baseURI).pathname;
+const groups = Map.groupBy(routes, (page) => page.section);
+const views = groups.get('Views');
+const categories = views.filter((view) => view.group);
+const parents = new Map(categories.map((view) => [view.group, view]));
+const navigation = [
+    ...Array.from(groups)
+        .filter(([section]) => section !== 'Views' && !parents.has(section))
+        .flatMap(([, pages]) => pages),
+    ...views
+];
+
+/** Show sibling guides when reading a category. */
+function navigationFor(guide) {
+    const parent = parents.get(guide?.section);
+    if (!parent) return navigation;
+    return [
+        { url: parent.url, title: `Back to ${parent.title}`, icon: ArrowLeft },
+        ...groups.get(guide.section).map((page) => ({ ...page, section: parent.title, sectionIcon: parent.icon }))
+    ];
+}
 
 /** Keep live examples isolated from guide typography and rendering errors. */
 function Preview({ title, children }) {
@@ -101,7 +120,7 @@ function App() {
                         edit={guide?.source && editPage(guide.source)}
                     >
                         <ErrorBoundary key={pathname} fallback={<p role="alert">Unable to load guide.</p>}>
-                            <Outlet />
+                            <Outlet context={guide?.group ? groups.get(guide.group) : categories} />
                         </ErrorBoundary>
                     </DocsLayout>
                 }

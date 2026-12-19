@@ -6,7 +6,7 @@ tabWidth = 4
 trailingComma = "none"
 
 [serve.static]
-plugins = ["./plugin.ts", "bun-plugin-tailwind"]
+plugins = ["./scripts/plugin.ts", "bun-plugin-tailwind"]
 
 [lint.rules]
 "react/rules-of-hooks" = "error"

@@ -4,9 +4,9 @@
     "packageManager": "bun@1.5.0",
     "type": "module",
     "scripts": {
-        "dev": "bun site.ts dev",
-        "build": "bun site.ts build",
-        "preview": "bun site.ts preview"
+        "dev": "bun scripts/site.ts dev",
+        "build": "bun scripts/site.ts build",
+        "preview": "bun scripts/site.ts preview"
     },
     "dependencies": {
         "@mdx-js/react": "^3.1.1",

@@ -29,7 +29,7 @@ export function guides({ split, dates = {}, transform }: Options = {}): BunPlugi
                 const imports = [];
                 const entries = [];
                 for (const [index, guide] of sources().entries()) {
-                    const path = `${import.meta.dir}/src/${guide.source}`;
+                    const path = `${process.cwd()}/src/${guide.source}`;
                     const lazy = split && !guide.source.endsWith('.jsx');
                     imports.push(`import * as p${index} from ${JSON.stringify(lazy ? `navigation:${path}` : path)};`);
                     const load = lazy ? `, load: () => import(${JSON.stringify(path)})` : '';

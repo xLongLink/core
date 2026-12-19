@@ -1,5 +1,5 @@
 import { expect, it } from 'bun:test';
-import { transform } from '../plugin';
+import { transform } from '../scripts/plugin';
 
 const path = '/docs/src/components/button.mdx';
 

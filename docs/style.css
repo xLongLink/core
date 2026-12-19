@@ -1,4 +1,0 @@
-@import "tailwindcss/theme.css" layer(theme);
-@import "@xlonglink/core/styles.css";
-@import "@xlonglink/core/docs/styles.css";
-@import "tailwindcss/utilities.css" layer(utilities);

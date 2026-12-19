@@ -1,17 +1,16 @@
 import { guides } from './guides';
 import tailwind from 'bun-plugin-tailwind';
-import { views } from './views.jsx';
 
 /** Read the latest commit date per source without using checkout timestamps. */
 function guideDates() {
     if (!Bun.which('git')) return {};
     const git = (...args: string[]) =>
-        Bun.spawnSync(['git', ...args], { cwd: import.meta.dir })
+        Bun.spawnSync(['git', ...args])
             .stdout.toString()
             .trim();
     if (git('rev-parse', '--is-shallow-repository') !== 'false') return {};
 
-    const history = git('log', '--relative', '--format=@%cs', '--name-only', '--no-renames', '--', 'src', 'views.jsx');
+    const history = git('log', '--relative', '--format=@%cs', '--name-only', '--no-renames', '--', 'src');
     const dates: Record<string, string> = {};
     let date;
     for (const line of history.split('\n')) {
@@ -41,4 +40,4 @@ export function transform(source: string, path: string) {
 const options = { dates: guideDates(), transform };
 export default guides(options);
 export const plugins = [guides({ ...options, split: true }), tailwind];
-export const routes = views.map(({ url }) => url.slice(1));
+export const editor = true;

@@ -1,6 +1,7 @@
 import { cpSync, existsSync, rmSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { sources } from './guides';
+import { editor, plugins } from './plugin';
 
 const { values } = parseArgs({
     args: Bun.argv.slice(3),
@@ -10,7 +11,6 @@ const base = values.base.replace(/\/?$/, '/');
 if (!/^\/(?:[\w-]+\/)*$/.test(base)) throw new Error('Expected a base path such as /core/');
 
 if (Bun.argv[2] === 'build') {
-    const { plugins, routes } = await import('./plugin');
     rmSync('dist', { force: true, recursive: true });
     if (existsSync('public')) cpSync('public', 'dist', { recursive: true });
     await Bun.build({
@@ -22,14 +22,10 @@ if (Bun.argv[2] === 'build') {
         plugins
     });
     const html = (await Bun.file('dist/index.html').text()).replace('<base href="/">', `<base href="${base}">`);
-    const paths = [
-        ...sources()
-            .map(({ url }) => url.slice(1))
-            .filter(Boolean),
-        ...routes
-    ];
     await Bun.write('dist/index.html', html);
-    for (const path of paths) {
+    for (const { url } of sources()) {
+        const path = url.slice(1);
+        if (!path) continue;
         await Bun.write(`dist/${path}.html`, html);
         await Bun.write(`dist/${path}/index.html`, html);
     }
@@ -42,8 +38,8 @@ if (Bun.argv[2] === 'build') {
             routes[base + file] = new Response(Bun.file(`${root}/${file}`));
         }
     }
-    if (dev && existsSync('views.jsx')) {
-        const files = new Set([...sources().map(({ source }) => `src/${source}`), 'views.jsx']);
+    if (dev && editor) {
+        const files = new Set(sources().map(({ source }) => `src/${source}`));
         routes['/__open-in-editor'] = {
             async POST(request: Request) {
                 const file = await request.text();
@@ -55,7 +51,7 @@ if (Bun.argv[2] === 'build') {
                 ) {
                     return new Response(null, { status: 403 });
                 }
-                Bun.openInEditor(`${import.meta.dir}/${file}`);
+                Bun.openInEditor(`${process.cwd()}/${file}`);
                 return new Response(null, { status: 204 });
             }
         };
@@ -66,7 +62,7 @@ if (Bun.argv[2] === 'build') {
         development: dev,
         routes: {
             ...routes,
-            '/*': dev ? (await import('./index.html')).default : new Response(Bun.file('dist/index.html'))
+            '/*': dev ? (await import('../index.html')).default : new Response(Bun.file('dist/index.html'))
         }
     });
     console.log(new URL(base, server.url).href);

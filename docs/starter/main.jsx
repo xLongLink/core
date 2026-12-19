@@ -3,7 +3,7 @@ import { MDXProvider } from '@mdx-js/react';
 import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router';
 import { DocsLayout } from '@xlonglink/core/docs';
 import '@xlonglink/core/docs/styles.css';
-import { components, navigation, useGuideLocation } from './pages.jsx';
+import { components, navigation, useGuideLocation } from './app/pages.jsx';
 
 function App() {
     const location = useGuideLocation();
