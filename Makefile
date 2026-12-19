@@ -1,3 +1,3 @@
 .PHONY: docs
 docs:
-	bun run --cwd docs dev
+	bun run --cwd docs dev --open

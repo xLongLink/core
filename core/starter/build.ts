@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process';
 import { cpSync, existsSync, rmSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -11,7 +12,7 @@ export function pages() {
 if (import.meta.main) {
     const { values } = parseArgs({
         args: Bun.argv.slice(3),
-        options: { base: { type: 'string', default: '/' }, port: { type: 'string' } }
+        options: { base: { type: 'string', default: '/' }, port: { type: 'string' }, open: { type: 'boolean' } }
     });
     const base = values.base.replace(/\/?$/, '/');
     if (!/^\/(?:[\w-]+\/)*$/.test(base)) throw new Error('Expected a base path such as /core/');
@@ -49,6 +50,18 @@ if (import.meta.main) {
                 ? { ...routes, '/*': (await import(resolve('index.html'))).default }
                 : { [base + '*']: { dir: './dist' } }
         });
-        console.log(new URL(base, server.url).href);
+        const url = new URL(base, server.url).href;
+        console.log(url);
+        if (values.open) {
+            const [command, ...args] =
+                process.platform === 'darwin'
+                    ? ['open', url]
+                    : process.platform === 'win32'
+                      ? ['rundll32', 'url.dll,FileProtocolHandler', url]
+                      : ['xdg-open', url];
+            execFile(command!, args, (error) => {
+                if (error) console.warn(`Could not open the browser. Open ${url} manually.`);
+            });
+        }
     }
 }
