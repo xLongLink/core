@@ -27,23 +27,21 @@ export function ConfirmationProvider({
     const [confirmation, setConfirmation] = useState<{ options: ConfirmationOptions; error: string | null } | null>(
         null
     );
-    const { isPending, inFlight: pending, run } = useConfirmAction();
+    const { isPending, run } = useConfirmAction();
     const cancel = useRef<HTMLButtonElement>(null);
     useDialogActivity(confirmation !== null, onVisibilityChange);
 
     // A running server operation cannot be canceled by dismissing or replacing its dialog.
     const show = useCallback(
         (next: ConfirmationOptions) => {
-            if (pending.current) return;
-            setConfirmation({ options: next, error: null });
+            run(() => setConfirmation({ options: next, error: null }));
         },
-        [pending]
+        [run]
     );
 
-    const hide = useCallback(() => {
-        if (pending.current) return;
-        setConfirmation(null);
-    }, [pending]);
+    function hide() {
+        run(() => setConfirmation(null));
+    }
 
     /** Closes only after success and retains failed confirmations for retry. */
     function submit() {
@@ -65,7 +63,7 @@ export function ConfirmationProvider({
     }
 
     return (
-        <ConfirmationContext value={show}>
+        <ConfirmationContext.Provider value={show}>
             {children}
             {confirmation && (
                 <AlertDialog
@@ -125,6 +123,6 @@ export function ConfirmationProvider({
                     </AlertDialogContent>
                 </AlertDialog>
             )}
-        </ConfirmationContext>
+        </ConfirmationContext.Provider>
     );
 }

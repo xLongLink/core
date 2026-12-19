@@ -1,3 +1,6 @@
+[test]
+environment = "happy-dom"
+
 [fmt]
 objectWrap = "collapse"
 printWidth = 120

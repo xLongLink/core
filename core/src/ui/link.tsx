@@ -69,7 +69,7 @@ function NavigationLink({
     className,
     ...link
 }: NavigationProps & { ref?: RefCallback<HTMLElement>; className: string }) {
-    const { isPending, inFlight: navigationInFlight, run } = useConfirmAction();
+    const { isPending, run } = useConfirmAction();
     const {
         disabled,
         onClick,
@@ -99,15 +99,11 @@ function NavigationLink({
         className: cn(className, 'gap-1.5'),
         onAuxClick,
         onClick: (event: MouseEvent<HTMLAnchorElement>) => {
-            if (blocked || navigationInFlight.current) {
+            if (!href) event.preventDefault();
+            if (blocked || !run(() => onClick?.(event))) {
                 event.preventDefault();
                 event.stopPropagation();
-
-                return;
             }
-
-            if (!href) event.preventDefault();
-            run(() => onClick?.(event));
         },
         children: (
             <>
@@ -131,20 +127,11 @@ function ActionLink({
     className,
     ...props
 }: ActionLinkProps & { className: string }) {
-    const { isPending, inFlight: actionInFlight, run } = useConfirmAction();
+    const { isPending, run } = useConfirmAction();
     const blocked = disabled || isPending;
 
-    // Prevent duplicate actions before React commits the pending state.
     function activate(event: MouseEvent<HTMLButtonElement>) {
-        if (blocked || actionInFlight.current) {
-            event.preventDefault();
-            event.stopPropagation();
-
-            return;
-        }
-
-        run(() => onClick?.(event));
-
+        if (blocked || !run(() => onClick?.(event))) event.stopPropagation();
         event.preventDefault();
     }
 

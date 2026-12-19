@@ -10,15 +10,11 @@ type ButtonProps = PublicProps<ComponentProps<typeof NativeButton>>;
 /** Keeps the button focused and blocks repeat activation until the action settles. */
 export function Button({ children, onClick, ...props }: ButtonProps) {
     const form = useFormContext();
-    const { isPending, inFlight, run } = useConfirmAction();
+    const { isPending, run } = useConfirmAction();
     const submitting = props.type === 'submit' && form?.formState.isSubmitting;
 
     function activate(event: Parameters<NonNullable<ButtonProps['onClick']>>[0]) {
-        if (inFlight.current) {
-            event.preventDefault();
-            return;
-        }
-        run(() => onClick?.(event));
+        if (!run(() => onClick?.(event))) event.preventDefault();
     }
 
     return (
