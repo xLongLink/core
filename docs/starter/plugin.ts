@@ -13,7 +13,9 @@ const highlight = {
     addLanguageClass: true
 };
 
-export function mdx(transform?: (source: string, path: string) => string): BunPlugin {
+export function mdx(
+    options: { transform?: (source: string, path: string) => string; navigation?: (source: string) => string } = {}
+): BunPlugin {
     return {
         name: 'mdx',
         setup(build) {
@@ -33,11 +35,10 @@ export function mdx(transform?: (source: string, path: string) => string): BunPl
                 const source = String(file);
                 const frontmatter = `export const frontmatter = ${JSON.stringify(file.data.matter)};\n\n`;
                 if (namespace === 'navigation') {
-                    const sketch =
-                        source.match(/^import .*?\r?\n\r?\nexport const sketch = \([\s\S]*?^\);/m)?.[0] ?? '';
-                    return { contents: frontmatter + sketch, loader: 'jsx' as const, resolveDir: dirname(path) };
+                    const exports = options.navigation?.(source) ?? '';
+                    return { contents: frontmatter + exports, loader: 'jsx' as const, resolveDir: dirname(path) };
                 }
-                file.value = frontmatter + (transform ? transform(source, path) : source);
+                file.value = frontmatter + (options.transform?.(source, path) ?? source);
                 const code = await compile(file, {
                     providerImportSource: '@mdx-js/react',
                     remarkPlugins: [gfm],
@@ -52,4 +53,3 @@ export function mdx(transform?: (source: string, path: string) => string): BunPl
 const plugin = mdx();
 export default plugin;
 export const plugins = [plugin];
-export const editor = false;

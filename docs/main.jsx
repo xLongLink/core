@@ -10,10 +10,8 @@ import { components, navigation as routes, useGuideLocation } from './app/pages.
 import { Logo } from '@xlonglink/core/react';
 import { LandingPage } from './src/index.jsx';
 import './app/style.css';
-import { guideDates } from './build.ts' with { type: 'macro' };
 
 const github = 'https://github.com/xLongLink/core';
-const dates = guideDates();
 const base = new URL(document.baseURI).pathname;
 const groups = Map.groupBy(routes, (page) => page.section);
 const views = groups.get('Views');
@@ -45,22 +43,6 @@ function Preview({ title, children }) {
             </Box>
         </div>
     );
-}
-
-/** Open a guide in the local editor. */
-async function openEditor(file) {
-    try {
-        const response = await fetch('/__open-in-editor', { method: 'POST', body: file });
-        if (response.ok) return;
-    } catch {
-        // A disconnected dev server needs the same fallback.
-    }
-    window.alert(`Could not open the editor. Open docs/${file} manually.`);
-}
-
-/** Use the editor in development and GitHub in production. */
-function editPage(file) {
-    return process.env.NODE_ENV === 'development' ? () => openEditor(file) : `${github}/edit/main/docs/${file}`;
 }
 
 /** Use the system preference until the reader chooses a theme. */
@@ -117,8 +99,8 @@ function App() {
                         {...layout}
                         navigation={navigationFor(guide)}
                         currentPath={pathname}
-                        updated={guide?.updated ?? dates[guide?.source]}
-                        edit={guide?.source && editPage(guide.source)}
+                        updated={guide?.updated}
+                        edit={guide && `${github}/edit/main/docs/${guide.source}`}
                     >
                         <ErrorBoundary key={pathname} fallback={<p role="alert">Unable to load guide.</p>}>
                             <Outlet context={guide?.group ? groups.get(guide.group) : categories} />

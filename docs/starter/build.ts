@@ -13,9 +13,10 @@ const dependencies: Record<string, string> = { [core.name]: core.version };
 for (const name of ['@mdx-js/react', 'react', 'react-dom', 'react-router', 'shiki'] as const) {
     dependencies[name] = docs.dependencies[name];
 }
-const devDependencies: Record<string, string> = { ...docs.devDependencies };
-delete devDependencies.tailwindcss;
-delete devDependencies['bun-plugin-tailwind'];
+const devDependencies: Record<string, string> = {};
+for (const name of ['@mdx-js/mdx', '@shikijs/rehype', 'rehype-slug', 'remark-gfm', 'vfile', 'vfile-matter'] as const) {
+    devDependencies[name] = docs.devDependencies[name];
+}
 const project = {
     name: 'docs',
     private: true,

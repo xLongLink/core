@@ -18,7 +18,11 @@ function transform(source: string, path: string) {
     return source.replace(/^## Example$/m, () => `## Example\n\n\`\`\`jsx\n${code}\n\`\`\``);
 }
 
-const plugin = mdx(transform);
+const plugin = mdx({
+    transform,
+    navigation(source) {
+        return source.match(/^import .*?\r?\n\r?\nexport const sketch = \([\s\S]*?^\);/m)?.[0] ?? '';
+    }
+});
 export default plugin;
 export const plugins = [plugin, tailwind];
-export const editor = true;
