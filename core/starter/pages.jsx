@@ -18,7 +18,13 @@ export function createNavigation(pages, guides, metadata) {
                 element: (
                     <Suspense fallback={<span role="status">Loading guide…</span>}>
                         {frontmatter?.title && <h1>{frontmatter.title}</h1>}
-                        <Content />
+                        {source.endsWith('.jsx') ? (
+                            <div className="docs-view">
+                                <Content />
+                            </div>
+                        ) : (
+                            <Content />
+                        )}
                         <SectionLink />
                     </Suspense>
                 ),

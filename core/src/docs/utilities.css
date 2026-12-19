@@ -12,6 +12,6 @@
     --font-weight-medium: 500;
 }
 
-@scope (.documentation, .docs-controls) to ([data-docs-unstyled]) {
+@scope (.documentation, .docs-controls) to (.docs-header, .docs-view) {
     @tailwind utilities source(none);
 }

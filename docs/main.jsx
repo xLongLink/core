@@ -38,7 +38,7 @@ const navigation = [
 /** Keep live examples isolated from guide typography and rendering errors. */
 function Preview({ title, children }) {
     return (
-        <div data-docs-unstyled className="sketch-frame">
+        <div className="docs-view sketch-frame">
             <Box role="region" aria-label={`${title} preview`} padding={8} minHeight={160} overflow="auto" center>
                 <ErrorBoundary fallback={<p role="alert">Unable to render example.</p>}>{children}</ErrorBoundary>
             </Box>

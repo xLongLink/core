@@ -28,7 +28,13 @@
             --primary: var(--longlink-solution);
         }
     }
-    @scope (.documentation, .docs-controls) to ([data-docs-unstyled]) {
+    .documentation .docs-view {
+        color: var(--foreground);
+        font-size: 1rem;
+        line-height: 1.5;
+        overflow-wrap: normal;
+    }
+    @scope (.documentation, .docs-controls) to (.docs-header, .docs-view) {
         :scope,
         * {
             box-sizing: border-box;

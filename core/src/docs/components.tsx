@@ -297,7 +297,7 @@ function CustomHeader({ children }: { children: ReactNode }) {
         };
     }, []);
     return (
-        <div className="docs-header" data-docs-unstyled="" ref={ref}>
+        <div className="docs-header" ref={ref}>
             {children}
         </div>
     );
