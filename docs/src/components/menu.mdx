@@ -15,30 +15,55 @@ import { ComponentPreview } from '../../preview.jsx';
 function Example() {
   return (
     <Stack padding={4}>
-      <Menu sections={[{
-        title: 'Settings',
-        entries: [
-          { kind: 'item', label: 'Profile', icon: 'user-round', content: <Text>Profile settings</Text> },
+      <Menu
+        sections={[
           {
-            kind: 'subsection',
-            label: 'Workflow',
-            icon: 'wrench',
-            items: [
-              { label: 'Automation', icon: 'refresh-cw', content: <Text>Automation settings</Text> },
-              { label: 'Schedule', icon: 'calendar', content: <Text>Schedule settings</Text> }
-            ]
-          },
-          {
-            kind: 'subsection',
-            label: 'Workspace',
-            icon: 'building-complex',
-            items: [
-              { label: 'Members', icon: 'users', content: <Text>Workspace members</Text> },
-              { label: 'Data', icon: 'database', content: <Text>Workspace data</Text> }
+            title: 'Settings',
+            entries: [
+              {
+                kind: 'item',
+                label: 'Profile',
+                icon: 'user-round',
+                content: <Text>Profile settings</Text>
+              },
+              {
+                kind: 'subsection',
+                label: 'Workflow',
+                icon: 'wrench',
+                items: [
+                  {
+                    label: 'Automation',
+                    icon: 'refresh-cw',
+                    content: <Text>Automation settings</Text>
+                  },
+                  {
+                    label: 'Schedule',
+                    icon: 'calendar',
+                    content: <Text>Schedule settings</Text>
+                  }
+                ]
+              },
+              {
+                kind: 'subsection',
+                label: 'Workspace',
+                icon: 'building-complex',
+                items: [
+                  {
+                    label: 'Members',
+                    icon: 'users',
+                    content: <Text>Workspace members</Text>
+                  },
+                  {
+                    label: 'Data',
+                    icon: 'database',
+                    content: <Text>Workspace data</Text>
+                  }
+                ]
+              }
             ]
           }
-        ]
-      }]} />
+        ]}
+      />
     </Stack>
   );
 }

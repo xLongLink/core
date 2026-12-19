@@ -238,11 +238,6 @@ const drawings = {
         'M51 27a7 7 0 1 0 14 0 7 7 0 1 0-14 0m12 5 6 6M79 21v16M142 63l5 5 10-11',
         'M46 97h130V56h5v46H46z'
     ),
-    '/components/controller': drawing(
-        'M31 36h45v38H31zM42 55h23M134 36h45v38h-45zM145 55h23m-12-11v22',
-        'M78 46h51m-8-8 8 8-8 8m10 11H80l8-8m-8 8 8 8',
-        'M35 75h45V40h5v40H35z'
-    ),
     '/components/field': drawing(
         'M39 40h132v33H39zM50 56h43M40 85h73',
         'M99 47v18m-4-18h8m-8 18h8M111 19v13m-6-10 12 7m-12 0 12-7',

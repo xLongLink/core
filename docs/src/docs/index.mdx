@@ -4,17 +4,17 @@ icon: file-code
 order: 2
 ---
 
-Render your router's outlet inside `DocsLayout`. Each route can render JSX, Markdown or MDX directly.
-
 ## Create a site
+
+New or empty directory:
 
 ```sh
 bunx @xlonglink/core init my-docs
+bun run --cwd my-docs dev
+bun run --cwd my-docs build
 ```
 
-Use a new or empty directory. The command installs the dependencies.
-Run `bun run --cwd my-docs dev` and edit `my-docs/src/index.md`.
-Run `bun run --cwd my-docs build` to generate `my-docs/dist/`.
+Entry: `my-docs/src/index.md` · Output: `my-docs/dist/`
 
 ## Add docs to an existing app
 
@@ -22,7 +22,7 @@ Run `bun run --cwd my-docs build` to generate `my-docs/dist/`.
 bun add @xlonglink/core react-router
 ```
 
-For Markdown and MDX, add the MDX plugin to Vite:
+### Markdown and MDX
 
 ```sh
 bun add -d @mdx-js/rollup remark-gfm
@@ -34,65 +34,79 @@ import mdx from '@mdx-js/rollup';
 import gfm from 'remark-gfm';
 
 export default {
-    plugins: [mdx({ remarkPlugins: [gfm] })]
+  plugins: [mdx({ remarkPlugins: [gfm] })]
 };
 ```
 
 ## Connect React Router
 
 ```jsx
-import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router';
-import { DocsLayout } from '@xlonglink/core/docs';
+import {
+  BrowserRouter,
+  Link,
+  Outlet,
+  Route,
+  Routes,
+  useLocation
+} from 'react-router';
+import {
+  CodeBlock,
+  DocsLayout,
+  DocsTable
+} from '@xlonglink/core/docs';
 import '@xlonglink/core/docs/styles.css';
 import Introduction from './introduction.md';
 import Examples from './examples.mdx';
 import Reference from './reference.jsx';
 
+const components = { pre: CodeBlock, table: DocsTable };
 const navigation = [
-    { title: 'Introduction', url: '/' },
-    { title: 'Examples', url: '/examples' },
-    { title: 'Reference', url: '/reference' }
+  { title: 'Introduction', url: '/' },
+  { title: 'Examples', url: '/examples' },
+  { title: 'Reference', url: '/reference' }
 ];
 
 function Layout() {
-    const { pathname } = useLocation();
-    return (
-        <DocsLayout navigation={navigation} currentPath={pathname} link={Link}>
-            <Outlet />
-        </DocsLayout>
-    );
+  const { pathname } = useLocation();
+  return (
+    <DocsLayout
+      navigation={navigation}
+      currentPath={pathname}
+      link={Link}
+    >
+      <Outlet />
+    </DocsLayout>
+  );
 }
 
 export default function App() {
-    return (
-        <BrowserRouter>
-            <Routes>
-                <Route element={<Layout />}>
-                    <Route index element={<Introduction />} />
-                    <Route path="examples" element={<Examples />} />
-                    <Route path="reference" element={<Reference />} />
-                </Route>
-            </Routes>
-        </BrowserRouter>
-    );
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route
+            index
+            element={<Introduction components={components} />}
+          />
+          <Route
+            path="examples"
+            element={<Examples components={components} />}
+          />
+          <Route path="reference" element={<Reference />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
 }
 ```
 
-Start each page with `# Title` or an `h1`.
-See [sidebar navigation](/docs/navigation) for grouping and page order.
-
-To render code blocks, tables and Mermaid charts, import `CodeBlock` and `DocsTable` from `@xlonglink/core/docs`.
-Pass `components={{ pre: CodeBlock, table: DocsTable }}` to the compiled page.
-See [Documentation features](/docs/features) for rendered examples and their Markdown source.
+[Sidebar navigation](/docs/navigation) · [Documentation features](/docs/features)
 
 ## Theme
 
-The documentation stylesheet shares [theme variables](/getting-started#apply-a-shadcn-theme) such as `--background`, `--foreground`, `--muted`, `--border` and `--primary`.
-Override them after `@xlonglink/core/docs/styles.css`. Set `.dark` on `<html>` to apply your dark palette.
-
-Pass a theme switcher to `actions`. To customize the header, use `renderHeader` and include the controls it receives.
+[Theme variables](/getting-started#apply-a-shadcn-theme) · `DocsLayout` props: `actions`, `renderHeader`
 
 ## Static hosting
 
-Configure your host to serve `index.html` for each route. This site generates a copy for each guide at build time.
-For a subdirectory, set Vite's `base` and pass `import.meta.env.BASE_URL` to `BrowserRouter` as `basename`.
+- Route fallback: `index.html`
+- Vite `base`: `<BrowserRouter basename={import.meta.env.BASE_URL}>`

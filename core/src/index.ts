@@ -43,7 +43,7 @@ export { FileViewer } from './ui/file-viewer.js';
 export { Frame } from './ui/frame.js';
 
 export { useConfirm, type ConfirmationOptions } from './hooks/use-confirm.js';
-export { Form, Controller } from './ui/form.js';
+export { Form } from './ui/form.js';
 export { Field } from './ui/field.js';
 export { Input } from './ui/input.js';
 export { Textarea } from './ui/textarea.js';

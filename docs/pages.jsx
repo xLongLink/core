@@ -15,7 +15,7 @@ const guides = Object.entries(files)
         const folder = source.includes('/') ? source.split('/')[0] : 'Guide';
         const title = url.split('/').pop().replaceAll('-', ' ') || 'Home';
         return {
-            source,
+            source: `src/${source}`,
             url,
             element: (
                 <>
@@ -55,6 +55,7 @@ const sections = views.map((view) => {
     const children = view.title === 'Introduction' ? views.slice(1) : groups.get(view.group ?? view.title);
     return {
         ...view,
+        source: 'views.ts',
         element: (
             <>
                 <h1>{view.title}</h1>

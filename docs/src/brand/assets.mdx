@@ -6,29 +6,27 @@ order: 5
 
 ## React
 
-The logo, wordmark and loaders inherit the text color. Set `color` to override it.
-
 ```jsx
 import { Loader, Logo, Wordmark } from '@xlonglink/core/react';
 
 <>
-    <Logo size={48} />
-    <Wordmark width={180} />
-    <Loader variant="intro" />
-    <Loader variant="outro" />
-</>
+  <Logo size={48} />
+  <Wordmark width={180} />
+  <Loader variant="intro" />
+  <Loader variant="outro" />
+</>;
 ```
 
-The intro shades the logo in pencil. The outro assembles it along construction lines.
-Both show a static logo when reduced motion is enabled.
+- `color`: inherited text color by default
+- `Loader` with reduced motion: static logo
 
 ## Canvas
 
-Use `logoPaths` to draw or animate the four pieces in a 256 × 256 coordinate system.
+`logoPaths`: 256 × 256
 
 ```js
 import { logoPaths } from '@xlonglink/core/brand';
 
-const pieces = logoPaths.map(path => new Path2D(path));
+const pieces = logoPaths.map((path) => new Path2D(path));
 for (const piece of pieces) ctx.fill(piece);
 ```

@@ -46,7 +46,6 @@ export function LandingPage(layout) {
             <Landing>
                 <Hero>
                     <h1>LongLink <span className="align-top font-(family-name:--longlink-handwriting) text-[1.18em] leading-[.9] font-bold tracking-tight">Core</span></h1>
-                    <p>React components, brand assets and drawing tools for docs.</p>
                     <InstallCommand>npm install @xlonglink/core</InstallCommand>
                 </Hero>
                 <GuideCards>
@@ -65,7 +64,6 @@ export function LandingPage(layout) {
                             <Stroke d="M113 83h15M130 24l-2 104m1-103h16m-16 26h16m-16 26h16m-16 25h16m-16 26h16" />
                         </Sketch>
                         <strong>Getting started</strong>
-                        Install Core with npm.
                     </GuideCard>
                     <GuideCard href={`${base}docs`}>
                         <Sketch viewBox="0 0 264 152" aria-hidden="true">
@@ -78,7 +76,6 @@ export function LandingPage(layout) {
                             </g>
                         </Sketch>
                         <strong>Docs</strong>
-                        Build a React guide with Markdown and MDX.
                     </GuideCard>
                     <GuideCard href={`${base}brand`}>
                         <Sketch viewBox="0 0 264 152" aria-hidden="true" overlay={<text x="177" y="72">{amber}</text>}>
@@ -101,7 +98,6 @@ export function LandingPage(layout) {
                             <Hatch d="M117 97l47-3 2 37-50 2z" />
                         </Sketch>
                         <strong>Brand</strong>
-                        Use LongLink colors, fonts and logos.
                     </GuideCard>
                 </GuideCards>
             </Landing>

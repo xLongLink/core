@@ -21,7 +21,8 @@ const statusOptions = [
 
 export default function OrderStatus({ onSave = () => {} } = {}) {
   const form = useForm({ defaultValues: { status: 'open' } });
-  const { errors, isDirty, isSubmitting, isSubmitSuccessful } = form.formState;
+  const { errors, isDirty, isSubmitting, isSubmitSuccessful } =
+    form.formState;
 
   return (
     <Box width={320} maxWidth="100%">
@@ -32,12 +33,20 @@ export default function OrderStatus({ onSave = () => {} } = {}) {
           </Field>
           <Stack direction="horizontal" gap={2}>
             <Button type="submit">Save</Button>
-            <Button type="reset" variant="outline" disabled={!isDirty || isSubmitting}>
+            <Button
+              type="reset"
+              variant="outline"
+              disabled={!isDirty || isSubmitting}
+            >
               Reset
             </Button>
           </Stack>
-          {errors.root?.message && <Text role="alert">{errors.root.message}</Text>}
-          {isSubmitSuccessful && <Text role="status">Status saved.</Text>}
+          {errors.root?.message && (
+            <Text role="alert">{errors.root.message}</Text>
+          )}
+          {isSubmitSuccessful && (
+            <Text role="status">Status saved.</Text>
+          )}
         </Stack>
       </Form>
     </Box>

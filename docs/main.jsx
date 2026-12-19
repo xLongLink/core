@@ -24,8 +24,7 @@ async function openEditor(file) {
 }
 
 /** Use the editor in development and GitHub in production. */
-function editPage(source) {
-    const file = `src/${source}`;
+function editPage(file) {
     return import.meta.env.DEV ? () => openEditor(file) : `${github}/edit/main/docs/${file}`;
 }
 
@@ -83,7 +82,7 @@ function App() {
                         {...layout}
                         navigation={navigationFor(guide)}
                         currentPath={pathname}
-                        updated={guide?.updated}
+                        updated={guide?.updated ?? __GUIDE_DATES__[guide?.source]}
                         edit={guide?.source && editPage(guide.source)}
                     >
                         <Outlet />

@@ -16,7 +16,7 @@ import { useForm } from 'react-hook-form';
 
 function Example({ onSave = () => {} } = {}) {
   const form = useForm({
-    defaultValues: { name: "New order" },
+    defaultValues: { name: 'New order' }
   });
 
   return (
@@ -30,8 +30,12 @@ function Example({ onSave = () => {} } = {}) {
           <Input />
         </Field>
         <Button type="submit">Save</Button>
-        {form.formState.isSubmitSuccessful && <Text role="status">Name saved.</Text>}
-        {form.formState.errors.root?.message && <p role="alert">{form.formState.errors.root.message}</p>}
+        {form.formState.isSubmitSuccessful && (
+          <Text role="status">Name saved.</Text>
+        )}
+        {form.formState.errors.root?.message && (
+          <p role="alert">{form.formState.errors.root.message}</p>
+        )}
       </Stack>
     </Form>
   );

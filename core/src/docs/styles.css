@@ -223,6 +223,22 @@
         code {
             font: 400 15px/24px var(--font-mono, var(--longlink-mono));
         }
+        article .code-block {
+            pre {
+                font-size: 13px;
+                line-height: 22px;
+                tab-size: 2;
+            }
+            pre > code {
+                font: inherit;
+            }
+            &[data-line-numbers] .line::before {
+                width: 3ch;
+                margin-right: 2ch;
+                text-align: right;
+                user-select: none;
+            }
+        }
         :not(pre) > code {
             background: var(--muted);
             color: var(--primary);

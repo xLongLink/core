@@ -14,10 +14,22 @@ import { ComponentPreview } from '../../preview.jsx';
 ```jsx
 function Example() {
   return (
-    <Tabs id="section" defaultValue="overview" items={[
-      { value: 'overview', label: 'Overview', content: <Text>Overview content</Text> },
-      { value: 'activity', label: 'Activity', content: <Text>Activity content</Text> }
-    ]} />
+    <Tabs
+      id="section"
+      defaultValue="overview"
+      items={[
+        {
+          value: 'overview',
+          label: 'Overview',
+          content: <Text>Overview content</Text>
+        },
+        {
+          value: 'activity',
+          label: 'Activity',
+          content: <Text>Activity content</Text>
+        }
+      ]}
+    />
   );
 }
 ```

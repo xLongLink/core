@@ -18,20 +18,28 @@ const files = [
   { name: 'delivery-note-239.pdf', type: 'PDF' },
   { name: 'inventory.csv', type: 'CSV' },
   { name: 'pricing.xlsx', type: 'XLSX' },
-  { name: 'product-photo.webp', type: 'WEBP' },
+  { name: 'product-photo.webp', type: 'WEBP' }
 ];
 
 function Example() {
   const [search, setSearch] = useState('');
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 5 });
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: 5
+  });
   const term = search.trim().toLowerCase();
-  const data = useMemo(() => files.filter((file) => file.name.includes(term)), [term]);
+  const data = useMemo(
+    () => files.filter((file) => file.name.includes(term)),
+    [term]
+  );
   const columns = [
     {
       accessorKey: 'name',
-      header: ({ column }) => <DataGridColumnHeader column={column} title="File" />,
+      header: ({ column }) => (
+        <DataGridColumnHeader column={column} title="File" />
+      )
     },
-    { accessorKey: 'type', header: 'Type' },
+    { accessorKey: 'type', header: 'Type' }
   ];
   const table = useTable({
     features: dataGridFeatures,
@@ -39,7 +47,7 @@ function Example() {
     columns,
     getRowId: (file) => file.name,
     state: { pagination },
-    onPaginationChange: setPagination,
+    onPaginationChange: setPagination
   });
 
   function changeSearch(value) {
@@ -51,10 +59,20 @@ function Example() {
     <Box width="100%" maxWidth={640}>
       <DataGrid
         table={table}
-        tableLayout={{ dense: true, headerBackground: false, rowBorder: true }}
+        tableLayout={{
+          dense: true,
+          headerBackground: false,
+          rowBorder: true
+        }}
         emptyMessage={
           <Empty title="No files found">
-            <Button size="sm" variant="outline" onClick={() => changeSearch('')}>Clear search</Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => changeSearch('')}
+            >
+              Clear search
+            </Button>
           </Empty>
         }
       >

@@ -22,7 +22,15 @@ function Example() {
       title="Order details"
       description="Review this order before continuing."
       trigger={<Button variant="outline">Open dialog</Button>}
-      footer={<Button type="button" variant="outline" onClick={() => setOpen(false)}>Done</Button>}
+      footer={
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setOpen(false)}
+        >
+          Done
+        </Button>
+      }
     >
       <Field name="reference" label="Reference">
         <Input defaultValue="PO-871" />

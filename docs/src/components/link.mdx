@@ -12,7 +12,9 @@ import { ComponentPreview } from '../../preview.jsx';
 ## Example
 
 ```jsx
-const file = new Blob(['A sample document preview.'], { type: 'text/plain' });
+const file = new Blob(['A sample document preview.'], {
+  type: 'text/plain'
+});
 
 function Example() {
   const [isOpen, setIsOpen] = useState(false);
@@ -20,12 +22,21 @@ function Example() {
   return (
     <Stack>
       <Link href="./button">Button documentation</Link>
-      <Link href="data:text/plain,A%20sample%20document." download="sample-document.txt">
+      <Link
+        href="data:text/plain,A%20sample%20document."
+        download="sample-document.txt"
+      >
         sample-document.txt
       </Link>
-      <Link onClick={() => setIsOpen(true)} aria-haspopup="dialog">Preview document</Link>
+      <Link onClick={() => setIsOpen(true)} aria-haspopup="dialog">
+        Preview document
+      </Link>
       {isOpen && (
-        <Dialog title="sample-document.txt" open onOpenChange={setIsOpen}>
+        <Dialog
+          title="sample-document.txt"
+          open
+          onOpenChange={setIsOpen}
+        >
           <FileViewer file={file} title="sample-document.txt" />
         </Dialog>
       )}

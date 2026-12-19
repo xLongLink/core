@@ -2,8 +2,6 @@ import { controlProps, type PublicProps } from '../lib/props.js';
 import type { ComponentProps } from 'react';
 import { FormProvider, type FieldValues, type UseFormReturn } from 'react-hook-form';
 
-export { Controller } from 'react-hook-form';
-
 type NativeProps = PublicProps<
     Omit<ComponentProps<'form'>, 'action' | 'method' | 'encType' | 'target' | 'acceptCharset'>
 >;

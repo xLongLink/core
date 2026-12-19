@@ -5,11 +5,12 @@ icon: pencil
 order: 6
 ---
 
-Pass SVG path data to `draw`. Use the returned paths in SVG or Canvas.
-The same input produces the same strokes on every frame.
-
 ```js
-import { draw, hatchOpacity, strokeWidth } from '@xlonglink/core/drawing';
+import {
+  draw,
+  hatchOpacity,
+  strokeWidth
+} from '@xlonglink/core/drawing';
 import { chalk } from '@xlonglink/core/brand';
 
 const { outline, shading } = draw('M20 20h160v60H20z', 'hatch');
@@ -24,4 +25,9 @@ ctx.stroke(new Path2D(outline));
 ctx.restore();
 ```
 
-Omit `'hatch'` for an outline alone. Import ready-made paths such as `arrow` and `underline` from `@xlonglink/core/ink`.
+```js
+import { draw } from '@xlonglink/core/drawing';
+import { arrow, underline } from '@xlonglink/core/ink';
+
+const paths = [arrow, underline].map((path) => draw(path).outline);
+```

@@ -13,21 +13,14 @@ const examples = Object.fromEntries(
 export function ComponentPreview({ name }) {
     const Example = examples[`./src/components/${name}.mdx`];
     return (
-        <Box
-            data-docs-unstyled
-            role="region"
-            aria-label={`${name} preview`}
-            background="outline"
-            padding={8}
-            minHeight={160}
-            overflow="auto"
-            center
-        >
-            <ErrorBoundary fallback={<p role="alert">Unable to render example.</p>}>
-                <Suspense fallback={<span role="status">Loading example…</span>}>
-                    <Example />
-                </Suspense>
-            </ErrorBoundary>
-        </Box>
+        <div data-docs-unstyled className="sketch-frame">
+            <Box role="region" aria-label={`${name} preview`} padding={8} minHeight={160} overflow="auto" center>
+                <ErrorBoundary fallback={<p role="alert">Unable to render example.</p>}>
+                    <Suspense fallback={<span role="status">Loading example…</span>}>
+                        <Example />
+                    </Suspense>
+                </ErrorBoundary>
+            </Box>
+        </div>
     );
 }
