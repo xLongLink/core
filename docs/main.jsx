@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { ThemeProvider, useTheme } from 'next-themes';
 import { ErrorBoundary } from 'react-error-boundary';
 import { MDXProvider } from '@mdx-js/react';
 import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router';
@@ -50,41 +50,15 @@ function Preview({ title, children }) {
     );
 }
 
-/** Use the system preference until the reader chooses a theme. */
-function initialTheme() {
-    try {
-        const saved = localStorage.getItem('ll-theme');
-        if (saved === 'light' || saved === 'dark') return saved;
-    } catch {
-        // Storage can be disabled.
-    }
-    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-/** Keep the selected theme across landing page and guide navigation. */
+/** Share the site header between the landing page and guides. */
 function App() {
     const location = useGuideLocation();
     const { pathname } = location;
     const guide = routes.find((item) => item.url === pathname);
-    const [theme, setTheme] = useState(initialTheme);
-    useLayoutEffect(() => {
-        const classes = document.documentElement.classList;
-        classes.toggle('dark', theme === 'dark');
-        classes.toggle('light', theme === 'light');
-    }, [theme]);
-    const next = theme === 'dark' ? 'light' : 'dark';
-
-    function toggleTheme() {
-        setTheme(next);
-        try {
-            localStorage.setItem('ll-theme', next);
-        } catch {
-            // Keep the selection in memory.
-        }
-    }
-
+    const { resolvedTheme, setTheme } = useTheme();
+    const next = resolvedTheme === 'dark' ? 'light' : 'dark';
     const actions = (
-        <button type="button" aria-label={`Switch to ${next} theme`} onClick={toggleTheme}>
+        <button type="button" aria-label={`Switch to ${next} theme`} onClick={() => setTheme(next)}>
             {next === 'dark' ? <Moon /> : <Sun />}
         </button>
     );
@@ -125,7 +99,9 @@ function App() {
 createRoot(document.getElementById('root')).render(
     <BrowserRouter basename={base}>
         <MDXProvider components={{ ...components, Preview }}>
-            <App />
+            <ThemeProvider attribute="class" storageKey="ll-theme">
+                <App />
+            </ThemeProvider>
         </MDXProvider>
     </BrowserRouter>
 );

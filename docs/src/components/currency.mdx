@@ -15,17 +15,19 @@ export const sketch = (
   </>
 );
 
-import { Currency } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
 
+```jsx live
+import { Currency } from '@xlonglink/core';
+
 export function Example() {
   return <Currency value={1234.5} currency="USD" />;
 }
+```
 
 ## Properties
 

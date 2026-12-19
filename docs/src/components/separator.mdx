@@ -15,13 +15,14 @@ export const sketch = (
   </>
 );
 
-import { Box, Separator, Stack, Text } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
+
+```jsx live
+import { Box, Separator, Stack, Text } from '@xlonglink/core';
 
 export const Example = /** Separates sections horizontally and details vertically. */
 function OrderSummary() {
@@ -39,6 +40,7 @@ function OrderSummary() {
     </Box>
   );
 }
+```
 
 ## Properties
 

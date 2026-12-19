@@ -15,13 +15,14 @@ export const sketch = (
   </>
 );
 
-import { Box, Map, MapGeoJSON } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
+
+```jsx live
+import { Box, Map, MapGeoJSON } from '@xlonglink/core';
 
 export const region = {
   type: 'Feature',
@@ -49,6 +50,7 @@ export function Example() {
     </Box>
   );
 }
+```
 
 ## Properties
 

@@ -15,14 +15,15 @@ export const sketch = (
   </>
 );
 
-import { useState } from 'react';
-import { Button, Dialog, Field, Input } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
+
+```jsx live
+import { useState } from 'react';
+import { Button, Dialog, Field, Input } from '@xlonglink/core';
 
 export function Example() {
   const [open, setOpen] = useState(false);
@@ -50,6 +51,7 @@ export function Example() {
     </Dialog>
   );
 }
+```
 
 ## Properties
 

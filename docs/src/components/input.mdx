@@ -15,14 +15,14 @@ export const sketch = (
   </>
 );
 
-import { Button, Field, Form, Input, Stack, Text } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
 
+```jsx live
+import { Button, Field, Form, Input, Stack, Text } from '@xlonglink/core';
 import { useForm } from 'react-hook-form';
 
 export function Example({ onSave = () => {} } = {}) {
@@ -51,6 +51,7 @@ export function Example({ onSave = () => {} } = {}) {
     </Form>
   );
 }
+```
 
 ## Properties
 

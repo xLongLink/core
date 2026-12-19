@@ -15,13 +15,14 @@ export const sketch = (
   </>
 );
 
-import { DataGrid } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
+
+```jsx live
+import { DataGrid } from '@xlonglink/core';
 
 export const files = Array.from({ length: 32 }, (_, index) => ({
   id: index + 1,
@@ -41,6 +42,7 @@ export const Example = function Files() {
     />
   );
 }
+```
 
 ## Properties
 

@@ -15,8 +15,6 @@ export const sketch = (
   </>
 );
 
-import { Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText, Icon, Stack } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
@@ -30,6 +28,16 @@ Pending `onClick` promise: spinner visible, focus retained, repeat clicks blocke
 ```
 
 ## Example
+
+```jsx live
+import {
+  Button,
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+  Icon,
+  Stack
+} from '@xlonglink/core';
 
 export function Example() {
   const save = () =>
@@ -139,6 +147,7 @@ export function Example() {
     </Stack>
   );
 }
+```
 
 ## Properties
 

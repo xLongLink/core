@@ -15,14 +15,14 @@ export const sketch = (
   </>
 );
 
-import { Box, Button, Field, Form, Select, Stack, Text } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
 
+```jsx live
+import { Box, Button, Field, Form, Select, Stack, Text } from '@xlonglink/core';
 import { useForm } from 'react-hook-form';
 
 export const statusOptions = [
@@ -63,6 +63,7 @@ export const Example = function OrderStatus({ onSave = () => {} } = {}) {
     </Box>
   );
 }
+```
 
 ## Properties
 

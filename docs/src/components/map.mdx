@@ -14,15 +14,16 @@ export const sketch = (
   </>
 );
 
-import { Box, Map } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
 
-export const Example = function Example() {
+```jsx live
+import { Box, Map } from '@xlonglink/core';
+
+export function Example() {
   return (
     <Box width="100%" height={320}>
       <Map
@@ -33,6 +34,7 @@ export const Example = function Example() {
     </Box>
   );
 }
+```
 
 ## Properties
 

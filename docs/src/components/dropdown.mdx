@@ -15,14 +15,15 @@ export const sketch = (
   </>
 );
 
-import { useState } from 'react';
-import { Button, Dropdown } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
+
+```jsx live
+import { useState } from 'react';
+import { Button, Dropdown } from '@xlonglink/core';
 
 export const Example = function DisplayOptions() {
   const [numbers, setNumbers] = useState(true);
@@ -67,6 +68,7 @@ export const Example = function DisplayOptions() {
     />
   );
 }
+```
 
 ## Properties
 

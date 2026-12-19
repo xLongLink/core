@@ -15,14 +15,15 @@ export const sketch = (
   </>
 );
 
-import { useState } from 'react';
-import { Dialog, FileViewer, Link, Stack } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
+
+```jsx live
+import { useState } from 'react';
+import { Dialog, FileViewer, Link, Stack } from '@xlonglink/core';
 
 export const file = new Blob(['A sample document preview.'], {
   type: 'text/plain'
@@ -55,6 +56,7 @@ export function Example() {
     </Stack>
   );
 }
+```
 
 ## Properties
 

@@ -15,14 +15,15 @@ export const sketch = (
   </>
 );
 
-import { useState } from 'react';
-import { AreaChart, Box, Button, Card } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
+
+```jsx live
+import { useState } from 'react';
+import { AreaChart, Box, Button, Card } from '@xlonglink/core';
 
 export function Example() {
   const [months, setMonths] = useState(6);
@@ -75,6 +76,7 @@ export function Example() {
     </Box>
   );
 }
+```
 
 ## Properties
 

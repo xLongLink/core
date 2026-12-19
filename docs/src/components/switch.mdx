@@ -15,14 +15,15 @@ export const sketch = (
   </>
 );
 
-import { useState } from 'react';
-import { Field, Switch } from '@xlonglink/core';
-
 <Preview title={frontmatter.title}>
   <Example />
 </Preview>
 
 ## Example
+
+```jsx live
+import { useState } from 'react';
+import { Field, Switch } from '@xlonglink/core';
 
 export function Example() {
   const [checked, setChecked] = useState(true);
@@ -37,6 +38,7 @@ export function Example() {
     </Field>
   );
 }
+```
 
 ## Properties
 
