@@ -1,0 +1,13 @@
+[fmt]
+objectWrap = "collapse"
+printWidth = 120
+singleQuote = true
+tabWidth = 4
+trailingComma = "none"
+
+[lint.globals]
+__GUIDE_DATES__ = "readonly"
+
+[lint.rules]
+"react/rules-of-hooks" = "error"
+"react/exhaustive-deps" = "warn"

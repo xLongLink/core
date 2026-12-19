@@ -25,8 +25,7 @@ type MenuItem = {
 };
 
 type MenuEntry =
-    | (MenuItem & { kind: 'item' })
-    | { kind: 'subsection'; label: string; icon?: IconName; items: readonly MenuItem[] };
+    (MenuItem & { kind: 'item' }) | { kind: 'subsection'; label: string; icon?: IconName; items: readonly MenuItem[] };
 
 /** Derives each item's navigation fragment from its label. */
 function menuItemId(item: MenuItem): string {

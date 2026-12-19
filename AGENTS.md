@@ -60,5 +60,5 @@ Use `GridItem` or `StackItem` to position one child.
 ## Verify changes
 
 Update public types, affected examples in `docs/src/components/`, and behavioral
-tests in `core/tests/` together. Run `npm run lint`, `npm test`, and `npm run build`
+tests in `core/tests/` together. Run `bun run lint`, `bun run test`, and `bun run build`
 in `core/`. Build `docs/` after Core when changing guides or package exports.

@@ -27,7 +27,7 @@ React components, drawing tools, and brand assets for LongLink applications and 
 Install Core in a React 18 or 19 project:
 
 ```sh
-npm install @xlonglink/core
+bun add @xlonglink/core
 ```
 
 Import the stylesheet once, then import the components you use:
@@ -75,21 +75,22 @@ Run `bun run --cwd my-docs dev` to preview the site. Add `.md`, `.mdx` or `.jsx`
 
 ## Contribute to LongLink Core
 
-Use Node.js 24 and npm for Core, and Bun 1.5 for documentation. Run these commands from the repository root:
+Use Bun 1.5.0 for Core and the documentation. Run these commands from the repository root:
 
 ### Preview the documentation
 
 ```sh
-npm --prefix core ci
-npm --prefix core test
-npm --prefix core run build
+bun install --cwd core --frozen-lockfile
+bun run --cwd core lint
+bun run --cwd core test
+bun run --cwd core build
 bun install --cwd docs --frozen-lockfile
-make docs
+bun run --cwd docs dev
 ```
 
 Open <http://localhost:5173>. Edit the [landing page](docs/src/index.jsx) or the [guides](docs/src/).
 
-The [React example](docs/) uses the local Core build. Run `npm --prefix core run build` after changing Core.
+The [React example](docs/) uses the local Core build. Run `bun run --cwd core build` after changing Core.
 Run `bun run --cwd docs build` to generate the site in `docs/dist/`.
 
 To test the initializer with the local Core build, run `bun core/bin/core.js init my-docs`.
@@ -100,8 +101,8 @@ From your application, set the path to the cloned repository and install a local
 
 ```sh
 repo=/path/to/clone
-archive=$(npm pack "$repo/core" --silent)
-npm install "./$archive"
+bun pm --cwd "$repo/core" pack --filename "$PWD/core.tgz"
+bun add ./core.tgz
 ```
 
 ### Release
@@ -109,9 +110,9 @@ npm install "./$archive"
 From a clean `main`, run the following for a patch release. Use `minor` or `major` for larger changes.
 
 ```sh
-npm --prefix core version patch --no-git-tag-version
-tag="v$(node -p "require('./core/package.json').version")"
-git add core/package.json core/package-lock.json
+bun pm --cwd core version patch --no-git-tag-version
+tag="v$(bun -p "require('./core/package.json').version")"
+git add core/package.json
 git commit -m "Release $tag"
 git tag "$tag"
 git push --atomic origin main "$tag"
@@ -119,6 +120,7 @@ git push --atomic origin main "$tag"
 
 Pushing a `vX.Y.Z` tag triggers the Core workflow. It checks the package version, builds Core and the example,
 publishes to npm through trusted publishing, and attaches the same archive to a GitHub release.
+Bun 1.5 does not generate npm provenance statements.
 
 <br />
 

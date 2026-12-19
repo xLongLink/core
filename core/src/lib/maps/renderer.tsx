@@ -1551,10 +1551,7 @@ function RouteMarker({ at, children, ...markerProps }: RouteMarkerProps) {
 }
 
 type MapGeoJSONData<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonProperties> =
-    | GeoJSON.FeatureCollection<GeoJSON.Geometry, P>
-    | GeoJSON.Feature<GeoJSON.Geometry, P>
-    | GeoJSON.Geometry
-    | string;
+    GeoJSON.FeatureCollection<GeoJSON.Geometry, P> | GeoJSON.Feature<GeoJSON.Geometry, P> | GeoJSON.Geometry | string;
 
 type MapFillPaint = NonNullable<MapLibreGL.FillLayerSpecification['paint']>;
 type MapLinePaint = NonNullable<MapLibreGL.LineLayerSpecification['paint']>;

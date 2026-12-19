@@ -692,8 +692,7 @@ function Cascader<T>({
 
     // Public props are discriminated, internals are not: one assertion.
     const onValueChange = onValueChangeProp as
-        | ((value: string | string[], details: CascaderChangeDetails<T>) => void)
-        | undefined;
+        ((value: string | string[], details: CascaderChangeDetails<T>) => void) | undefined;
 
     // No `onChange`: `onValueChange` takes a second argument, so `emitSelection`
     // invokes it rather than the state hook, which only knows the value.
@@ -2567,7 +2566,6 @@ function CascaderEmpty({
     className,
     children,
     // Accepted and ignored; destructured so it is never spread onto the DOM.
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     skeletonRows,
     ...props
 }: CascaderEmptyProps) {

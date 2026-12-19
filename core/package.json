@@ -1,6 +1,7 @@
 {
     "name": "@xlonglink/core",
     "version": "0.9.2",
+    "packageManager": "bun@1.5.0",
     "description": "LongLink brand assets, drawing tools, React UI and documentation components.",
     "repository": {
         "type": "git",
@@ -43,13 +44,13 @@
         "./brand/styles.css": "./src/brand/styles.css"
     },
     "scripts": {
-        "test": "tsc -p tests && vitest run --environment happy-dom",
-        "format": "oxfmt --config ../.oxfmtrc.json src tests",
-        "lint": "oxlint --config ../.oxlintrc.json src tests && oxfmt --config ../.oxfmtrc.json --check src tests",
-        "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
-        "build": "tsc && tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify && tailwindcss -i src/ui/build.css -o dist/ui/styles.css --minify",
-        "postbuild": "node scripts/examples.mjs && node scripts/starter.mjs",
-        "prepack": "npm run build"
+        "test": "bun --bun tsc -p tests && bun --bun vitest run --environment happy-dom",
+        "format": "bun fmt src tests",
+        "lint": "bun lint --no-script src tests && bun fmt --check src tests",
+        "prebuild": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+        "build": "bun --bun tsc && bun --bun tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify && bun --bun tailwindcss -i src/ui/build.css -o dist/ui/styles.css --minify",
+        "postbuild": "bun scripts/examples.mjs && bun scripts/starter.mjs",
+        "prepack": "bun run build"
     },
     "dependencies": {
         "@base-ui/react": "^1.9.0",
@@ -130,8 +131,6 @@
         "@types/react-dom": "^19.3.0",
         "happy-dom": "^21.0.4",
         "maplibre-gl": "^6",
-        "oxfmt": "^0.83.0",
-        "oxlint": "^1.98.0",
         "pdfjs-dist": "^6.5.438",
         "react": "^19.2.0",
         "react-dom": "^19.2.0",

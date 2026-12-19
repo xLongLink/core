@@ -46,7 +46,7 @@ export function LandingPage(layout) {
             <Landing>
                 <Hero>
                     <h1>LongLink <span className="align-top font-(family-name:--longlink-handwriting) text-[1.18em] leading-[.9] font-bold tracking-tight">Core</span></h1>
-                    <InstallCommand>npm install @xlonglink/core</InstallCommand>
+                    <InstallCommand>bun add @xlonglink/core</InstallCommand>
                 </Hero>
                 <GuideCards>
                     <GuideCard href={`${base}getting-started`}>

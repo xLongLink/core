@@ -1,0 +1,33 @@
+[fmt]
+objectWrap = "collapse"
+printWidth = 120
+singleQuote = true
+tabWidth = 4
+trailingComma = "none"
+
+[lint]
+typeAware = false
+
+[lint.categories]
+correctness = "warn"
+
+[lint.rules]
+"import/*" = "off"
+"jsx-a11y/*" = "off"
+"vitest/*" = "off"
+"react/rules-of-hooks" = "error"
+"react/exhaustive-deps" = "warn"
+
+[[lint.overrides]]
+files = [
+    "**/lib/cascader/**/*",
+    "**/lib/code-block/**/*",
+    "**/lib/data-grid/**/*",
+    "**/lib/filters/**/*",
+    "**/lib/maps/renderer.tsx"
+]
+
+[lint.overrides.rules]
+"react/refs" = "off"
+"react/set-state-in-effect" = "off"
+no-restricted-imports = ["error", { patterns = ["**/ui/**"] }]
