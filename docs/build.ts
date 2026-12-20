@@ -75,22 +75,9 @@ async function buildSite(dir: string, base: string) {
 }
 
 if (import.meta.main) {
-    const { values } = parseArgs({
-        options: { base: { type: 'string', default: '/' }, preview: { type: 'boolean' }, port: { type: 'string' } }
-    });
+    const { values } = parseArgs({ options: { base: { type: 'string', default: '/' } } });
     const base = values.base.replace(/\/?$/, '/');
     if (!/^\/(?:[\w-]+\/)*$/.test(base)) throw new Error('Expected a base path such as /core/');
 
-    const dir = Bun.fileURLToPath(new URL('dist', import.meta.url));
-    if (values.preview) {
-        const server = Bun.serve({
-            hostname: 'localhost',
-            port: Number(values.port ?? 0),
-            development: false,
-            routes: { [`${base}*`]: { dir } }
-        });
-        console.log(new URL(base, server.url).href);
-    } else {
-        await buildSite(dir, base);
-    }
+    await buildSite(Bun.fileURLToPath(new URL('dist', import.meta.url)), base);
 }

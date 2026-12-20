@@ -40,27 +40,10 @@ async function build(base: string) {
     }
 }
 
-async function main() {
-    const { values } = parseArgs({
-        args: Bun.argv.slice(3),
-        options: { base: { type: 'string', default: '/' }, port: { type: 'string' } }
-    });
+if (import.meta.main) {
+    const { values } = parseArgs({ options: { base: { type: 'string', default: '/' } } });
     const base = values.base.replace(/\/?$/, '/');
     if (!/^\/(?:[\w-]+\/)*$/.test(base)) throw new Error('Expected a base path such as /core/');
 
-    if (Bun.argv[2] === 'build') {
-        await build(base);
-    } else if (Bun.argv[2] === 'preview') {
-        const server = Bun.serve({
-            hostname: 'localhost',
-            port: Number(values.port ?? 0),
-            development: false,
-            routes: { [`${base}*`]: { dir: './dist' } }
-        });
-        console.log(new URL(base, server.url).href);
-    } else {
-        throw new Error('Expected build or preview.');
-    }
+    await build(base);
 }
-
-if (import.meta.main) await main();

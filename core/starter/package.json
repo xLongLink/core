@@ -5,8 +5,7 @@
     "scripts": {
         "lint": "bun lint --no-script --max-warnings 0",
         "dev": "bun index.html",
-        "build": "bun build.ts build",
-        "preview": "bun build.ts preview"
+        "build": "bun build.ts"
     },
     "dependencies": {
         "react": "^19.2.0",

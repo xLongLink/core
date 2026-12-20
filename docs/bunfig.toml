@@ -102,13 +102,6 @@ all = "error"
 "react-perf/jsx-no-jsx-as-prop" = "off"
 "jsx-a11y/prefer-tag-over-role" = "off"
 
-# The preview server prints its local URL.
-[[lint.overrides]]
-files = ["build.ts"]
-
-[lint.overrides.rules]
-"no-console" = "off"
-
 # Entry points run at the top level.
 [[lint.overrides]]
 files = ["build.ts", "main.jsx"]

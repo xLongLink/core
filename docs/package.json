@@ -6,8 +6,7 @@
     "scripts": {
         "lint": "bun lint --no-script --max-warnings 0",
         "dev": "bun index.html",
-        "build": "bun build.ts",
-        "preview": "bun build.ts --preview"
+        "build": "bun build.ts"
     },
     "dependencies": {
         "@xlonglink/core": "link:../core",

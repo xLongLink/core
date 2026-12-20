@@ -164,7 +164,6 @@ all = "error"
 files = ["build.ts"]
 
 [lint.overrides.rules]
-"no-console" = "off"
 "no-await-in-loop" = "off"
 "bun/no-cwd-dependent-path" = "off"
 "bun/no-side-effects-on-import" = "off"
