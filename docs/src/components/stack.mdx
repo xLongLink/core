@@ -4,7 +4,7 @@ icon: layers
 section: Layouts
 ---
 
-import { Box, Stack, StackItem, Text } from '@xlonglink/core/ui';
+import { Box, Stack, Item, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -15,13 +15,13 @@ export function Example() {
             <Text>Label</Text>
           </Stack>
         </Box>
-        <StackItem size="fill">
+        <Item size="fill">
           <Box background="outline">
             <Stack padding={3}>
               <Text>Flexible content</Text>
             </Stack>
           </Box>
-        </StackItem>
+        </Item>
       </Stack>
     </Box>
   );
@@ -34,7 +34,7 @@ export function Example() {
 ## Example
 
 ```jsx
-import { Box, Stack, StackItem, Text } from '@xlonglink/core/ui';
+import { Box, Stack, Item, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -45,13 +45,13 @@ export function Example() {
             <Text>Label</Text>
           </Stack>
         </Box>
-        <StackItem size="fill">
+        <Item size="fill">
           <Box background="outline">
             <Stack padding={3}>
               <Text>Flexible content</Text>
             </Stack>
           </Box>
-        </StackItem>
+        </Item>
       </Stack>
     </Box>
   );
@@ -75,11 +75,13 @@ export function Example() {
 | `align` | `"start" \| "center" \| "end" \| "stretch"` | `"stretch"` |
 | `wrap` | `"nowrap" \| "wrap" \| "wrap-reverse"` | `"nowrap"` |
 
-### StackItem
+### Item
+
+Use `size="fill"` to take up free space or `size="static"` to prevent shrinking. Omit `size` for normal flex sizing. Set `align` to override the parent’s alignment for one child.
 
 | Prop | Type | Default |
 | --- | --- | --- |
 | `children` | `ReactNode` | - |
-| `size` | `"fill" \| "static"` | `"static"` |
+| `size` | `"fill" \| "static"` | - |
 | `isScrollable` | `boolean` | `false` |
-| `crossAlignSelf` | `"start" \| "center" \| "end" \| "stretch"` | - |
+| `align` | `"start" \| "center" \| "end" \| "stretch"` | - |

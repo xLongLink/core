@@ -4,7 +4,7 @@ icon: grid-2x2
 section: Layouts
 ---
 
-import { Box, Grid, GridItem, Text } from '@xlonglink/core/ui';
+import { Box, Grid, Item, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -16,11 +16,11 @@ export function Example() {
         <Box background="outline" padding={3} center>
           <Text>Second column</Text>
         </Box>
-        <GridItem columns="full">
+        <Item columns="full">
           <Box background="outline" padding={3} center>
             <Text>Full-width content</Text>
           </Box>
-        </GridItem>
+        </Item>
       </Grid>
     </Box>
   );
@@ -33,7 +33,7 @@ export function Example() {
 ## Example
 
 ```jsx
-import { Box, Grid, GridItem, Text } from '@xlonglink/core/ui';
+import { Box, Grid, Item, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -45,11 +45,11 @@ export function Example() {
         <Box background="outline" padding={3} center>
           <Text>Second column</Text>
         </Box>
-        <GridItem columns="full">
+        <Item columns="full">
           <Box background="outline" padding={3} center>
             <Text>Full-width content</Text>
           </Box>
-        </GridItem>
+        </Item>
       </Grid>
     </Box>
   );
@@ -71,7 +71,7 @@ export function Example() {
 | `align` | `"start" \| "center" \| "end" \| "stretch"` | `"stretch"` |
 | `justify` | `"start" \| "center" \| "end" \| "stretch"` | `"stretch"` |
 
-### GridItem
+### Item
 
 Spans are limited to the current column count. Numeric grids collapse to one column through 768px. Use `columns={{ base: 2 }}` to keep two columns on small screens.
 
@@ -79,3 +79,5 @@ Spans are limited to the current column count. Numeric grids collapse to one col
 | --- | --- | --- |
 | `children` | `ReactNode` | - |
 | `columns` | `number \| "full"` | - |
+| `align` | `"start" \| "center" \| "end" \| "stretch"` | - |
+| `isScrollable` | `boolean` | `false` |

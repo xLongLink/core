@@ -34,7 +34,7 @@ export function Grid({
             data-slot="grid"
             {...controlProps(props)}
             className={cn(
-                'grid min-w-0 grid-cols-[repeat(var(--grid-count),minmax(0,1fr))] gap-3',
+                'grid min-w-0 grid-cols-[repeat(var(--grid-count),minmax(0,1fr))] gap-3 [&>[data-slot=item]]:grid [&>[data-slot=item]]:grid-cols-1',
                 typeof columns === 'object'
                     ? '[--grid-count:var(--grid-base)] sm:[--grid-count:var(--grid-sm)] md:[--grid-count:var(--grid-md)] lg:[--grid-count:var(--grid-lg)] xl:[--grid-count:var(--grid-xl)]'
                     : '[--grid-count:1] [@media(width>768px)]:[--grid-count:var(--grid-md)]'
@@ -56,26 +56,5 @@ export function Grid({
         >
             {children}
         </div>
-    );
-}
-
-/** Spans a View item across grid columns. */
-export function GridItem({
-    columns,
-    ...props
-}: PublicProps<ComponentPropsWithoutRef<'div'>> & {
-    /** Number of columns to occupy, or full to span the entire grid. */
-    columns?: number | 'full';
-}) {
-    return (
-        <div
-            data-slot="grid-item"
-            {...controlProps(props)}
-            className="grid h-full min-w-0 grid-cols-[minmax(0,1fr)]"
-            style={{
-                gridColumn:
-                    columns === 'full' ? '1 / -1' : `span min(${Math.max(1, columns ?? 1)}, var(--grid-count, 1))`
-            }}
-        />
     );
 }

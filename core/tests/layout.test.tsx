@@ -2,7 +2,8 @@ import { act, useState } from 'react';
 import { withMounted } from './render';
 import { it, expect } from 'bun:test';
 import { Tabs } from '../src/ui/tabs';
-import { Stack, StackItem } from '../src/ui/stack';
+import { Stack } from '../src/ui/stack';
+import { Item } from '../src/ui/item';
 
 it('falls back when the selected tab becomes disabled and restores it when re-enabled', async () => {
     function Example() {
@@ -37,17 +38,17 @@ it('falls back when the selected tab becomes disabled and restores it when re-en
     });
 });
 
-it('names a scrolling StackItem only while its retained content overflows', async () => {
+it('names a scrolling Item only while its retained content overflows', async () => {
     await withMounted(
         <div className="grid h-25 grid-rows-[minmax(0,1fr)]">
             <Stack>
-                <StackItem size="fill" isScrollable>
+                <Item size="fill" isScrollable>
                     <p>Content</p>
-                </StackItem>
+                </Item>
             </Stack>
         </div>,
         async (output) => {
-            const item = output.querySelector<HTMLElement>('.view-stack-item');
+            const item = output.querySelector<HTMLElement>('[data-slot="item"]');
 
             if (!item) throw new Error('Expected the scroll container');
             let contentHeight = 200;

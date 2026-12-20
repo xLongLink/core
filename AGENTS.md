@@ -16,7 +16,7 @@ Solution Views compose components, provide data, and handle business logic.
 ## Build a component
 
 - Put each component in `core/src/ui/<name>.tsx`. Keep its props, styles,
-  local helpers, and related parts together, such as `Stack` and `StackItem`.
+  local helpers, and related parts together, such as `Avatar` and `AvatarGroup`.
 - Export the same component from `core/src/ui/index.ts` and `@xlonglink/core/ui/<name>`.
   Import siblings directly inside Core to avoid cycles.
 - Keep shared UI hooks in `hooks/` and private helpers in `lib/`.
@@ -71,7 +71,7 @@ function Counter() {
 
 Use `Grid` for responsive columns, `Stack` for alignment and spacing, and
 `Box` for sizing, surfaces, padding, and overflow. Use numeric spacing tokens.
-Use `GridItem` or `StackItem` to position one child.
+Use `Item` to position one child in a `Grid` or `Stack`.
 
 ## Verify changes
 
