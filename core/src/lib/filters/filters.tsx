@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { FiltersAdvanced } from './filters-advanced.js';
 import { FiltersBuilder } from './filters-builder.js';
 import { FilterChip } from './filters-chip.js';
@@ -109,15 +110,15 @@ function useControllableQuery<V, O>(
     onChange: ((query: FilterQuery<V>, details: FilterChangeDetails<V, O>) => void) | undefined
 ) {
     const isControlled = controlled !== undefined;
-    const [internal, setInternal] = React.useState<FilterQuery<V>>(() => uncontrolledDefault ?? createFilterQuery<V>());
+    const [internal, setInternal] = useState<FilterQuery<V>>(() => uncontrolledDefault ?? createFilterQuery<V>());
 
     const query = isControlled ? controlled : internal;
-    const queryRef = React.useRef(query);
-    React.useEffect(() => {
+    const queryRef = useRef(query);
+    useEffect(() => {
         queryRef.current = query;
     });
 
-    const setQuery = React.useCallback(
+    const setQuery = useCallback(
         (next: FilterQuery<V>, details: FilterChangeDetails<V, O>) => {
             if (next === queryRef.current) return;
             queryRef.current = next;
@@ -189,6 +190,7 @@ export interface FiltersProps<V = unknown, O = unknown> {
      * REPLACEMENT tree was rejected: the announcement is already computed from
      * the proposed tree, so the bar would say one thing and commit another.
      */
+    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- Only an explicit false vetoes the change.
     onBeforeQueryChange?: (query: FilterQuery<V>, details: FilterChangeDetails<V, O>) => boolean | void;
 
     /**
@@ -264,24 +266,24 @@ export function Filters<V = unknown, O = unknown>({
 }: FiltersProps<V, O>) {
     const { query, queryRef, setQuery } = useControllableQuery<V, O>(controlledQuery, defaultQuery, onQueryChange);
 
-    const [draft, dispatchDraftRaw] = React.useReducer(filterDraftReducer<V>, null as FilterDraft<V> | null);
+    const [draft, dispatchDraftRaw] = useReducer(filterDraftReducer<V>, null as FilterDraft<V> | null);
     // Text AND a counter: `aria-live` fires on a DOM mutation and React writes
     // nothing when the string is already there, so a repeat was silent. Measured
     // with a MutationObserver: "Group added" three times, one mutation.
-    const [announced, setAnnounced] = React.useState({ seq: 0, text: '' });
+    const [announced, setAnnounced] = useState({ seq: 0, text: '' });
     const announcement = announced.text;
-    const setAnnouncement = React.useCallback((text: string) => {
+    const setAnnouncement = useCallback((text: string) => {
         setAnnounced((prev) => ({ seq: prev.seq + 1, text }));
     }, []);
 
     // Seeded from useId: ids from Date.now() plus Math.random() broke hydration.
-    const idSeed = React.useId();
-    const nextId = React.useMemo(() => createFilterIdFactory(`${idSeed}f`), [idSeed]);
+    const idSeed = useId();
+    const nextId = useMemo(() => createFilterIdFactory(`${idSeed}f`), [idSeed]);
 
-    const focusStore = React.useMemo(() => createFilterFocusStore(), []);
-    const rowStateStore = React.useMemo(() => createFilterRowStateStore(), []);
+    const focusStore = useMemo(() => createFilterFocusStore(), []);
+    const rowStateStore = useMemo(() => createFilterRowStateStore(), []);
     // One per root: the value-to-label store every `useFilterOptions` shares.
-    const resolutionStore = React.useMemo(() => createFilterResolutionStore(), []);
+    const resolutionStore = useMemo(() => createFilterResolutionStore(), []);
 
     /* -------------------------------- derived ------------------------------- */
 
@@ -290,32 +292,32 @@ export function Filters<V = unknown, O = unknown>({
     // ref caching the previous index: writing a ref during render is the
     // impurity this rewrite removed, and it misbehaves under StrictMode.
     const signature = computeFilterSchemaSignature(fields);
-    const index = React.useMemo(
+    const index = useMemo(
         () => buildFilterIndex<V, O>(fields, null, signature),
         // Not `fields`: its identity changes every render at every real call site.
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [signature]
     );
 
-    const labels = React.useMemo(() => resolveFilterLabels(labelsProp), [labelsProp]);
+    const labels = useMemo(() => resolveFilterLabels(labelsProp), [labelsProp]);
 
-    const operatorCatalog = React.useMemo(() => {
+    const operatorCatalog = useMemo(() => {
         if (!operatorLabelsProp) return DEFAULT_FILTER_OPERATORS;
         return createFilterOperators({ ...DEFAULT_FILTER_OPERATOR_LABELS, ...operatorLabelsProp });
     }, [operatorLabelsProp]);
 
-    const editors = React.useMemo(() => ({ ...DEFAULT_FILTER_EDITORS, ...editorsProp }), [editorsProp]);
+    const editors = useMemo(() => ({ ...DEFAULT_FILTER_EDITORS, ...editorsProp }), [editorsProp]);
 
-    const resolveOperators = React.useCallback(
+    const resolveOperators = useCallback(
         (field: FilterField<V, O>) => resolveFilterOperators(field, operatorCatalog),
         [operatorCatalog]
     );
 
-    const ruleCount = React.useMemo(() => countFilterRules(query), [query]);
+    const ruleCount = useMemo(() => countFilterRules(query), [query]);
 
     /* --------------------------- latest-props ref --------------------------- */
 
-    const latest = React.useRef({
+    const latest = useRef({
         index,
         labels,
         operatorCatalog,
@@ -328,7 +330,7 @@ export function Filters<V = unknown, O = unknown>({
         readOnly,
         onBeforeQueryChange
     });
-    React.useEffect(() => {
+    useEffect(() => {
         latest.current = {
             index,
             labels,
@@ -357,14 +359,11 @@ export function Filters<V = unknown, O = unknown>({
      * runs BEFORE the ref learns of it, while the ref is what a stale handler
      * reads afterwards.
      */
-    const locked = React.useCallback(
-        () => disabled || readOnly || isFilterLocked(latest.current),
-        [disabled, readOnly]
-    );
+    const locked = useCallback(() => disabled || readOnly || isFilterLocked(latest.current), [disabled, readOnly]);
 
     // Reports whether the write LANDED: `onBeforeQueryChange` is discoverable
     // only here, and a vetoed remove that still announced a count would lie.
-    const emit = React.useCallback(
+    const emit = useCallback(
         (next: FilterQuery<V>, reason: FilterChangeDetails<V, O>['reason'], rule: FilterRule<V> | null): boolean => {
             // The backstop, redundant with each mutator's own early return, and
             // FIRST, so the consumer hook cannot approve what the lock refused.
@@ -389,13 +388,13 @@ export function Filters<V = unknown, O = unknown>({
      * a consumer's Reset or saved-view load is repaired too: add a condition,
      * press Reset, and 25 cells stayed untabbable in both twins.
      */
-    React.useEffect(() => {
+    useEffect(() => {
         const { id } = focusStore.getSnapshot();
         if (!id || findFilterNode(query, id)) return;
         focusStore.set({ id: null, segment: null, autoOpen: false });
     }, [query, focusStore]);
 
-    const addRule = React.useCallback(
+    const addRule = useCallback(
         (rule: FilterRule<V>, parentId?: string) => {
             if (locked()) return;
             const next = insertFilterNode(latest.current.queryRef.current, rule, parentId);
@@ -405,7 +404,7 @@ export function Filters<V = unknown, O = unknown>({
         [emit, locked, setAnnouncement]
     );
 
-    const addGroup = React.useCallback(
+    const addGroup = useCallback(
         (parentId?: string, combinator: FilterCombinator = 'or') => {
             // Before `nextId`, so a LOCKED bar cannot drift the SSR-seeded sequence.
             if (locked()) return '';
@@ -427,7 +426,7 @@ export function Filters<V = unknown, O = unknown>({
         [emit, locked, setAnnouncement]
     );
 
-    const updateRule = React.useCallback(
+    const updateRule = useCallback(
         (id: string, updates: Partial<Omit<FilterRule<V>, 'id' | 'type'>>) => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -445,7 +444,7 @@ export function Filters<V = unknown, O = unknown>({
         [emit, locked, rowStateStore]
     );
 
-    const removeNode = React.useCallback(
+    const removeNode = useCallback(
         (id: string) => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -464,7 +463,7 @@ export function Filters<V = unknown, O = unknown>({
         [emit, locked, setAnnouncement]
     );
 
-    const duplicateNode = React.useCallback(
+    const duplicateNode = useCallback(
         (id: string) => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -477,7 +476,7 @@ export function Filters<V = unknown, O = unknown>({
         [emit, locked, setAnnouncement]
     );
 
-    const negateRule = React.useCallback(
+    const negateRule = useCallback(
         (id: string) => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -500,7 +499,7 @@ export function Filters<V = unknown, O = unknown>({
     // else about: focus stays on the handle and the name does not change. Reads
     // the tree AFTER the move: the position and sibling count announced are the
     // ones the user has just arrived at.
-    const announceReorder = React.useCallback(
+    const announceReorder = useCallback(
         (next: FilterQuery<V>, id: string, fromParentId: string | null) => {
             const found = findFilterNode(next, id);
             if (!found || !found.parent) return;
@@ -530,7 +529,7 @@ export function Filters<V = unknown, O = unknown>({
         [setAnnouncement]
     );
 
-    const moveNode = React.useCallback(
+    const moveNode = useCallback(
         (id: string, delta: number) => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -544,7 +543,7 @@ export function Filters<V = unknown, O = unknown>({
     );
 
     // Also the drag layer's drop commit, so a drag and Alt+Arrow say the same.
-    const moveNodeTo = React.useCallback(
+    const moveNodeTo = useCallback(
         (id: string, parentId: string, index: number) => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -558,7 +557,7 @@ export function Filters<V = unknown, O = unknown>({
         [emit, announceReorder, locked]
     );
 
-    const copyNodeTo = React.useCallback(
+    const copyNodeTo = useCallback(
         (id: string, parentId: string, index: number) => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -571,7 +570,7 @@ export function Filters<V = unknown, O = unknown>({
         [emit, locked, setAnnouncement]
     );
 
-    const wrapNodeInGroup = React.useCallback(
+    const wrapNodeInGroup = useCallback(
         (id: string, combinator: FilterCombinator = 'or') => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -583,7 +582,7 @@ export function Filters<V = unknown, O = unknown>({
         [emit, locked, setAnnouncement]
     );
 
-    const unwrapGroup = React.useCallback(
+    const unwrapGroup = useCallback(
         (groupId: string) => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -600,14 +599,14 @@ export function Filters<V = unknown, O = unknown>({
     // a name change on the FOCUSED element is not re-announced by NVDA or JAWS.
     // The group's own headline, not the bare word: it says what the query MEANS
     // now, which is the thing that changed.
-    const announceCombinator = React.useCallback(
+    const announceCombinator = useCallback(
         (combinator: FilterCombinator) => {
             setAnnouncement(combinator === 'and' ? latest.current.labels.groupAll : latest.current.labels.groupAny);
         },
         [setAnnouncement]
     );
 
-    const setCombinatorAction = React.useCallback(
+    const setCombinatorAction = useCallback(
         (groupId: string, combinator: FilterCombinator) => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -619,7 +618,7 @@ export function Filters<V = unknown, O = unknown>({
         [emit, locked, announceCombinator]
     );
 
-    const toggleCombinatorAction = React.useCallback(
+    const toggleCombinatorAction = useCallback(
         (groupId: string) => {
             if (locked()) return;
             const current = latest.current.queryRef.current;
@@ -633,7 +632,7 @@ export function Filters<V = unknown, O = unknown>({
         [emit, locked, announceCombinator]
     );
 
-    const clearQueryAction = React.useCallback(() => {
+    const clearQueryAction = useCallback(() => {
         if (locked()) return;
         const current = latest.current.queryRef.current;
         const next = clearFilterQuery(current);
@@ -644,7 +643,7 @@ export function Filters<V = unknown, O = unknown>({
 
     // The live region, opened to the chrome inside the bar. The setter itself is
     // not published: it is a channel anything could write anything to.
-    const announce = React.useCallback(
+    const announce = useCallback(
         (message: string) => {
             if (!message) return;
             setAnnouncement(message);
@@ -654,7 +653,7 @@ export function Filters<V = unknown, O = unknown>({
 
     // A draft is a MUTATION in progress, so it locks with the rest, except
     // `close`: a panel open when the bar turned read only must still dismiss.
-    const dispatchDraft = React.useCallback(
+    const dispatchDraft = useCallback(
         (action: FilterDraftAction<V>) => {
             if (action.type !== 'close' && locked()) return;
             dispatchDraftRaw(action);
@@ -662,12 +661,12 @@ export function Filters<V = unknown, O = unknown>({
         [locked]
     );
 
-    const openCreate = React.useCallback(() => {
+    const openCreate = useCallback(() => {
         if (locked()) return;
         dispatchDraftRaw({ type: 'openCreate' });
     }, [locked]);
 
-    const openAmend = React.useCallback(
+    const openAmend = useCallback(
         (id: string, step: FilterDraftStep) => {
             if (locked()) return;
             const rule = findFilterRule(latest.current.queryRef.current, id);
@@ -684,17 +683,17 @@ export function Filters<V = unknown, O = unknown>({
         [locked]
     );
 
-    const closeDraft = React.useCallback(() => dispatchDraftRaw({ type: 'close' }), []);
+    const closeDraft = useCallback(() => dispatchDraftRaw({ type: 'close' }), []);
 
-    const getQuery = React.useCallback(() => latest.current.queryRef.current, []);
-    const getDraft = React.useCallback(() => latest.current.draft, []);
+    const getQuery = useCallback(() => latest.current.queryRef.current, []);
+    const getDraft = useCallback(() => latest.current.draft, []);
 
     /* ------------------------- draft -> query commit ------------------------ */
 
     // The draft becomes a rule exactly once, when the reducer says it is ready.
     // Here rather than in each click handler, which is what lets the "arity none
     // skips the value step" branch live in the pure reducer.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!draft || draft.status !== 'ready') return;
         if (!isFilterDraftCommittable(draft)) return;
 
@@ -720,7 +719,7 @@ export function Filters<V = unknown, O = unknown>({
 
     /* ---------------------------- dev diagnostics --------------------------- */
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (process.env.NODE_ENV === 'production') return;
         const issues = findFilterSchemaIssues(fields, (field) => resolveFilterOperators(field, operatorCatalog));
         if (issues.duplicatePaths.length) {
@@ -742,7 +741,7 @@ export function Filters<V = unknown, O = unknown>({
 
     /* ------------------------------- contexts ------------------------------- */
 
-    const actions = React.useMemo<FilterActionsContextValue<V, O>>(
+    const actions = useMemo<FilterActionsContextValue<V, O>>(
         () => ({
             index,
             labels,
@@ -828,19 +827,19 @@ export function Filters<V = unknown, O = unknown>({
         ]
     );
 
-    const state = React.useMemo(
+    const state = useMemo(
         () => ({ query, draft, ruleCount, announcement, announcementSeq: announced.seq }),
         [query, draft, ruleCount, announcement, announced.seq]
     );
 
-    const renderContext = React.useMemo(
+    const renderContext = useMemo(
         () => ({ renderValue, renderChip, renderEmpty }),
         [renderValue, renderChip, renderEmpty]
     );
 
     return (
         <FilterActionsContext.Provider value={actions as unknown as FilterActionsContextValue}>
-            <FilterStateContext.Provider value={state as never}>
+            <FilterStateContext.Provider value={state}>
                 <FilterRenderContext.Provider value={renderContext as never}>
                     <FilterRowStateProvider value={rowStateStore}>
                         <FilterFocusContext.Provider value={focusStore}>
@@ -884,7 +883,7 @@ export function FiltersRow({ trigger, showClear, className }: FiltersRowProps) {
     const sizes = filterControlSizes(actions);
     const { query, ruleCount, announcement, announcementSeq } = useFilterState();
     const focusStore = useFilterFocusStore();
-    const rootRef = React.useRef<HTMLDivElement>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
     // The keys consult this even though the actions already refuse: an ungated
     // Enter would ARM `autoOpen` for a popover that then refuses to open. Gated
     // per branch, never at the top of `onKeyDown`: the arrows, Home and End are
@@ -893,7 +892,7 @@ export function FiltersRow({ trigger, showClear, className }: FiltersRowProps) {
 
     // Flattened, not `query.rules.filter(isFilterRule)`: a query built in the
     // advanced builder would otherwise hide nested conditions that still filter.
-    const rules = React.useMemo(() => flattenFilterRules(query), [query]);
+    const rules = useMemo(() => flattenFilterRules(query), [query]);
 
     const chips = () => Array.from(rootRef.current?.querySelectorAll<HTMLElement>('[data-slot="filter-chip"]') ?? []);
 
@@ -980,6 +979,7 @@ export function FiltersRow({ trigger, showClear, className }: FiltersRowProps) {
         >
             <div
                 role="toolbar"
+                tabIndex={-1}
                 aria-label={actions.labels.filtersLabel}
                 aria-orientation="horizontal"
                 /* `role=toolbar` disallows `aria-readonly`, and `aria-disabled` would

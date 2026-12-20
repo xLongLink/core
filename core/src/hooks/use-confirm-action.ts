@@ -21,7 +21,7 @@ export function useConfirmAction() {
         }
         startTransition(async () => {
             try {
-                await result;
+                await Promise.resolve(result);
             } finally {
                 inFlight.current = false;
             }

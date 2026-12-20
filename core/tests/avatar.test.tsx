@@ -13,10 +13,18 @@ it('keeps fallback artwork stable by name while switching between Glyphs and Wav
         return (
             <>
                 <Avatar name={name} shape={shape} />
-                <button onClick={() => setShape('rounded')}>Rounded</button>
-                <button onClick={() => setShape('square')}>Square</button>
-                <button onClick={() => setName('ACME Ink')}>Rename</button>
-                <button onClick={() => setName(' ACME Studio ')}>Restore name</button>
+                <button type="button" onClick={() => setShape('rounded')}>
+                    Rounded
+                </button>
+                <button type="button" onClick={() => setShape('square')}>
+                    Square
+                </button>
+                <button type="button" onClick={() => setName('ACME Ink')}>
+                    Rename
+                </button>
+                <button type="button" onClick={() => setName(' ACME Studio ')}>
+                    Restore name
+                </button>
             </>
         );
     }
@@ -59,8 +67,11 @@ it('defers artwork until failure, uses the latest profile, and retries a newly s
                     shape={updated ? 'rounded' : 'circle'}
                     src={src}
                 />
-                <button onClick={() => setUpdated(true)}>Update profile</button>
+                <button type="button" onClick={() => setUpdated(true)}>
+                    Update profile
+                </button>
                 <button
+                    type="button"
                     onClick={() => {
                         setSrc('https://images.example/second.png');
                         ref.current?.focus();

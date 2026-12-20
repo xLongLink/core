@@ -28,14 +28,14 @@ it('copies source including final newlines independently of the bounded surface 
             if (!copy || !expand) throw new Error('Expected code controls');
             expect(expand.getAttribute('aria-expanded')).toBe('false');
             await act(async () => copy.click());
-            expect(await navigator.clipboard.readText()).toBe(code);
+            await expect(navigator.clipboard.readText()).resolves.toBe(code);
             expect(expand.getAttribute('aria-expanded')).toBe('false');
             expect(copy.getAttribute('aria-label')).toBe('Copied');
             await act(async () => expand.click());
             expect(expand.getAttribute('aria-expanded')).toBe('true');
             await vi.waitFor(() => {
                 const highlighted = output.querySelector('[data-highlighted][data-code-line="3"]');
-                expect(highlighted?.querySelector('[style*="--cb-c"]')).toBeTruthy();
+                expect(highlighted?.querySelector('[style*="--cb-c"]') ?? null).not.toBeNull();
                 expect(highlighted?.textContent).toBe(html);
             });
             expect(output.querySelector('script, img')).toBeNull();
@@ -64,12 +64,12 @@ it('announces a denied clipboard write and permits a successful retry', async ()
                 expect(copy.getAttribute('aria-label')).toBe('Failed to copy value to clipboard.');
                 expect(output.querySelector('[role="alert"]')?.textContent).toBe('Failed to copy value to clipboard.');
                 expect(output.textContent).not.toContain('private details');
-                expect(await navigator.clipboard.readText()).toBe('existing clipboard');
+                await expect(navigator.clipboard.readText()).resolves.toBe('existing clipboard');
                 await act(async () => copy.click());
-                expect(await navigator.clipboard.readText()).toBe('retry source');
+                await expect(navigator.clipboard.readText()).resolves.toBe('retry source');
                 expect(copy.getAttribute('aria-label')).toBe('Copied');
                 expect(output.querySelector('[role="alert"]')).toBeNull();
-                expect(copy.hasAttribute('data-copy-failed')).toBe(false);
+                expect(copy.dataset.copyFailed).toBeUndefined();
             } finally {
                 write.mockRestore();
             }
@@ -105,7 +105,7 @@ it('replaces highlighted content with readable plain text without tokenizing a l
         await act(async () => change.click());
         expect(output.querySelector('code')?.textContent).toBe(large);
         expect(output.querySelector('code [style*="--cb-c"], img')).toBeNull();
-        expect(preprocess.mock.calls).toHaveLength(passes);
+        expect(preprocess).toHaveBeenCalledTimes(passes);
     });
 });
 

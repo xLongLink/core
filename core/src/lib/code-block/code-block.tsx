@@ -326,7 +326,7 @@ const INDENT_RE = /^[ \t]*/;
  * A tab counts as two columns; only self-consistency matters.
  */
 function computeFoldRegions(lines: CodeBlockLine[]): CodeBlockFoldRegion[] {
-    const indent = (text: string) => (INDENT_RE.exec(text)?.[0] ?? '').replace(/\t/g, '  ').length;
+    const indent = (text: string) => (INDENT_RE.exec(text)?.[0] ?? '').replaceAll('\t', '  ').length;
 
     const blank = (text: string) => text.trim().length === 0;
 
@@ -1151,31 +1151,60 @@ function CodeBlock({
      opaque, which the dev-mode guard in CodeBlockContent reports. */
     const hasContent = containsElementType(children, CodeBlockContent);
 
-    const surfaceProps: CodeBlockSurfaceProps = {
-        lines: renderedLines,
-        gutterMax: lines[lines.length - 1]?.number ?? startLine,
-        foldable,
-        gutterChannel,
-        actionsSide,
-        foldStarts,
-        foldedSet,
-        onToggleFold: toggleFold,
-        expandClearance: collapsible && isExpanded,
-        wrap,
-        startLine,
-        showLineNumbers,
-        focusMode,
-        selectable,
-        selectedSet,
-        toggleLine,
-        visibleLines,
-        streaming,
-        label: label ?? (language ? `${language} code` : 'Code'),
-        contentId,
-        actions: lineActions,
-        completeAnnouncement,
-        builtInSurfaceRendered: !hasContent
-    };
+    const surfaceProps = useMemo<CodeBlockSurfaceProps>(
+        () => ({
+            lines: renderedLines,
+            gutterMax: lines[lines.length - 1]?.number ?? startLine,
+            foldable,
+            gutterChannel,
+            actionsSide,
+            foldStarts,
+            foldedSet,
+            onToggleFold: toggleFold,
+            expandClearance: collapsible && isExpanded,
+            wrap,
+            startLine,
+            showLineNumbers,
+            focusMode,
+            selectable,
+            selectedSet,
+            toggleLine,
+            visibleLines,
+            streaming,
+            label: label ?? (language ? `${language} code` : 'Code'),
+            contentId,
+            actions: lineActions,
+            completeAnnouncement,
+            builtInSurfaceRendered: !hasContent
+        }),
+        [
+            renderedLines,
+            lines,
+            startLine,
+            foldable,
+            gutterChannel,
+            actionsSide,
+            foldStarts,
+            foldedSet,
+            toggleFold,
+            collapsible,
+            isExpanded,
+            wrap,
+            showLineNumbers,
+            focusMode,
+            selectable,
+            selectedSet,
+            toggleLine,
+            visibleLines,
+            streaming,
+            label,
+            language,
+            contentId,
+            lineActions,
+            completeAnnouncement,
+            hasContent
+        ]
+    );
 
     return (
         <CodeBlockConfigContext.Provider value={configValue}>
@@ -1428,7 +1457,7 @@ function CodeBlockSurface({
             if (!actions && !selectable) return;
             const target = event.target as HTMLElement | null;
             const row = target?.closest?.('[data-code-line]') as HTMLElement | null;
-            const value = row?.getAttribute('data-code-line');
+            const value = row?.dataset.codeLine;
 
             /* No row under the pointer means the gutter, which lives in the <pre>'s
        PADDING and so is covered by no row element. Keep the active line
@@ -1557,8 +1586,9 @@ function CodeBlockSurface({
                 ref={viewportRef}
                 data-slot="code-block-viewport"
                 id={contentId}
-                role="region"
-                aria-label={label}
+                role={selectable ? 'listbox' : 'region'}
+                aria-multiselectable={selectable || undefined}
+                aria-label={selectable ? `${label} lines` : label}
                 aria-busy={streaming || undefined}
                 aria-activedescendant={selectable && activeLine !== null ? `${contentId}-L${activeLine}` : undefined}
                 tabIndex={0}
@@ -1588,10 +1618,8 @@ function CodeBlockSurface({
                     dir="ltr"
                     data-code-line-numbers={showLineNumbers || undefined}
                     data-wrap={wrap || undefined}
-                    role={selectable ? 'listbox' : undefined}
+                    role={selectable ? 'presentation' : undefined}
                     data-selectable={selectable || undefined}
-                    aria-multiselectable={selectable || undefined}
-                    aria-label={selectable ? `${label} lines` : undefined}
                     onPointerOver={trackActive}
                     onPointerLeave={clearActive}
                     onFocus={trackActive}
@@ -1660,7 +1688,7 @@ function CodeBlockSurface({
  */
 function CodeBlockHeader({ className, ...props }: ComponentProps<'div'>) {
     return (
-        <CodeBlockHeaderContext.Provider value={true}>
+        <CodeBlockHeaderContext.Provider value>
             <div
                 data-slot="code-block-header"
                 className={cn(
@@ -1817,7 +1845,7 @@ function CodeBlockCopyButton({
             setCopyFailed(false);
             setCopied(true);
             onCopy?.(payload);
-        } catch (error: unknown) {
+        } catch (error) {
             setCopied(false);
             setCopyFailed(true);
             onCopyError?.(error);

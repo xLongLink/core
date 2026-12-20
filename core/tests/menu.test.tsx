@@ -2,7 +2,7 @@ import { withMounted } from './render';
 import { it, expect, vi } from 'bun:test';
 import userEvent from '@testing-library/user-event';
 import { Menu } from '../src/ui/menu';
-import { act, useEffect, useState, type FormEvent } from 'react';
+import { act, useEffect, useState, type SubmitEvent } from 'react';
 
 it('mounts only selected content and responds to both user selection and an external fragment change', async () => {
     const loaded: string[] = [];
@@ -60,13 +60,13 @@ it('mounts only selected content and responds to both user selection and an exte
     }
 
     await withMounted(<Probe />, async (output) => {
-        expect(loaded).toEqual(['orders']);
+        expect(loaded).toStrictEqual(['orders']);
         const archive = output.querySelector<HTMLAnchorElement>('a[href="#archive"]');
 
         if (!archive) throw new Error('Expected archive navigation');
         await act(async () => user.click(archive));
-        expect(loaded).toEqual(['orders', 'archive']);
-        expect(unloaded).toEqual(['orders']);
+        expect(loaded).toStrictEqual(['orders', 'archive']);
+        expect(unloaded).toStrictEqual(['orders']);
         expect(output.querySelector('input')).toBeNull();
         expect(output.querySelector('a[aria-current="page"]')).toBe(archive);
 
@@ -74,7 +74,7 @@ it('mounts only selected content and responds to both user selection and an exte
 
         if (!external) throw new Error('Expected the external fragment update');
         await act(async () => user.click(external));
-        expect(unloaded).toEqual(['orders', 'archive']);
+        expect(unloaded).toStrictEqual(['orders', 'archive']);
         expect(output.querySelector('input[aria-label="Order draft"]')).not.toBeNull();
         expect(output.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe('#orders');
     });
@@ -124,7 +124,7 @@ it('retains the draft when expanding navigation and keeps it expanded during edi
 
 it('supports keyboard disclosure without submitting and leaves modified or canceled links to their owner', async () => {
     const select = vi.fn();
-    const submit = vi.fn((event: FormEvent) => event.preventDefault());
+    const submit = vi.fn((event: SubmitEvent) => event.preventDefault());
     const user = userEvent.setup();
 
     await withMounted(

@@ -39,16 +39,14 @@ export function ConfirmationProvider({
     function submit() {
         if (!confirmation) return;
         run(async () => {
-            setConfirmation({ ...confirmation, error: null });
+            setConfirmation((current) => current && { ...current, error: null });
             try {
                 await confirmation.options.onAction();
                 setConfirmation(null);
-            } catch (failure) {
-                if (!onActionError?.(failure)) {
-                    setConfirmation({
-                        ...confirmation,
-                        error: failure instanceof Error ? failure.message : 'The action failed. Please try again.'
-                    });
+            } catch (error) {
+                if (!onActionError?.(error)) {
+                    const message = error instanceof Error ? error.message : 'The action failed. Please try again.';
+                    setConfirmation((current) => current && { ...current, error: message });
                 }
             }
         });

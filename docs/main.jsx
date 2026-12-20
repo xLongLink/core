@@ -18,8 +18,8 @@ const routes = createNavigation(pages(), import.meta.glob('./src/**/*.{md,mdx}')
 });
 const { Views: views, ...sections } = Object.groupBy(routes, (page) => page.section);
 const navigation = [];
-for (const [section, pages] of Object.entries(sections)) {
-    if (!views.some((view) => view.group === section)) navigation.push(...pages);
+for (const [section, items] of Object.entries(sections)) {
+    if (!views.some((view) => view.group === section)) navigation.push(...items);
 }
 navigation.push(...views);
 
@@ -67,7 +67,7 @@ function App() {
     );
 }
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.querySelector('#root')).render(
     <BrowserRouter basename={new URL(document.baseURI).pathname}>
         <MDXProvider components={components}>
             <ThemeProvider attribute="class" storageKey="ll-theme">

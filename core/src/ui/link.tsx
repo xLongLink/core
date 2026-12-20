@@ -5,14 +5,7 @@ import { buttonVariants } from '../lib/native-button.js';
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 import type { VariantProps } from 'class-variance-authority';
 import { useConfirmAction } from '../hooks/use-confirm-action.js';
-import {
-    type Ref,
-    type RefCallback,
-    type DOMAttributes,
-    type MouseEvent,
-    type AnchorHTMLAttributes,
-    type ButtonHTMLAttributes
-} from 'react';
+import type { Ref, RefCallback, DOMAttributes, MouseEvent, AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
 
 type LinkElementProps<Props extends DOMAttributes<HTMLElement>, OtherProps> = Omit<
     Props,
@@ -104,18 +97,17 @@ function NavigationLink({
                 event.preventDefault();
                 event.stopPropagation();
             }
-        },
-        children: (
-            <>
-                {isPending && <Spinner />}
-                {children}
-                {opensNewTab && <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />}
-                {opensNewTab && <span className="sr-only">(opens in new tab)</span>}
-            </>
-        )
+        }
     };
 
-    return <a {...anchorProps} href={href || undefined} download={download} />;
+    return (
+        <a {...anchorProps} href={href || undefined} download={download}>
+            {isPending && <Spinner />}
+            {children}
+            {opensNewTab && <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />}
+            {opensNewTab && <span className="sr-only">(opens in new tab)</span>}
+        </a>
+    );
 }
 
 /** Owns async action state without changing the button or its focus during pending work. */

@@ -16,34 +16,32 @@ it('closes without submitting and submits from the owned footer', async () => {
         const [open, setOpen] = useState(false);
 
         return (
-            <>
-                <Dialog
-                    onVisibilityChange={activity}
-                    title="Edit order"
-                    description="Update the order reference."
-                    open={open}
-                    onOpenChange={setOpen}
-                    trigger={<Button onClick={opened}>Edit</Button>}
-                    footer={
-                        <Button type="submit" form="order-editor">
-                            Save
-                        </Button>
-                    }
+            <Dialog
+                onVisibilityChange={activity}
+                title="Edit order"
+                description="Update the order reference."
+                open={open}
+                onOpenChange={setOpen}
+                trigger={<Button onClick={opened}>Edit</Button>}
+                footer={
+                    <Button type="submit" form="order-editor">
+                        Save
+                    </Button>
+                }
+            >
+                <form
+                    id="order-editor"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        saved.push(new FormData(event.currentTarget));
+                        setOpen(false);
+                    }}
                 >
-                    <form
-                        id="order-editor"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            saved.push(new FormData(event.currentTarget));
-                            setOpen(false);
-                        }}
-                    >
-                        <Field name="reference" label="Reference">
-                            <Input defaultValue="PO-871" />
-                        </Field>
-                    </form>
-                </Dialog>
-            </>
+                    <Field name="reference" label="Reference">
+                        <Input defaultValue="PO-871" />
+                    </Field>
+                </form>
+            </Dialog>
         );
     }
 
@@ -69,7 +67,7 @@ it('closes without submitting and submits from the owned footer', async () => {
         await act(async () => user.tab());
         expect(document.activeElement).toBe(firstInput);
         await act(async () => user.click(close));
-        expect(saved).toEqual([]);
+        expect(saved).toStrictEqual([]);
         expect(document.querySelector('[role="dialog"]')).toBeNull();
         expect(document.activeElement).toBe(trigger);
         await act(async () => user.click(trigger));
@@ -96,24 +94,22 @@ it('blocks user dismissal during pending work but permits a caller-controlled su
         const [open, setOpen] = useState(false);
 
         return (
-            <>
-                <Dialog
-                    onVisibilityChange={activity}
-                    title="Upload"
-                    dismissible={false}
-                    open={open}
-                    onOpenChange={(value) => {
-                        changes.push(value);
-                        setOpen(value);
-                    }}
-                    trigger={<Button>Upload</Button>}
-                    footer={<Button onClick={() => setOpen(false)}>Finish</Button>}
-                >
-                    <Field label="Filename">
-                        <Input defaultValue="report.pdf" />
-                    </Field>
-                </Dialog>
-            </>
+            <Dialog
+                onVisibilityChange={activity}
+                title="Upload"
+                dismissible={false}
+                open={open}
+                onOpenChange={(value) => {
+                    changes.push(value);
+                    setOpen(value);
+                }}
+                trigger={<Button>Upload</Button>}
+                footer={<Button onClick={() => setOpen(false)}>Finish</Button>}
+            >
+                <Field label="Filename">
+                    <Input defaultValue="report.pdf" />
+                </Field>
+            </Dialog>
         );
     }
 
@@ -131,8 +127,8 @@ it('blocks user dismissal during pending work but permits a caller-controlled su
         await act(async () => user.keyboard('{Escape}'));
         await act(async () => user.click(backdrop));
         expect(document.querySelector('[role="dialog"]')).toBe(modal);
-        expect(changes).toEqual([true]);
-        expect(activity.mock.calls).toEqual([[true]]);
+        expect(changes).toStrictEqual([true]);
+        expect(activity.mock.calls).toStrictEqual([[true]]);
         const finish = modal.querySelector('[data-slot="dialog-footer"] button');
 
         if (!finish) throw new Error('Expected the completion action');
@@ -147,20 +143,18 @@ it('retains an uncontrolled draft and host activity when the caller cancels Esca
     const activity = vi.fn();
 
     await withMounted(
-        <>
-            <Dialog
-                onVisibilityChange={activity}
-                title="Order details"
-                trigger={<Button>Edit</Button>}
-                onOpenChange={(_open, details) => {
-                    if (details.reason === 'escape-key') details.cancel();
-                }}
-            >
-                <Field name="draft" label="Draft">
-                    <Input defaultValue="Initial" />
-                </Field>
-            </Dialog>
-        </>,
+        <Dialog
+            onVisibilityChange={activity}
+            title="Order details"
+            trigger={<Button>Edit</Button>}
+            onOpenChange={(_open, details) => {
+                if (details.reason === 'escape-key') details.cancel();
+            }}
+        >
+            <Field name="draft" label="Draft">
+                <Input defaultValue="Initial" />
+            </Field>
+        </Dialog>,
         async (output) => {
             const trigger = output.querySelector('button');
 
@@ -174,7 +168,7 @@ it('retains an uncontrolled draft and host activity when the caller cancels Esca
             await act(async () => user.keyboard('{Escape}'));
             expect(document.querySelector('input[name="draft"]')).toBe(input);
             expect(input.value).toBe('Initial edit');
-            expect(activity.mock.calls).toEqual([[true]]);
+            expect(activity.mock.calls).toStrictEqual([[true]]);
             const close = document.querySelector('[data-slot="dialog-close"]');
 
             if (!close) throw new Error('Expected explicit close');
@@ -248,7 +242,7 @@ it('reports actual controlled visibility when the caller ignores open and close 
         expect(changes).toHaveBeenLastCalledWith(false, expect.anything());
         expect(document.querySelector('[role="dialog"]')).toBe(modal);
         expect(input.value).toBe('Initial edit');
-        expect(activity.mock.calls).toEqual([[true]]);
+        expect(activity.mock.calls).toStrictEqual([[true]]);
         const finish = modal.querySelector('[data-slot="dialog-footer"] button');
 
         if (!finish) throw new Error('Expected completion action');
@@ -258,6 +252,6 @@ it('reports actual controlled visibility when the caller ignores open and close 
 
         // Assert
         expect(document.querySelector('[role="dialog"]')).toBeNull();
-        expect(activity.mock.calls).toEqual([[true], [false]]);
+        expect(activity.mock.calls).toStrictEqual([[true], [false]]);
     });
 });

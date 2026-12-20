@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useMemo, useState } from 'react';
 import { Cascader, CascaderEmpty, CascaderList, CascaderPanel, CascaderStatus } from '../cascader/cascader.js';
 import { CascaderFooter } from '../cascader/cascader-footer.js';
 import { CascaderBreadcrumb, CascaderInput, CascaderNav } from '../cascader/cascader-nav.js';
@@ -81,11 +82,11 @@ export function FilterFieldPicker<V, O>({
 }: FilterFieldPickerProps) {
     const actions = useFilterActions<V, O>();
 
-    const items = React.useMemo(() => toCascaderNodes(actions.index.roots), [actions.index]);
+    const items = useMemo(() => toCascaderNodes(actions.index.roots), [actions.index]);
 
     // Bridges `FilterLabels` onto the cascader's own key names. `labelsProp` is
     // spread LAST, so a consumer override always wins.
-    const cascaderLabels = React.useMemo<Partial<CascaderLabels>>(
+    const cascaderLabels = useMemo<Partial<CascaderLabels>>(
         () => ({
             search: actions.labels.searchFields,
             back: actions.labels.back,
@@ -109,7 +110,7 @@ export function FilterFieldPicker<V, O>({
          single-select commit's `setOpen(false)` dismisses nothing. That avoids
          the `multiple` plus `max` workaround and its `aria-multiselectable`. */
             open
-            onOpenChange={() => {}}
+            onOpenChange={() => undefined}
             items={items}
             /* No `selectable` predicate: LEAVES commit, branches navigate. Honouring
          a branch's opt-in made one click mean both drill and commit. */
@@ -189,7 +190,7 @@ export function FiltersBuilder<V, O>({ trigger, className }: FiltersBuilderProps
     const committing = draft !== null && draft.ruleId === null && draft.status === 'ready';
     // LATCHED, because `committing` is true for one render only, before the exit
     // it suppresses begins. Adjusted during render; an effect is one frame late.
-    const [instantExit, setInstantExit] = React.useState(false);
+    const [instantExit, setInstantExit] = useState(false);
     if (committing && !instantExit) setInstantExit(true);
     else if (open && !committing && instantExit) setInstantExit(false);
     // Icon-only once chips sit beside it. Both states come off ONE size ladder,

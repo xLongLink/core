@@ -43,8 +43,8 @@
     },
     "scripts": {
         "test": "bun --bun tsc -p tests && bun test --isolate",
-        "format": "bun fmt src tests",
-        "lint": "bun lint --no-script src tests && bun fmt --check src tests",
+        "format": "bun fmt src tests bin",
+        "lint": "bun lint --no-script --max-warnings 0 src tests bin && bun fmt --check src tests bin",
         "prebuild": "rm -rf dist",
         "build": "bun --bun tsc && bun --bun tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify && bun --bun tailwindcss -i src/ui/build.css -o dist/ui/styles.css --minify",
         "prepack": "bun run build"

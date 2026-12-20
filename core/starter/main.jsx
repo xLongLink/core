@@ -38,7 +38,9 @@ function GuideLink({ href, ...props }) {
     return href?.startsWith('/') && !href.startsWith('//') ? (
         <Link to={href} {...props} />
     ) : (
-        <a href={href} {...props} />
+        <a href={href} {...props}>
+            {props.children}
+        </a>
     );
 }
 
@@ -69,7 +71,7 @@ function App() {
     );
 }
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.querySelector('#root')).render(
     <BrowserRouter basename={new URL(document.baseURI).pathname}>
         <MDXProvider components={components}>
             <App />

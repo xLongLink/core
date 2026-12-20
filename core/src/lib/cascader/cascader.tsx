@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useCascaderLoader, useCascaderLoadState } from './cascader-async.js';
 import type { CascaderGetChildren, CascaderOnSearch, CascaderResolveValue } from './cascader-async.js';
 import {
@@ -111,13 +112,13 @@ function useControllable<V>(
     /** Prop name, used only by the development-time switching warning. */
     devName?: string
 ): [V, (next: V | ((prev: V) => V)) => void] {
-    const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
+    const [uncontrolled, setUncontrolled] = useState(defaultValue);
     const isControlled = controlled !== undefined;
     const value = isControlled ? controlled : uncontrolled;
 
     // Switching controlled/uncontrolled mid-life strands half the state.
-    const wasControlled = React.useRef(isControlled);
-    React.useEffect(() => {
+    const wasControlled = useRef(isControlled);
+    useEffect(() => {
         if (process.env.NODE_ENV === 'production') return;
         if (wasControlled.current === isControlled || !devName) return;
         const from = wasControlled.current ? 'controlled' : 'uncontrolled';
@@ -130,28 +131,26 @@ function useControllable<V>(
     }, [isControlled, devName]);
 
     // Written in an EFFECT: a discarded render would still have mutated a ref.
-    const latest = React.useRef({ value, isControlled, onChange });
-    React.useEffect(() => {
+    const latest = useRef({ value, isControlled, onChange });
+    useEffect(() => {
         latest.current = { value, isControlled, onChange };
     });
 
     // The last PROP seen: it differs from the optimistic advance exactly when a
     // controlled parent declines a change and re-renders nothing.
-    const lastProp = React.useRef(controlled);
-    React.useEffect(() => {
+    const lastProp = useRef(controlled);
+    useEffect(() => {
         lastProp.current = controlled;
     });
 
-    const set = React.useCallback((next: V | ((prev: V) => V)) => {
+    const set = useCallback((next: V | ((prev: V) => V)) => {
         const current = latest.current.value;
         const resolved = typeof next === 'function' ? (next as (prev: V) => V)(current) : next;
-        if (Object.is(resolved, current)) {
-            // Dedup against the last PROP, not the optimistic advance: a parent that
-            // declines re-renders nothing, so deduping on the advance left the popup
-            // un-dismissable from the second Escape on.
-            if (!latest.current.isControlled || Object.is(resolved, lastProp.current)) {
-                return;
-            }
+        // Dedup against the last PROP, not the optimistic advance: a parent that
+        // declines re-renders nothing, so deduping on the advance left the popup
+        // un-dismissable from the second Escape on.
+        if (Object.is(resolved, current) && (!latest.current.isControlled || Object.is(resolved, lastProp.current))) {
+            return;
         }
 
         // Advance now so two updates in ONE batch compose, rather than the second
@@ -192,10 +191,10 @@ function shallowEqualItemLists(a: readonly object[], b: readonly object[]): bool
 // inline `labels`/`actions` otherwise republishes the actions context, and
 // with it every row. Adjust-state-during-render, not a ref.
 function useShallowStable<V>(value: V, equal: (a: V & object, b: V & object) => boolean): V {
-    const [stable, setStable] = React.useState(value);
+    const [stable, setStable] = useState(value);
     if (Object.is(value, stable)) return stable;
     const comparable = typeof value === 'object' && value !== null && typeof stable === 'object' && stable !== null;
-    if (comparable && equal(value as V & object, stable as V & object)) {
+    if (comparable && equal(value, stable)) {
         return stable;
     }
     setStable(value);
@@ -442,12 +441,12 @@ function useCascaderDevWarnings<T>(options: CascaderDevOptions<T>) {
     } = options;
 
     // O(n) over the raw input, so the memo is skipped outright in production.
-    const issues = React.useMemo(
+    const issues = useMemo(
         () => (process.env.NODE_ENV === 'production' ? null : findCascaderDataIssues(items, getParent)),
         [items, getParent]
     );
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (process.env.NODE_ENV === 'production') return;
 
         for (const duplicate of issues?.duplicates ?? []) {
@@ -465,7 +464,7 @@ function useCascaderDevWarnings<T>(options: CascaderDevOptions<T>) {
         }
     }, [issues]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (process.env.NODE_ENV === 'production') return;
 
         for (const [prop, current] of [
@@ -658,7 +657,7 @@ function Cascader<T>({
     inline,
     children
 }: CascaderProps<T>) {
-    const baseIndex = React.useMemo(
+    const baseIndex = useMemo(
         () => buildCascaderIndex(items, getParent),
         // `getParent` is stable by design: an inline accessor must not rebuild a
         // 50k-node index.
@@ -666,12 +665,12 @@ function Cascader<T>({
         [items]
     );
 
-    const baseId = React.useId();
+    const baseId = useId();
 
     // Shallow-stabilized first: an inline `labels` would republish the context.
     const stableLabelsProp = useShallowStable(labelsProp, shallowEqualRecords);
 
-    const labels = React.useMemo(() => resolveCascaderLabels(stableLabelsProp), [stableLabelsProp]);
+    const labels = useMemo(() => resolveCascaderLabels(stableLabelsProp), [stableLabelsProp]);
 
     useCascaderDevWarnings({
         items,
@@ -706,8 +705,8 @@ function Cascader<T>({
     // `useControllable` only passes a value, and its onChange runs synchronously
     // inside the setter, so a ref written just before is exact. The path ref
     // resets to `"external"`, which is what the consumer's `setPath` reports.
-    const pathReasonRef = React.useRef<CascaderPathChangeReason>('external');
-    const openReasonRef = React.useRef<string>('none');
+    const pathReasonRef = useRef<CascaderPathChangeReason>('external');
+    const openReasonRef = useRef<string>('none');
 
     const [path, setPath] = useControllable<string[]>(
         pathProp,
@@ -729,7 +728,7 @@ function Cascader<T>({
     );
 
     /** The internal `setPath`: names its reason, then hands back to "external". */
-    const setPathWithReason = React.useCallback(
+    const setPathWithReason = useCallback(
         (next: string[] | ((prev: string[]) => string[]), reason: CascaderPathChangeReason) => {
             pathReasonRef.current = reason;
             try {
@@ -747,14 +746,14 @@ function Cascader<T>({
         'inputValue'
     );
 
-    const expanded = React.useMemo(() => new Set(expandedList), [expandedList]);
-    const selectedValues = React.useMemo(() => toArray(value), [value]);
+    const expanded = useMemo(() => new Set(expandedList), [expandedList]);
+    const selectedValues = useMemo(() => toArray(value), [value]);
 
     /* --------------------------------- async -------------------------------- */
 
     // On-screen levels, so the ones worth fetching. Columns shows the whole
     // trail at once, which is why the loader is per-level, not one flag.
-    const levels = React.useMemo(() => {
+    const levels = useMemo(() => {
         if (mode === 'tree') return [CASCADER_ROOT_KEY, ...expandedList];
         if (mode === 'columns') return [CASCADER_ROOT_KEY, ...path];
         return [path.length ? path[path.length - 1] : CASCADER_ROOT_KEY];
@@ -792,7 +791,7 @@ function Cascader<T>({
      * never asked. `baseIndex`, as `ensureLevel` asks it: the two must agree or a
      * press parks a navigation nothing will ever settle.
      */
-    const needsChildren = React.useCallback(
+    const needsChildren = useCallback(
         (node: CascaderNode<T>) => {
             if (!loader.active) return false;
             const state = loadStates.get(node.value);
@@ -810,13 +809,13 @@ function Cascader<T>({
             .filter(([, state]) => state.hasMore)
             .map(([key]) => key)
     );
-    const paging = React.useMemo(() => new Set<string>(JSON.parse(pagingKey) as string[]), [pagingKey]);
+    const paging = useMemo(() => new Set<string>(JSON.parse(pagingKey) as string[]), [pagingKey]);
 
     // Keyed on the maps the merge reads, NOT the store: `withLoadState`
     // returns a fresh store over the SAME maps, so keying on it rebuilt the
     // whole index on every loading flip that changed no data.
     const { pages, detached, links } = loader.store;
-    const index = React.useMemo(
+    const index = useMemo(
         () => mergeCascaderIndex(baseIndex, pages, detached, links, paging),
         [baseIndex, pages, detached, links, paging]
     );
@@ -824,7 +823,7 @@ function Cascader<T>({
     /** Whether a level needs the paging pseudo-row. A never-fetched level gets
      * nothing; that is the empty state's job. Tree has no per-level empty state,
      * so there the row is also the branch's loading and error surface. */
-    const needsMoreRow = React.useCallback(
+    const needsMoreRow = useCallback(
         (key: string, childCount: number) => {
             const state = loadStates.get(key);
             if (!state) return false;
@@ -836,7 +835,7 @@ function Cascader<T>({
 
     // Remembers every selected node, so the trigger keeps a label after it
     // leaves the loaded set (or was never in it).
-    const labelCacheRef = React.useRef(new Map<string, CascaderNode<T>>());
+    const labelCacheRef = useRef(new Map<string, CascaderNode<T>>());
 
     // Populated during render, since the trigger reads it while rendering.
     // Idempotent and prop-derived, so a discarded render is harmless.
@@ -845,7 +844,7 @@ function Cascader<T>({
         if (node) labelCacheRef.current.set(selected, node);
     }
 
-    const resolveNode = React.useCallback(
+    const resolveNode = useCallback(
         (nodeValue: string): CascaderNode<T> =>
             index.byValue.get(nodeValue) ??
             labelCacheRef.current.get(nodeValue) ?? { value: nodeValue, label: nodeValue },
@@ -864,7 +863,7 @@ function Cascader<T>({
     // Global is the same scan from the root, whatever level is on screen.
     const deepSearchWithin = searchScope === 'global' ? null : currentParentValue;
 
-    const localDeepResults = React.useMemo(() => {
+    const localDeepResults = useMemo(() => {
         if (!isDeepSearching) return null;
         return searchCascaderDeep(index, query, { within: deepSearchWithin, matches: filter });
     }, [isDeepSearching, index, query, deepSearchWithin, filter]);
@@ -872,7 +871,7 @@ function Cascader<T>({
     // Server search wins over the local scan, or each hit shows up twice.
     const deepResults = loader.searchResults ?? localDeepResults;
 
-    const levelItems = React.useMemo(() => {
+    const levelItems = useMemo(() => {
         const level = getCascaderChildren(index, currentParentValue);
         return filterCascaderLevel(level, query, filter);
     }, [index, currentParentValue, query, filter]);
@@ -880,7 +879,7 @@ function Cascader<T>({
     /** The active level's rows plus the paging pseudo-row, appended HERE because
      * every index Base UI hands out indexes this array: a DOM row missing from
      * it shifts the highlight and every windowed row by one. */
-    const levelRendered = React.useMemo(() => {
+    const levelRendered = useMemo(() => {
         if (deepResults) return deepResults;
         if (!needsMoreRow(currentLevelKey, levelItems.length)) return levelItems;
         return withCascaderMoreRow(
@@ -892,7 +891,7 @@ function Cascader<T>({
 
     // Columns renders the whole trail, but only the deepest column is
     // interactive through Base UI, so `renderedItems` stays what drill uses.
-    const columns = React.useMemo<CascaderColumn<T>[]>(() => {
+    const columns = useMemo<CascaderColumn<T>[]>(() => {
         if (mode !== 'columns') return [];
         const trail: CascaderColumn<T>[] = [];
         for (let depth = 0; depth <= path.length; depth += 1) {
@@ -925,7 +924,7 @@ function Cascader<T>({
 
     // Tree level keys needing a paging pseudo-row. With no per-level empty
     // state, this is also where a still-loading branch says so.
-    const treeSentinels = React.useMemo(() => {
+    const treeSentinels = useMemo(() => {
         if (mode !== 'tree') return undefined;
         const keys = new Set<string>();
         const consider = (key: string) => {
@@ -938,7 +937,7 @@ function Cascader<T>({
         return keys.size ? keys : undefined;
     }, [mode, index, expanded, needsMoreRow]);
 
-    const treeRows = React.useMemo<CascaderFlatNode<T>[]>(() => {
+    const treeRows = useMemo<CascaderFlatNode<T>[]>(() => {
         if (mode !== 'tree') return [];
         const rows = flattenCascaderTree(index, expanded, treeSentinels);
         // Same normalizer as the level filter, so the two cannot disagree.
@@ -966,7 +965,7 @@ function Cascader<T>({
 
     // What `Combobox.Root` receives. Tree flattens to the same linear list, so
     // selection and highlighting need no per-mode case.
-    const renderedItems = React.useMemo(
+    const renderedItems = useMemo(
         () => (mode === 'tree' ? treeRows.map((row) => row.node) : levelRendered),
         [mode, treeRows, levelRendered]
     );
@@ -980,29 +979,29 @@ function Cascader<T>({
     const levelKey = currentParentValue ?? '';
 
     // STATE, not a ref: a replayed render would see a ref advanced and skip it.
-    const [swap, setSwap] = React.useState({ key: levelKey, active: false });
+    const [swap, setSwap] = useState({ key: levelKey, active: false });
 
     if (swap.key !== levelKey) {
         setSwap({ key: levelKey, active: true });
     }
     const swapping = swap.active && swap.key === levelKey;
 
-    React.useLayoutEffect(() => {
+    useLayoutEffect(() => {
         if (swap.active) setSwap((prev) => ({ ...prev, active: false }));
     }, [swap.active]);
 
     // The same frame on demand, for a navigation that lands on the level already
     // on screen: the key never moves, so the check above never fires.
-    const resetHighlight = React.useCallback(() => {
+    const resetHighlight = useCallback(() => {
         setSwap((prev) => (prev.active ? prev : { ...prev, active: true }));
     }, []);
 
     /* ----------------------------- virtualization ---------------------------- */
 
     // A COUNT: columns mounts one per column, and StrictMode remounts effects.
-    const [virtualRenderers, setVirtualRenderers] = React.useState(0);
+    const [virtualRenderers, setVirtualRenderers] = useState(0);
 
-    const registerVirtualRenderer = React.useCallback(() => {
+    const registerVirtualRenderer = useCallback(() => {
         setVirtualRenderers((count) => count + 1);
         return () => setVirtualRenderers((count) => Math.max(0, count - 1));
     }, []);
@@ -1013,7 +1012,7 @@ function Cascader<T>({
     // LATCHED per level: otherwise a query narrowing a 5,000 row level past the
     // threshold tears the virtualizer down and rebuilds it on backspace, losing
     // every measurement. State, not a ref, like `swap`.
-    const [virtualLatch, setVirtualLatch] = React.useState({ key: levelKey, on: false });
+    const [virtualLatch, setVirtualLatch] = useState({ key: levelKey, on: false });
 
     const virtualized =
         hasVirtualRenderer && (virtualLatch.key === levelKey ? virtualLatch.on || wantsVirtual : wantsVirtual);
@@ -1037,14 +1036,14 @@ function Cascader<T>({
      * re-sizes, so ArrowDown stops at the last WINDOWED row. A passive effect is
      * late enough: the teardown is scheduled from a layout effect.
      */
-    const [virtualSyncs, setVirtualSyncs] = React.useState(0);
+    const [virtualSyncs, setVirtualSyncs] = useState(0);
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!virtualized) return;
         setVirtualSyncs((count) => count + 1);
     }, [virtualized]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (process.env.NODE_ENV === 'production') return undefined;
         if (virtualize !== true || hasVirtualRenderer) return undefined;
         // Deferred a tick: the renderer registers from a layout effect, so a
@@ -1064,7 +1063,7 @@ function Cascader<T>({
     /** One signal per navigation, feeding the live region, bumped EXACTLY once
      * per action. `seq` alternates the invisible marker so two identical
      * announcements are still two mutations; `toggled` names the tree branch. */
-    const [announceSignal, setAnnounceSignal] = React.useState<{
+    const [announceSignal, setAnnounceSignal] = useState<{
         seq: number;
         toggled: string | null;
         /** A one-off verbatim message: a `max` refusal, a cascade fan-out. STATE,
@@ -1072,14 +1071,14 @@ function Cascader<T>({
         notice: string | null;
     }>({ seq: 0, toggled: null, notice: null });
 
-    const bumpAnnouncement = React.useCallback((toggled: string | null) => {
+    const bumpAnnouncement = useCallback((toggled: string | null) => {
         setAnnounceSignal((prev) => ({ seq: prev.seq + 1, toggled, notice: null }));
     }, []);
 
     /** Speaks for interactions that change nothing on screen: a refusal returns
      * before any state moves, a cascade sweep is invisible from the row pressed.
      * The seq bump keeps two identical refusals two mutations. */
-    const announceNotice = React.useCallback((notice: string) => {
+    const announceNotice = useCallback((notice: string) => {
         setAnnounceSignal((prev) => ({ seq: prev.seq + 1, toggled: null, notice }));
     }, []);
 
@@ -1090,13 +1089,13 @@ function Cascader<T>({
      * had never seen. Holding here keeps the old rows and puts the progress on
      * the pressed row, whose chevron `CascaderItem` swaps for a spinner.
      */
-    const [pendingNavigation, setPendingNavigation] = React.useState<CascaderPendingNavigation | null>(null);
+    const [pendingNavigation, setPendingNavigation] = useState<CascaderPendingNavigation | null>(null);
 
     /** Asks for a branch's children and parks the navigation until they land.
      * BOTH entry points are called unconditionally: `retryLevel` no-ops unless
      * the level errored, `ensureLevel` no-ops if it has state, so a repeat press
      * is free and the readiness decision stays inside the loader. */
-    const requestChildren = React.useCallback(
+    const requestChildren = useCallback(
         (node: CascaderNode<T>, pending: CascaderPendingNavigation) => {
             setPendingNavigation(pending);
             retryLoaderLevel(node.value);
@@ -1107,7 +1106,7 @@ function Cascader<T>({
         [retryLoaderLevel, ensureLevel, bumpAnnouncement]
     );
 
-    const pushLevel = React.useCallback(
+    const pushLevel = useCallback(
         (nodeValue: string) => {
             setPathWithReason((prev) => [...prev, nodeValue], 'drill');
             setQuery('');
@@ -1116,7 +1115,7 @@ function Cascader<T>({
         [setPathWithReason, setQuery, bumpAnnouncement]
     );
 
-    const popLevel = React.useCallback(() => {
+    const popLevel = useCallback(() => {
         setPathWithReason((prev) => (prev.length ? prev.slice(0, -1) : prev), 'back');
         setQuery('');
         // Going BACK abandons a held navigation, or an in-flight branch drills in
@@ -1125,7 +1124,7 @@ function Cascader<T>({
         bumpAnnouncement(null);
     }, [setPathWithReason, setQuery, bumpAnnouncement]);
 
-    const goToDepth = React.useCallback(
+    const goToDepth = useCallback(
         (depth: number) => {
             setPathWithReason((prev) => prev.slice(0, Math.max(0, depth)), 'breadcrumb');
             setQuery('');
@@ -1135,7 +1134,7 @@ function Cascader<T>({
         [setPathWithReason, setQuery, bumpAnnouncement]
     );
 
-    const toggleExpanded = React.useCallback(
+    const toggleExpanded = useCallback(
         (nodeValue: string) => {
             setExpandedList((prev) =>
                 prev.includes(nodeValue) ? prev.filter((v) => v !== nodeValue) : [...prev, nodeValue]
@@ -1145,14 +1144,14 @@ function Cascader<T>({
         [setExpandedList, bumpAnnouncement]
     );
 
-    const isBranch = React.useCallback((node: CascaderNode<T>) => isCascaderBranch(index, node), [index]);
+    const isBranch = useCallback((node: CascaderNode<T>) => isCascaderBranch(index, node), [index]);
 
-    const isSelectable = React.useCallback(
+    const isSelectable = useCallback(
         (node: CascaderNode<T>) => isCascaderSelectable(index, node, selectable),
         [index, selectable]
     );
 
-    const isDisabled = React.useCallback((node: CascaderNode<T>) => isCascaderDisabled(index, node), [index]);
+    const isDisabled = useCallback((node: CascaderNode<T>) => isCascaderDisabled(index, node), [index]);
 
     // Whether a branch can be committed AT ALL here. `"leaf"` is the only
     // setting that answers no in advance; a predicate is opaque, so the check
@@ -1162,63 +1161,63 @@ function Cascader<T>({
     // Open flyouts, by key. A ref, not state: `handleOpenChange` needs the
     // answer as of the Escape being handled, and opening a footer menu must not
     // re-render the root.
-    const openFlyoutsRef = React.useRef<Set<string>>(new Set());
+    const openFlyoutsRef = useRef<Set<string>>(new Set());
 
-    const setFlyoutOpen = React.useCallback((key: string, open: boolean) => {
+    const setFlyoutOpen = useCallback((key: string, open: boolean) => {
         if (open) openFlyoutsRef.current.add(key);
         else openFlyoutsRef.current.delete(key);
     }, []);
 
-    const hasOpenFlyout = React.useCallback(() => openFlyoutsRef.current.size > 0, []);
+    const hasOpenFlyout = useCallback(() => openFlyoutsRef.current.size > 0, []);
 
     // Shallow-stabilized like `labels`: an inline array republished the context.
     const stableActions = useShallowStable(actions, shallowEqualItemLists);
 
-    const resolvedActions = React.useMemo<CascaderActionItem[]>(() => stableActions ?? EMPTY_ACTIONS, [stableActions]);
+    const resolvedActions = useMemo<CascaderActionItem[]>(() => stableActions ?? EMPTY_ACTIONS, [stableActions]);
 
     // A Set, not an `includes` scan: `isSelected` runs once per rendered row.
-    const selectedSet = React.useMemo(() => new Set(selectedValues), [selectedValues]);
+    const selectedSet = useMemo(() => new Set(selectedValues), [selectedValues]);
 
-    const isSelected = React.useCallback((node: CascaderNode<T>) => selectedSet.has(node.value), [selectedSet]);
+    const isSelected = useCallback((node: CascaderNode<T>) => selectedSet.has(node.value), [selectedSet]);
 
     /** Selected-descendant counts, walked ONCE per selection change and never
      * stored, so the flat value array stays the only source of truth. The walk
      * is `selections x depth`, up from each selection rather than down from each
      * row, which keeps the count and `isIndeterminate` O(1). */
-    const selectedDescendants = React.useMemo(
+    const selectedDescendants = useMemo(
         () => getCascaderSelectedDescendants(index, selectedValues),
         [index, selectedValues]
     );
 
-    const selectedDescendantCount = React.useCallback(
+    const selectedDescendantCount = useCallback(
         (node: CascaderNode<T>) => selectedDescendants.get(node.value) ?? 0,
         [selectedDescendants]
     );
 
     // Partial selections read off the SAME map, so the dash and the number are
     // two readings of one traversal and cannot drift apart.
-    const indeterminateSet = React.useMemo(() => {
+    const indeterminateSet = useMemo(() => {
         if (!cascade || !multiple) return null;
         return getCascaderIndeterminateFrom(selectedDescendants, selectedValues);
     }, [cascade, multiple, selectedDescendants, selectedValues]);
 
-    const isIndeterminate = React.useCallback(
+    const isIndeterminate = useCallback(
         (node: CascaderNode<T>) => indeterminateSet?.has(node.value) ?? false,
         [indeterminateSet]
     );
 
     // Base UI owns the highlight; mirrored so handlers can read it unsubscribed.
-    const highlightedRef = React.useRef<CascaderNode<T> | null>(null);
-    const getHighlighted = React.useCallback(() => highlightedRef.current, []);
+    const highlightedRef = useRef<CascaderNode<T> | null>(null);
+    const getHighlighted = useCallback(() => highlightedRef.current, []);
 
     // The same highlight as an external store, for the consumer that must
     // RE-RENDER on it. `useState`, not `useMemo`: React may drop a memo, and a
     // second store would silently orphan every subscriber.
-    const [highlightStore] = React.useState<CascaderHighlightStore>(createCascaderHighlightStore);
+    const [highlightStore] = useState<CascaderHighlightStore>(createCascaderHighlightStore);
 
     /* ------------------------------ announcement ---------------------------- */
 
-    const currentLoadState = React.useMemo<CascaderLoadState | null>(
+    const currentLoadState = useMemo<CascaderLoadState | null>(
         () => loadStates.get(currentLevelKey) ?? null,
         [loadStates, currentLevelKey]
     );
@@ -1228,7 +1227,7 @@ function Cascader<T>({
      * also carries a tree query's ancestor context and the Load-more row. Server
      * hits count as-is; re-judging them locally would drop what it matched on
      * data the client cannot see. */
-    const announcedMatches = React.useMemo(() => {
+    const announcedMatches = useMemo(() => {
         if (deepResults) return deepResults.length;
         const normalized = normalizeCascaderQuery(query);
         if (!normalized) return 0;
@@ -1242,7 +1241,7 @@ function Cascader<T>({
 
     // The live-region text plus whether it may be DEFERRED; see
     // `ANNOUNCE_DEBOUNCE`. The committed string is state, set below.
-    const announcementTarget = React.useMemo(() => {
+    const announcementTarget = useMemo(() => {
         // An INLINE cascader is never "open", so `open` alone silenced its tree.
         if (!open && !inline) return { text: '', defer: false };
 
@@ -1320,14 +1319,14 @@ function Cascader<T>({
     /** The COMMITTED announcement. Immediate texts commit during render (the
      * pattern `swap` uses), so an async settle announces in the very commit that
      * shows the rows. Only the deferred query count uses the timer below. */
-    const [announced, setAnnounced] = React.useState(announcementTarget);
+    const [announced, setAnnounced] = useState(announcementTarget);
 
     if (!announcementTarget.defer && announced.text !== announcementTarget.text) {
         // Terminates: after the set the condition is false on the re-render.
         setAnnounced(announcementTarget);
     }
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!announcementTarget.defer) return undefined;
         const timer = setTimeout(() => setAnnounced(announcementTarget), ANNOUNCE_DEBOUNCE);
         return () => clearTimeout(timer);
@@ -1338,7 +1337,7 @@ function Cascader<T>({
     /* --------------------------------- state -------------------------------- */
 
     // The volatile half: rebuilt by a keystroke, hence split from the actions.
-    const stateValue = React.useMemo<CascaderStateContextValue<T>>(
+    const stateValue = useMemo<CascaderStateContextValue<T>>(
         () => ({
             index,
             path,
@@ -1384,7 +1383,7 @@ function Cascader<T>({
      * cost: a read sees the PREVIOUS commit until the effect runs, so ONLY event
      * handlers may read it. Anything used during render is memoised instead.
      */
-    const latest = React.useRef<CascaderLatest<T>>({
+    const latest = useRef<CascaderLatest<T>>({
         index,
         state: stateValue,
         mode,
@@ -1402,7 +1401,7 @@ function Cascader<T>({
         expanded
     });
 
-    React.useEffect(() => {
+    useEffect(() => {
         latest.current = {
             index,
             state: stateValue,
@@ -1422,10 +1421,10 @@ function Cascader<T>({
         };
     });
 
-    const getIndex = React.useCallback(() => latest.current.index, []);
-    const getState = React.useCallback(() => latest.current.state, []);
+    const getIndex = useCallback(() => latest.current.index, []);
+    const getState = useCallback(() => latest.current.state, []);
 
-    const goToLevelAt = React.useCallback(
+    const goToLevelAt = useCallback(
         (nodeValue: string, depth: number) => {
             setPathWithReason((prev) => [...prev.slice(0, Math.max(0, depth)), nodeValue], 'drill');
             setQuery('');
@@ -1434,7 +1433,7 @@ function Cascader<T>({
         [setPathWithReason, setQuery, bumpAnnouncement]
     );
 
-    const goToTrail = React.useCallback(
+    const goToTrail = useCallback(
         (trail: string[]) => {
             // A global hit can BE the level on screen. Then nothing moved, so no path
             // change is reported, and no level swap clears the highlight the hit
@@ -1449,7 +1448,7 @@ function Cascader<T>({
         [setPathWithReason, resetHighlight, setQuery, bumpAnnouncement]
     );
 
-    const navigateAt = React.useCallback(
+    const navigateAt = useCallback(
         (node: CascaderNode<T>, depth: number) => {
             if (isCascaderDisabled(latest.current.index, node)) return;
             if (latest.current.mode === 'tree') {
@@ -1465,7 +1464,7 @@ function Cascader<T>({
         [toggleExpanded, goToLevelAt, requestChildren]
     );
 
-    const navigate = React.useCallback(
+    const navigate = useCallback(
         (node: CascaderNode<T>) => {
             const {
                 mode: currentMode,
@@ -1521,7 +1520,7 @@ function Cascader<T>({
      * moves and the intent is KEPT, which is what makes the row's retry
      * affordance mean something; only `popLevel`, `goToDepth` and a close drop it.
      */
-    React.useEffect(() => {
+    useEffect(() => {
         if (!pendingNavigation) return;
         const state = loadStates.get(pendingNavigation.value);
         if (!state || state.loading || state.error) return;
@@ -1550,7 +1549,7 @@ function Cascader<T>({
 
     // A popup that closes mid-flight must not drill in when the answer arrives;
     // the loader aborts the request, this drops the intent.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!open && !inline) setPendingNavigation(null);
     }, [open, inline]);
 
@@ -1558,7 +1557,7 @@ function Cascader<T>({
 
     // The one place the selection changes, so `onValueChange` reports the same
     // shape whatever caused it: a row press, drag-select, or the headless hooks.
-    const emitSelection = React.useCallback(
+    const emitSelection = useCallback(
         (nextValues: string[], node: CascaderNode<T> | null, reason: CascaderChangeReason) => {
             const {
                 selectedValues: current,
@@ -1593,7 +1592,7 @@ function Cascader<T>({
         [setValue]
     );
 
-    const setSelection = React.useCallback(
+    const setSelection = useCallback(
         (values: string[], reason?: CascaderChangeReason) => {
             const { selectedValues: current, resolveNode: resolve } = latest.current;
             const before = new Set(current);
@@ -1619,7 +1618,7 @@ function Cascader<T>({
         [emitSelection]
     );
 
-    const commit = React.useCallback(
+    const commit = useCallback(
         (node: CascaderNode<T>) => {
             const {
                 multiple: currentMultiple,
@@ -1696,7 +1695,7 @@ function Cascader<T>({
     /** Safety net for paths that bypass the row-level veto (the drag-select
      * mouseup). `details.cancel()` suppresses the commit and the close together:
      * Base UI shares one event-details object between them. */
-    const handleComboboxValueChange = React.useCallback(
+    const handleComboboxValueChange = useCallback(
         (next: CascaderNode<T> | CascaderNode<T>[] | null, details: ComboboxPrimitive.Root.ChangeEventDetails) => {
             if (!multiple) {
                 const node = Array.isArray(next) ? (next[0] ?? null) : next;
@@ -1786,7 +1785,7 @@ function Cascader<T>({
         ]
     );
 
-    const handleOpenChange = React.useCallback(
+    const handleOpenChange = useCallback(
         (nextOpen: boolean, details: ComboboxPrimitive.Root.ChangeEventDetails) => {
             if (details.isCanceled) return;
 
@@ -1833,7 +1832,7 @@ function Cascader<T>({
 
     // NOT memoised further: render props must be the current closure, and only
     // rows consume this. See `CascaderRenderContextValue`.
-    const renderContext = React.useMemo(() => ({ renderItem, renderLabel }), [renderItem, renderLabel]);
+    const renderContext = useMemo(() => ({ renderItem, renderLabel }), [renderItem, renderLabel]);
 
     /** The stable half: nothing in these deps moves on a keystroke, a level
      * change or a highlight, which is what makes `React.memo` on `CascaderItem`
@@ -1841,7 +1840,7 @@ function Cascader<T>({
      * on its `[]`-dep callbacks, not the object it republishes per load. */
     const { active: hasLoader, loadMore, retryLevel, retrySearch, prefetchNode } = loader;
 
-    const actionsValue = React.useMemo<CascaderActionsContextValue<T>>(
+    const actionsValue = useMemo<CascaderActionsContextValue<T>>(
         () => ({
             index,
             mode,
@@ -1945,13 +1944,13 @@ function Cascader<T>({
     // A fresh array identity each time windowing turns on, and once more after:
     // that identity is the ONLY thing that re-runs Base UI's `listRef` sizing
     // effect. See `virtualSyncs`.
-    const comboboxItems = React.useMemo(
+    const comboboxItems = useMemo(
         () => (virtualized ? renderedItems.slice() : renderedItems),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [renderedItems, virtualized, virtualSyncs]
     );
 
-    const comboboxValue = React.useMemo(() => {
+    const comboboxValue = useMemo(() => {
         if (multiple) return selectedValues.map(resolveNode);
         return selectedValues.length ? resolveNode(selectedValues[0]) : null;
     }, [multiple, selectedValues, resolveNode]);
@@ -1960,7 +1959,7 @@ function Cascader<T>({
         // Providers store values with the item generic erased; the hooks re-apply
         // the caller's own `T` on the way back out.
         <CascaderActionsContext.Provider value={actionsValue as unknown as CascaderActionsContextValue}>
-            <CascaderStateContext.Provider value={stateValue as unknown as CascaderStateContextValue}>
+            <CascaderStateContext.Provider value={stateValue}>
                 <CascaderHighlightContext.Provider value={highlightStore}>
                     <CascaderRenderContext.Provider value={renderContext as unknown as CascaderRenderContextValue}>
                         <ComboboxPrimitive.Root
@@ -2035,8 +2034,8 @@ function CascaderTrigger({ className, children, showIcon = true, ref, ...props }
     const { invalid } = useCascaderActions();
 
     // `ref` is the one prop `mergeProps` does not merge, so chain it by hand.
-    const triggerRef = React.useRef<HTMLButtonElement | null>(null);
-    const setTrigger = React.useCallback(
+    const triggerRef = useRef<HTMLButtonElement | null>(null);
+    const setTrigger = useCallback(
         (node: HTMLButtonElement | null) => {
             triggerRef.current = node;
             if (typeof ref === 'function') ref(node);
@@ -2048,7 +2047,7 @@ function CascaderTrigger({ className, children, showIcon = true, ref, ...props }
     /** 18 of 19 audited examples shipped an unnamed combobox: the trigger's
      * contents are the field's VALUE, so a screen reader never hears its NAME.
      * Checked in the DOM, since the name may arrive as a `<label for>`. */
-    React.useEffect(() => {
+    useEffect(() => {
         if (process.env.NODE_ENV === 'production') return;
         const element = triggerRef.current;
         if (!element) return;
@@ -2120,7 +2119,7 @@ const EMPTY_CLASS =
 /** Ref for the chips container: they replace the trigger, so the popup has to
  * be anchored to them. Hand it to `CascaderContent`'s `anchor`. */
 export function useCascaderAnchor() {
-    return React.useRef<HTMLDivElement | null>(null);
+    return useRef<HTMLDivElement | null>(null);
 }
 
 export interface CascaderChipsProps
@@ -2159,7 +2158,7 @@ function CascaderChips({ className, children, placeholder, strategy = 'all', ...
     const { labels, multiple, invalid, resolveNode, index, isSelectable, setSelection } = useCascaderActions();
     const { selectedValues } = useCascaderState();
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (process.env.NODE_ENV === 'production') return;
         if (multiple) return;
         warnCascaderOnce(
@@ -2353,11 +2352,11 @@ function CascaderContent({
     ...props
 }: CascaderContentProps) {
     const { labels } = useCascaderActions();
-    const popupRef = React.useRef<HTMLDivElement | null>(null);
+    const popupRef = useRef<HTMLDivElement | null>(null);
 
     // `initialFocus` needs the popup element, and `ref` is the one prop
     // `mergeProps` does NOT merge, so it is chained by hand rather than spread.
-    const setPopup = React.useCallback(
+    const setPopup = useCallback(
         (node: HTMLDivElement | null) => {
             popupRef.current = node;
             if (typeof ref === 'function') ref(node);
@@ -2378,7 +2377,7 @@ function CascaderContent({
      * callback, which runs after the layout effects. Touch is handed back to
      * Base UI on purpose - focusing the popup keeps the Android keyboard shut.
      */
-    const initialFocus = React.useCallback((openType: string) => {
+    const initialFocus = useCallback((openType: string) => {
         const popup = popupRef.current;
         if (!popup) return true;
         if (openType === 'touch') return popup;
@@ -2442,7 +2441,7 @@ export type CascaderPanelProps = useRender.ComponentProps<'div'>;
 function CascaderPanel({ className, ...props }: CascaderPanelProps) {
     const { mode } = useCascaderActions();
 
-    const handleKeyDown = React.useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
+    const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
         if (event.key !== 'Tab' || event.defaultPrevented) return;
         // A browser-level move (Ctrl+Tab switches tabs) is never ours.
         if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -2566,6 +2565,7 @@ function CascaderEmpty({
     className,
     children,
     // Accepted and ignored; destructured so it is never spread onto the DOM.
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- Strip the legacy prop before forwarding DOM attributes.
     skeletonRows,
     ...props
 }: CascaderEmptyProps) {
@@ -2617,6 +2617,7 @@ function CascaderEmpty({
          live region, which is wanted. `CascaderStatus` is the single one, and
          leaving this one spoke "No results found." on every level swap, which
          renders one deliberately empty frame to reset the highlight. */
+            // eslint-disable-next-line jsx-a11y/aria-role -- Clear the primitive’s default role.
             role={undefined}
             aria-live={undefined}
             aria-atomic={undefined}

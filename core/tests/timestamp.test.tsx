@@ -20,10 +20,8 @@ it.each([
     const time = output.querySelector('time');
 
     expect(time?.textContent).toBe(expected);
-    if (format === 'date') {
-        expect(time?.hasAttribute('tabindex')).toBe(false);
-        expect(time?.hasAttribute('aria-label')).toBe(false);
-    }
+    expect(time?.hasAttribute('tabindex')).toBe(false);
+    expect(time?.hasAttribute('aria-label')).toBe(false);
 });
 
 it('defaults to date and time and accepts Unix seconds and ISO strings as the same instant', () => {
@@ -34,8 +32,12 @@ it('defaults to date and time and accepts Unix seconds and ISO strings as the sa
         renderStatic(<Timestamp value={value} />).querySelector('time')
     );
 
-    expect(outputs.map((time) => time?.textContent)).toEqual(Array(3).fill('Feb 19, 2026, 5:04 PM'));
-    expect(outputs.map((time) => time?.getAttribute('datetime'))).toEqual(Array(3).fill(date.toISOString()));
+    expect(outputs.map((time) => time?.textContent)).toStrictEqual(
+        Array.from({ length: 3 }, () => 'Feb 19, 2026, 5:04 PM')
+    );
+    expect(outputs.map((time) => time?.getAttribute('datetime'))).toStrictEqual(
+        Array.from({ length: 3 }, () => date.toISOString())
+    );
 });
 
 it.each([
@@ -135,7 +137,7 @@ it('copies through the keyboard, announces success, resets feedback, and never s
                 const fullDate = document.querySelector('[role="dialog"] dd span')!.textContent;
                 await act(async () => await user.keyboard('{Enter}'));
 
-                expect(await navigator.clipboard.readText()).toBe(fullDate);
+                await expect(navigator.clipboard.readText()).resolves.toBe(fullDate);
                 expect(copyButton?.getAttribute('aria-label')).toBe('Copied');
                 expect(document.querySelector('[role="status"]')?.textContent).toBe('Copied');
                 expect(submitted).not.toHaveBeenCalled();
@@ -171,7 +173,7 @@ it('keeps clipboard rejection silent instead of reporting a false copy success',
             await act(async () => await user.tab());
             await act(async () => await user.keyboard('{Enter}'));
 
-            expect(write).toHaveBeenCalledTimes(1);
+            expect(write).toHaveBeenCalledOnce();
             expect(document.querySelector('[role="dialog"] button')?.getAttribute('aria-label')).toMatch(/^Copy /);
             expect(document.querySelector('[role="status"]')?.textContent).toBe('');
         });

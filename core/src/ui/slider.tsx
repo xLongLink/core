@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '../utils.js';
 import { Slider as SliderPrimitive } from '@base-ui/react/slider';
 
-/* oxlint-disable react/no-array-index-key -- Thumb identity must survive changes to its value. */
+/* eslint-disable react/no-array-index-key -- Thumb identity must survive changes to its value. */
 
 /** Builds one thumb per value and associates every thumb with field feedback. */
 type Props<Value extends number | readonly number[]> = Omit<

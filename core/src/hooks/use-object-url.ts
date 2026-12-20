@@ -5,7 +5,7 @@ export function useObjectUrl(body?: Blob) {
 
     useEffect(() => {
         const next = body ? { body, url: URL.createObjectURL(body) } : undefined;
-        // oxlint-disable-next-line react/set-state-in-effect -- Publish the URL owned by this effect's lifetime.
+        // eslint-disable-next-line react/set-state-in-effect -- Publish the URL owned by this effect's lifetime.
         setResource(next);
         if (next) return () => URL.revokeObjectURL(next.url);
     }, [body]);

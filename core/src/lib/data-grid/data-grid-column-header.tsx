@@ -110,7 +110,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
                 .sort(byRenderedOrder)
         )
         .filter((leaves) => leaves.length > 0)
-        .sort((a, b) => byRenderedOrder(a[0]!, b[0]!));
+        .sort((a, b) => byRenderedOrder(a[0], b[0]));
     const renderedIndex = column.columns.length ? -1 : renderedPeers.findIndex((leaves) => leaves[0] === column.id);
     const leftNeighbour = renderedIndex > 0 ? renderedPeers[renderedIndex - 1] : undefined;
     const rightNeighbour =
@@ -316,7 +316,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
                                     key={col.id}
                                     checked={col.getIsVisible()}
                                     onSelect={(event) => event.preventDefault()}
-                                    onCheckedChange={(value) => col.toggleVisibility(!!value)}
+                                    onCheckedChange={(value) => col.toggleVisibility(value)}
                                     className={getColumnHeaderLabel(col) === col.id ? 'capitalize' : undefined}
                                 >
                                     {getColumnHeaderLabel(col)}

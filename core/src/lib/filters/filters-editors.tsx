@@ -1,4 +1,14 @@
 import * as React from 'react';
+import {
+    useCallback,
+    useContext,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+    useSyncExternalStore
+} from 'react';
 import { Cascader, CascaderEmpty, CascaderList, CascaderPanel, CascaderStatus } from '../cascader/cascader.js';
 import type { CascaderItemState, CascaderProps } from '../cascader/cascader.js';
 import { useCascaderActions, useCascaderHighlight } from '../cascader/cascader-context.js';
@@ -48,7 +58,7 @@ interface OptionsInternalState<O> {
 const IDLE: OptionsInternalState<never> = { items: [], loading: false, error: false, hasMore: false };
 
 /** Stable no-op subscription, for a hook running outside a `Filters` root. */
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => undefined;
 const zeroVersion = () => 0;
 
 /**
@@ -79,19 +89,19 @@ export function useFilterOptions<V, O>(
     enabled: boolean,
     debounceMs = 250
 ): FilterOptionsState<O> {
-    const [query, setQuery] = React.useState('');
-    const [state, setState] = React.useState<OptionsInternalState<O>>(IDLE as OptionsInternalState<O>);
+    const [query, setQuery] = useState('');
+    const [state, setState] = useState<OptionsInternalState<O>>(IDLE as OptionsInternalState<O>);
 
-    const cache = React.useRef(new Map<string, FilterOption<O>>());
-    const abortRef = React.useRef<AbortController | null>(null);
+    const cache = useRef(new Map<string, FilterOption<O>>());
+    const abortRef = useRef<AbortController | null>(null);
 
     // Read directly, so this degrades outside a `Filters` root instead of throwing.
-    const actionsContext = React.useContext(FilterActionsContext);
+    const actionsContext = useContext(FilterActionsContext);
     const shared: FilterResolutionStore | null = actionsContext?.resolution ?? null;
     const sharedKey = filterFieldKey(field, actionsContext?.index);
 
     // Re-render when a label lands ANYWHERE under this root, not just here.
-    React.useSyncExternalStore(
+    useSyncExternalStore(
         shared ? shared.subscribe : emptySubscribe,
         shared ? shared.getVersion : zeroVersion,
         shared ? shared.getVersion : zeroVersion
@@ -102,20 +112,20 @@ export function useFilterOptions<V, O>(
     const isAsync = Boolean(loadOptions);
 
     // Seeded in an effect, not during render, so the render stays pure.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!staticOptions) return;
         for (const option of staticOptions) cache.current.set(option.value, option);
         if (shared && sharedKey) shared.set(sharedKey, staticOptions);
     }, [staticOptions, shared, sharedKey]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         for (const option of state.items) cache.current.set(option.value, option);
         if (shared && sharedKey && state.items.length) {
             shared.set(sharedKey, state.items);
         }
     }, [state.items, shared, sharedKey]);
 
-    const run = React.useCallback(
+    const run = useCallback(
         async (nextQuery: string, cursor: string | undefined, append: boolean) => {
             if (!loadOptions) return;
 
@@ -147,13 +157,13 @@ export function useFilterOptions<V, O>(
         [loadOptions]
     );
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!enabled || !isAsync) return;
         const timer = setTimeout(() => void run(query, undefined, false), debounceMs);
         return () => clearTimeout(timer);
     }, [enabled, isAsync, query, debounceMs, run]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         return () => {
             abortRef.current?.abort();
             abortRef.current = null;
@@ -163,21 +173,21 @@ export function useFilterOptions<V, O>(
     const normalizedQuery = normalizeFilterQuery(query);
 
     // Async results are server-filtered; re-filtering hides what the label omits.
-    const items = React.useMemo(() => {
+    const items = useMemo(() => {
         if (isAsync) return state.items;
         return filterFilterOptions(staticOptions ?? [], normalizedQuery);
     }, [isAsync, state.items, staticOptions, normalizedQuery]);
 
-    const loadMore = React.useCallback(() => {
+    const loadMore = useCallback(() => {
         if (!state.hasMore || state.loading) return;
         void run(query, state.cursor, true);
     }, [state.hasMore, state.loading, state.cursor, query, run]);
 
-    const retry = React.useCallback(() => {
+    const retry = useCallback(() => {
         void run(query, undefined, false);
     }, [query, run]);
 
-    const resolve = React.useCallback(
+    const resolve = useCallback(
         (value: string) => {
             // The ref cache cannot be the only tier: a ref write triggers no render,
             // so the chip would paint the raw value and never repaint. The shared
@@ -210,15 +220,15 @@ export function useFilterOptions<V, O>(
  * an omitted id asked, so only a REJECTED resolve lets a later mount retry.
  */
 export function useFilterValueResolution<V, O>(field: FilterField<V, O> | undefined, values: readonly unknown[]): void {
-    const actionsContext = React.useContext(FilterActionsContext);
+    const actionsContext = useContext(FilterActionsContext);
     const shared: FilterResolutionStore | null = actionsContext?.resolution ?? null;
     const sharedKey = filterFieldKey(field, actionsContext?.index);
     const resolveValues = field?.resolveValues;
     const staticOptions = field?.options;
     // Keyed by CONTENT; NUL cannot occur inside a real stored value.
-    const valuesKey = values.map((entry) => String(entry)).join('\u0000');
+    const valuesKey = values.map(String).join('\u0000');
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!resolveValues || !shared || !sharedKey || valuesKey === '') return;
         const missing = valuesKey.split('\u0000').filter((value) => {
             if (staticOptions?.some((option) => option.value === value)) return false;
@@ -270,7 +280,7 @@ function EditorFooter({
 }: Pick<FilterEditorProps, 'labels' | 'host'> & { onCancel: () => void; onCommit: () => void }) {
     // The ONE ladder, not a hardcoded rung: `size="sm"` here measured 4px short
     // of the bar's own controls at `size="default"` in all eight styles.
-    const actions = React.useContext(FilterActionsContext);
+    const actions = useContext(FilterActionsContext);
     const sizes = filterControlSizes({ size: actions?.size ?? 'default' });
 
     // The create host advances on commit and has Back; amend must offer discard.
@@ -319,7 +329,7 @@ function EditorCommitButtons({
 }
 
 function useCommitKeys(commit: () => void, cancel: () => void) {
-    return React.useCallback(
+    return useCallback(
         (event: React.KeyboardEvent) => {
             if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
                 event.preventDefault();
@@ -427,7 +437,7 @@ export function FilterRangeEditor<V, O>({
     host,
     field
 }: FilterEditorProps<V, O>) {
-    const tuple = (Array.isArray(value) ? value : []) as unknown[];
+    const tuple = (Array.isArray(value) ? value : []) as (number | undefined)[];
     const onKeyDown = useCommitKeys(() => commit(), cancel);
 
     const update = (index: 0 | 1, raw: string) => {
@@ -536,22 +546,22 @@ function FilterMenuPinKeeper({
 }) {
     const { baseId } = useCascaderActions();
     const highlight = useCascaderHighlight();
-    const previousRef = React.useRef<{ order: string[]; items: FilterListItem[] } | null>(null);
-    const pendingRef = React.useRef<PendingPinRestore | null>(null);
-    const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+    const previousRef = useRef<{ order: string[]; items: FilterListItem[] } | null>(null);
+    const pendingRef = useRef<PendingPinRestore | null>(null);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // From the render: on the reordering commit a ref still holds the OLD row.
     const highlightedValue = highlight.value;
     const highlightedIndex = highlight.index;
 
-    const stop = React.useCallback(() => {
+    const stop = useCallback(() => {
         pendingRef.current = null;
         if (timerRef.current === null) return;
         clearTimeout(timerRef.current);
         timerRef.current = null;
     }, []);
 
-    const startRestore = React.useCallback(() => {
+    const startRestore = useCallback(() => {
         const attempt = () => {
             timerRef.current = null;
             const pending = pendingRef.current;
@@ -581,7 +591,7 @@ function FilterMenuPinKeeper({
     }, [baseId, stop]);
 
     // No dependency list: the arm must run on the commit that reorders the rows.
-    React.useLayoutEffect(() => {
+    useLayoutEffect(() => {
         const previous = previousRef.current;
         previousRef.current = { order, items };
 
@@ -595,7 +605,7 @@ function FilterMenuPinKeeper({
         pendingRef.current = { value: highlightedValue, index: highlightedIndex, order, attempts: 0 };
     });
 
-    React.useEffect(() => {
+    useEffect(() => {
         const pending = pendingRef.current;
         if (!pending) return;
 
@@ -609,7 +619,7 @@ function FilterMenuPinKeeper({
         startRestore();
     }, [highlightedValue, highlightedIndex, startRestore, stop]);
 
-    React.useEffect(() => stop, [stop]);
+    useEffect(() => stop, [stop]);
 
     return null;
 }
@@ -695,13 +705,13 @@ export function FilterMenu({
      * default: "your picks, then the rest" is about the CURRENT selection, and
      * `FilterMenuPinKeeper` pays for rows moving under the pointer.
      */
-    const [snapshotKey] = React.useState(() => liveKey);
+    const [snapshotKey] = useState(() => liveKey);
     // `pinSelected` re-checked here, not just through `liveKey`: `snapshotKey` is
     // frozen at MOUNT, so a menu that lost the prop would keep partitioning.
     const pinnedKey = !pinSelected ? '' : sortSelected === 'snapshot' ? snapshotKey : liveKey;
 
     // Uncontrolled unless the caller owns the query, as an option service does.
-    const [ownQuery, setOwnQuery] = React.useState('');
+    const [ownQuery, setOwnQuery] = useState('');
     const currentQuery = query ?? ownQuery;
     const setQuery = onQueryChange ?? setOwnQuery;
 
@@ -709,7 +719,7 @@ export function FilterMenu({
      * Memoized on the SELECTION, not the query: folding the query in re-sorted
      * 4,000 rows on every keystroke, for a one pixel rule.
      */
-    const partitioned = React.useMemo(() => {
+    const partitioned = useMemo(() => {
         const pinned = new Set(pinnedKey ? pinnedKey.split(PIN_SEPARATOR) : []);
 
         /*
@@ -763,7 +773,7 @@ export function FilterMenu({
     // Survives a search, unlike the pin rule: it is a fact about the row.
     const exclusiveDividerAt = partitioned.exclusiveAt;
 
-    const nodes = React.useMemo<CascaderNode<FilterMenuMeta>[]>(() => {
+    const nodes = useMemo<CascaderNode<FilterMenuMeta>[]>(() => {
         const total = partitioned.nodes.length;
         // Only a boundary with rows on BOTH sides is one: a rule on row 0 would
         // be a line above the top of the list.
@@ -779,7 +789,7 @@ export function FilterMenu({
         return next;
     }, [partitioned, dividerAt, exclusiveDividerAt]);
 
-    const renderItem = React.useCallback(
+    const renderItem = useCallback(
         (node: CascaderNode<FilterMenuMeta>, itemState: CascaderItemState<FilterMenuMeta>) => (
             <>
                 {node.data?.divider ? (
@@ -841,7 +851,7 @@ export function FilterMenu({
         [labels.exclusiveHint]
     );
 
-    const cascaderLabels = React.useMemo(
+    const cascaderLabels = useMemo(
         () => ({
             search: searchPlaceholder ?? labels.searchOptions,
             empty: labels.empty,
@@ -866,7 +876,7 @@ export function FilterMenu({
      * Paging and retry in the pinned footer, never a row: a row would join the
      * option ring, where arrows land on it and a query filters it away mid-page.
      */
-    const actions = React.useMemo<CascaderActionItem[]>(() => {
+    const actions = useMemo<CascaderActionItem[]>(() => {
         if (state?.error) {
             return [{ value: 'retry', label: labels.retry, onSelect: state.retry }];
         }
@@ -888,7 +898,7 @@ export function FilterMenu({
         // `setOpen(false)` of a single-select commit cannot dismiss the popover.
         inline: true,
         open: true,
-        onOpenChange: () => {},
+        onOpenChange: () => undefined,
         items: nodes,
         inputValue: currentQuery,
         onInputValueChange: setQuery,
@@ -972,12 +982,12 @@ export function FilterMenu({
 function OptionEditor<V, O>(props: FilterEditorProps<V, O> & { multiple: boolean }) {
     const { multiple, options, labels, autoFocusProps, commit, cancel, onValueChange, value, field } = props;
 
-    const selected = React.useMemo(() => {
+    const selected = useMemo(() => {
         if (value === undefined || value === null) return [];
         return (Array.isArray(value) ? value : [value]) as string[];
     }, [value]);
 
-    const announce = React.useContext(FilterActionsContext)?.announce;
+    const announce = useContext(FilterActionsContext)?.announce;
 
     return (
         /*
@@ -1161,10 +1171,7 @@ export function resolveFilterEditor<V, O>(
     const arity = operator?.arity ?? 'one';
     if (arity === 'none') return undefined;
     if (arity === 'range') return editors.range;
-    if (arity === 'many') {
-        // An option-backed field gets checkboxes; anything else receives an array.
-        if (field.options || field.loadOptions) return editors.multiselect;
-    }
+    if (arity === 'many' && (field.options || field.loadOptions)) return editors.multiselect;
 
     return editors[field.type ?? 'text'] ?? editors.text;
 }

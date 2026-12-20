@@ -143,41 +143,41 @@ export type CodeBlockLineActionsRender = (context: CodeBlockLineActionContext) =
 
 // Bundle grammars statically: isolated Views cannot fetch runtime module chunks.
 export const codeBlockLanguages: Record<string, () => Promise<unknown>> = {
-    bash: async () => bash,
-    c: async () => c,
-    cpp: async () => cpp,
-    csharp: async () => csharp,
-    css: async () => css,
-    diff: async () => diff,
-    docker: async () => docker,
-    go: async () => go,
-    graphql: async () => graphql,
-    html: async () => html,
-    java: async () => java,
-    javascript: async () => javascript,
-    json: async () => json,
-    jsx: async () => jsx,
-    kotlin: async () => kotlin,
-    markdown: async () => markdown,
-    php: async () => php,
-    python: async () => python,
-    ruby: async () => ruby,
-    rust: async () => rust,
-    scss: async () => scss,
-    shell: async () => shell,
-    sql: async () => sql,
-    swift: async () => swift,
-    toml: async () => toml,
-    tsx: async () => tsx,
-    typescript: async () => typescript,
-    vue: async () => vue,
-    yaml: async () => yaml,
-    xml: async () => xml,
-    lua: async () => lua,
-    less: async () => less,
-    hack: async () => hack,
-    powershell: async () => powershell,
-    'objective-c': async () => objectiveC
+    bash: () => Promise.resolve(bash),
+    c: () => Promise.resolve(c),
+    cpp: () => Promise.resolve(cpp),
+    csharp: () => Promise.resolve(csharp),
+    css: () => Promise.resolve(css),
+    diff: () => Promise.resolve(diff),
+    docker: () => Promise.resolve(docker),
+    go: () => Promise.resolve(go),
+    graphql: () => Promise.resolve(graphql),
+    html: () => Promise.resolve(html),
+    java: () => Promise.resolve(java),
+    javascript: () => Promise.resolve(javascript),
+    json: () => Promise.resolve(json),
+    jsx: () => Promise.resolve(jsx),
+    kotlin: () => Promise.resolve(kotlin),
+    markdown: () => Promise.resolve(markdown),
+    php: () => Promise.resolve(php),
+    python: () => Promise.resolve(python),
+    ruby: () => Promise.resolve(ruby),
+    rust: () => Promise.resolve(rust),
+    scss: () => Promise.resolve(scss),
+    shell: () => Promise.resolve(shell),
+    sql: () => Promise.resolve(sql),
+    swift: () => Promise.resolve(swift),
+    toml: () => Promise.resolve(toml),
+    tsx: () => Promise.resolve(tsx),
+    typescript: () => Promise.resolve(typescript),
+    vue: () => Promise.resolve(vue),
+    yaml: () => Promise.resolve(yaml),
+    xml: () => Promise.resolve(xml),
+    lua: () => Promise.resolve(lua),
+    less: () => Promise.resolve(less),
+    hack: () => Promise.resolve(hack),
+    powershell: () => Promise.resolve(powershell),
+    'objective-c': () => Promise.resolve(objectiveC)
 };
 
 /** Spellings a consumer is likely to pass, mapped onto the map above. */
@@ -209,8 +209,8 @@ const LANGUAGE_ALIASES: Record<string, string> = {
 };
 
 export const codeBlockThemes: Record<string, () => Promise<unknown>> = {
-    'github-light': async () => githubLight,
-    'github-dark': async () => githubDark,
+    'github-light': () => Promise.resolve(githubLight),
+    'github-dark': () => Promise.resolve(githubDark),
     /**
      * Design-token theming: every token colour becomes a `var(--code-token-*)`
      * reference, so the palette lives in the consumer's stylesheet and follows
@@ -219,8 +219,10 @@ export const codeBlockThemes: Record<string, () => Promise<unknown>> = {
      * token-parameter, token-function, token-string-expression,
      * token-punctuation, token-link.
      */
-    'css-variables': async () => {
-        return createCssVariablesTheme({ name: 'css-variables', variablePrefix: '--code-', fontStyle: true });
+    'css-variables': () => {
+        return Promise.resolve(
+            createCssVariablesTheme({ name: 'css-variables', variablePrefix: '--code-', fontStyle: true })
+        );
     }
 };
 
@@ -265,7 +267,7 @@ export function parseLineSpec(spec?: CodeBlockLineSpec): Set<number> {
 
         if (!trimmed) continue;
 
-        const range = trimmed.match(/^(\d+)\s*-\s*(\d+)$/);
+        const range = /^(\d+)\s*-\s*(\d+)$/.exec(trimmed);
 
         if (range) {
             const start = Number(range[1]);
@@ -290,7 +292,7 @@ export function parseLineSpec(spec?: CodeBlockLineSpec): Set<number> {
 
 /** Normalises line endings so every downstream offset is LF-based. */
 export function normalizeCode(code: string): string {
-    return code.replace(/\r\n?/g, '\n');
+    return code.replaceAll(/\r\n?/g, '\n');
 }
 
 /**
@@ -341,7 +343,8 @@ export function buildWordDecorations(
         while (from !== -1) {
             const to = from + word.length;
             const withinLimit = !limit || limit.size === 0 || limit.has(lineAt(from));
-            const overlaps = taken.some((r) => from < r.end && to > r.start);
+            const start = from;
+            const overlaps = taken.some((r) => start < r.end && to > r.start);
 
             if (withinLimit && !overlaps) {
                 taken.push({ start: from, end: to });
@@ -395,7 +398,7 @@ export function markdownCodeProps(props: { children?: ReactNode; className?: str
 
     const readClassName = (value: unknown) => {
         if (typeof value !== 'string') return;
-        const match = value.match(/(?:^|\s)language-([\w+#-]+)/);
+        const match = /(?:^|\s)language-([\w+#-]+)/.exec(value);
 
         if (match && !language) language = match[1];
     };
@@ -477,7 +480,7 @@ export function markdownFences(markdown: string): CodeBlockMarkdownPart[] {
         /* CommonMark fences: three or more backticks OR tildes. The closer must
        repeat the opener's character at least as many times, or a \`\`\`\`
        fence containing \`\`\` examples would close three lines early. */
-        const fence = line.match(/^\s*(`{3,}|~{3,})([\w+#-]*)\s*$/);
+        const fence = /^\s*(`{3,}|~{3,})([\w+#-]*)\s*$/.exec(line);
 
         if (fence && !inFence) {
             flushText();
@@ -487,7 +490,7 @@ export function markdownFences(markdown: string): CodeBlockMarkdownPart[] {
             continue;
         }
 
-        if (fence && inFence && fence[1][0] === opener[0] && fence[1].length >= opener.length && !fence[2]) {
+        if (fence && inFence && fence[1].startsWith(opener[0]) && fence[1].length >= opener.length && !fence[2]) {
             flushCode(false);
             inFence = false;
             continue;
@@ -687,7 +690,7 @@ function collectTokens(node: HastNode, out: CodeBlockToken[], inWord: boolean): 
             const content = (child.children ?? []).map((c) => c.value ?? '').join('');
 
             if (!content) continue;
-            out.push({ content, ...style, ...(childInWord ? { word: true } : {}) });
+            out.push({ content, ...style, ...(childInWord && { word: true }) });
             continue;
         }
 
@@ -858,7 +861,7 @@ export async function highlightCode(code: string, options: CodeBlockHighlightOpt
             defaultColor: 'light',
             cssVariablePrefix: '--shiki-',
             decorations: buildWordDecorations(source, options.highlightedWords),
-            ...(options.transformers?.length ? { transformers: options.transformers } : {})
+            ...(options.transformers?.length && { transformers: options.transformers })
         }) as HastNode;
     } catch {
         /* A missing grammar, an unloadable theme or a transformer throwing must not
@@ -987,12 +990,12 @@ function ansi256(index: number): string {
 }
 
 // eslint-disable-next-line no-control-regex
-const SGR_RE = /\x1b\[([0-9;]*)m/g;
+const SGR_RE = /\u001B\[([0-9;]*)m/g;
 
 /* Everything except SGR (the trailing `m`), which the tokenizer consumes -
    this regex once matched SGR too and silently stripped every colour. */
 // eslint-disable-next-line no-control-regex -- ANSI escape sequences contain ESC and BEL control characters.
-const OTHER_ESCAPES_RE = /\x1b(?:\[(?![0-9;]*m)[0-9;?]*[A-Za-z]|\][^\x07]*(?:\x07|\x1b\\)|[()][0-9A-B])/g;
+const OTHER_ESCAPES_RE = /\u001B(?:\[(?![0-9;]*m)[0-9;?]*[A-Za-z]|\][^\u0007]*(?:\u0007|\u001B\\)|[()][0-9A-B])/g;
 
 type AnsiStyle = { color?: string; colorDark?: string; bold?: boolean; italic?: boolean; underline?: boolean };
 
@@ -1043,7 +1046,9 @@ export function ansiToLines(text: string, startLine = 1): CodeBlockLine[] {
                 if (code === 0) {
                     delete style.color;
                     delete style.colorDark;
-                    style.bold = style.italic = style.underline = false;
+                    style.bold = false;
+                    style.italic = false;
+                    style.underline = false;
                 } else if (code === 1) style.bold = true;
                 else if (code === 3) style.italic = true;
                 else if (code === 4) style.underline = true;
@@ -1061,13 +1066,15 @@ export function ansiToLines(text: string, startLine = 1): CodeBlockLine[] {
                     style.colorDark = ansiVar(code - 82, ANSI_DARK[code - 82]);
                 } else if (code === 38 && params[i + 1] === 5) {
                     const hex = ansi256(params[i + 2] ?? 0);
-                    style.color = style.colorDark = hex;
+                    style.color = hex;
+                    style.colorDark = hex;
                     i += 2;
                 } else if (code === 38 && params[i + 1] === 2) {
                     const [r, g, b] = [params[i + 2] ?? 0, params[i + 3] ?? 0, params[i + 4] ?? 0];
 
                     const hex = `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
-                    style.color = style.colorDark = hex;
+                    style.color = hex;
+                    style.colorDark = hex;
                     i += 4;
                 } else if (code === 48 && (params[i + 1] === 5 || params[i + 1] === 2)) {
                     i += params[i + 1] === 5 ? 2 : 4;
@@ -1119,8 +1126,8 @@ export function parseUnifiedDiff(patch: string): CodeBlockPatchFile[] {
     const pad = (value: number | null) => (value === null ? '' : String(value)).padStart(width);
 
     for (const raw of normalizeCode(patch).split('\n')) {
-        const fileHeader = raw.match(/^diff --git a\/(.+) b\/(.+)$/);
-        const plusHeader = raw.match(/^\+\+\+ (?:b\/)?(.+)$/);
+        const fileHeader = /^diff --git a\/(.+) b\/(.+)$/.exec(raw);
+        const plusHeader = /^\+\+\+ (?:b\/)?(.+)$/.exec(raw);
 
         if (fileHeader || plusHeader) {
             const name = fileHeader ? fileHeader[2] : plusHeader![1];
@@ -1137,7 +1144,7 @@ export function parseUnifiedDiff(patch: string): CodeBlockPatchFile[] {
             continue;
         }
 
-        const hunk = raw.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/);
+        const hunk = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/.exec(raw);
 
         if (hunk && current) {
             oldNumber = Number(hunk[1]);

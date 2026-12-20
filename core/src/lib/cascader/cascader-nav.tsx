@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useCascaderActions, useCascaderState } from './cascader-context.js';
 import { resolveCascaderSearchLabel } from './cascader-i18n.js';
 import { collapseCascaderPath, getCascaderFooterStops, getCascaderPath, isCascaderRtl } from './cascader-lib.js';
@@ -253,9 +254,9 @@ function CascaderInput({
     // second ref into Base UI's input). SSR renders the "ltr" default and
     // corrects on hydration. `direction` is the only dep: a `dir` attribute and
     // the stylesheet are declarations, not state, so nothing to resubscribe to.
-    const hintRef = React.useRef<HTMLSpanElement>(null);
-    const [hintDir, setHintDir] = React.useState<'ltr' | 'rtl'>('ltr');
-    React.useLayoutEffect(() => {
+    const hintRef = useRef<HTMLSpanElement>(null);
+    const [hintDir, setHintDir] = useState<'ltr' | 'rtl'>('ltr');
+    useLayoutEffect(() => {
         const hint = hintRef.current;
         if (!hint) return;
         setHintDir(isCascaderRtl(hint, direction) ? 'rtl' : 'ltr');
@@ -275,7 +276,9 @@ function CascaderInput({
         };
 
         let current = rowIndex();
-        for (let step = 0; step < treeRows.length; step += 1) {
+        let remaining = treeRows.length;
+        while (remaining > 0) {
+            remaining -= 1;
             if (current === -1 || current === targetIndex) return;
             const key = current > targetIndex ? 'ArrowUp' : 'ArrowDown';
             field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
@@ -401,11 +404,12 @@ function CascaderInput({
 
         // Backspace on an empty query pops a level too, so the keyboard way out of
         // a level is symmetric with typing into it.
-        if ((event.key === backKey && caretAtStart) || (event.key === 'Backspace' && query.length === 0)) {
-            if (path.length > 0) {
-                event.preventDefault();
-                popLevel();
-            }
+        if (
+            ((event.key === backKey && caretAtStart) || (event.key === 'Backspace' && query.length === 0)) &&
+            path.length > 0
+        ) {
+            event.preventDefault();
+            popLevel();
         }
     };
 

@@ -1,4 +1,4 @@
-import React, { act, useState } from 'react';
+import { act, useState } from 'react';
 import { expect, it } from 'bun:test';
 import { DocsLayout } from '../src/docs/components';
 import { withMounted } from './render';
@@ -10,6 +10,7 @@ it('tracks routed children and adjacent pages across navigation', async () => {
     ];
     function Router() {
         const [path, setPath] = useState('/a');
+        // eslint-disable-next-line react/no-unstable-nested-components -- This fixture binds the router state to the link.
         function Link({ to, ...props }) {
             return (
                 <a
@@ -20,7 +21,9 @@ it('tracks routed children and adjacent pages across navigation', async () => {
                         props.onClick?.(event);
                         setPath(to);
                     }}
-                />
+                >
+                    {props.children}
+                </a>
             );
         }
         return (

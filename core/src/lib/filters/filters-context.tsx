@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useContext, useSyncExternalStore } from 'react';
 import type { FilterDraftAction } from './filters-draft.js';
 import type { FilterPathCollapse } from './filters-lib.js';
 import type {
@@ -209,7 +210,7 @@ export function filterControlSizes(state: { size: 'sm' | 'default' }): FilterCon
 const FilterActionsContext = React.createContext<FilterActionsContextValue | null>(null);
 
 export function useFilterActions<V = unknown, O = unknown>(): FilterActionsContextValue<V, O> {
-    const context = React.useContext(FilterActionsContext);
+    const context = useContext(FilterActionsContext);
     if (!context) {
         throw new Error('useFilterActions must be used inside <Filters>');
     }
@@ -239,7 +240,7 @@ export interface FilterStateContextValue<V = unknown> {
 const FilterStateContext = React.createContext<FilterStateContextValue | null>(null);
 
 export function useFilterState<V = unknown>(): FilterStateContextValue<V> {
-    const context = React.useContext(FilterStateContext);
+    const context = useContext(FilterStateContext);
     if (!context) {
         throw new Error('useFilterState must be used inside <Filters>');
     }
@@ -262,7 +263,7 @@ export interface FilterRenderContextValue<V = unknown, O = unknown> {
 const FilterRenderContext = React.createContext<FilterRenderContextValue>({});
 
 export function useFilterRender<V = unknown, O = unknown>(): FilterRenderContextValue<V, O> {
-    return React.useContext(FilterRenderContext) as FilterRenderContextValue<V, O>;
+    return useContext(FilterRenderContext);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -343,7 +344,7 @@ const FilterReorderContext = React.createContext(false);
 export const FilterReorderProvider = FilterReorderContext.Provider;
 
 export function useFilterReorderable(): boolean {
-    return React.useContext(FilterReorderContext);
+    return useContext(FilterReorderContext);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -432,13 +433,13 @@ export const FilterRowStateProvider = FilterRowStateContext.Provider;
 
 /** The store itself, for handlers that write without subscribing. */
 export function useFilterRowStateStore(): FilterRowStateStore {
-    return React.useContext(FilterRowStateContext);
+    return useContext(FilterRowStateContext);
 }
 
 /** Whether THIS rule is still waiting for its attribute. */
 export function useFilterRowPending(id: string): boolean {
-    const store = React.useContext(FilterRowStateContext);
-    return React.useSyncExternalStore(
+    const store = useContext(FilterRowStateContext);
+    return useSyncExternalStore(
         store.subscribe,
         () => store.isPending(id),
         () => false
@@ -447,8 +448,8 @@ export function useFilterRowPending(id: string): boolean {
 
 /** Whether THIS rule may show an error yet. */
 export function useFilterTouched(id: string): boolean {
-    const store = React.useContext(FilterRowStateContext);
-    return React.useSyncExternalStore(
+    const store = useContext(FilterRowStateContext);
+    return useSyncExternalStore(
         store.subscribe,
         () => store.has(id),
         () => false
@@ -459,19 +460,19 @@ export function useFilterTouched(id: string): boolean {
  *  in the row. A chip wants `useFilterChipFocused` or `useFilterSegmentFocus`
  *  below instead. */
 export function useFilterFocus(): FilterFocus {
-    const store = React.useContext(FilterFocusContext);
-    return React.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+    const store = useContext(FilterFocusContext);
+    return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }
 
 /** The store itself, for event handlers that write without subscribing. */
 export function useFilterFocusStore(): FilterFocusStore {
-    return React.useContext(FilterFocusContext);
+    return useContext(FilterFocusContext);
 }
 
 /** The segment of THIS chip that should open itself, or null. */
 export function useFilterChipAutoOpen(id: string): FilterFocus['segment'] | null {
-    const store = React.useContext(FilterFocusContext);
-    return React.useSyncExternalStore(
+    const store = useContext(FilterFocusContext);
+    return useSyncExternalStore(
         store.subscribe,
         () => {
             const snapshot = store.getSnapshot();
@@ -483,8 +484,8 @@ export function useFilterChipAutoOpen(id: string): FilterFocus['segment'] | null
 
 /** Whether the row holds no focus, so the first chip keeps the tab stop. */
 export function useFilterFocusEmpty(): boolean {
-    const store = React.useContext(FilterFocusContext);
-    return React.useSyncExternalStore(
+    const store = useContext(FilterFocusContext);
+    return useSyncExternalStore(
         store.subscribe,
         () => store.getSnapshot().id === null,
         () => true
@@ -493,8 +494,8 @@ export function useFilterFocusEmpty(): boolean {
 
 /** Whether THIS chip owns the row's tab stop. */
 export function useFilterChipFocused(id: string): boolean {
-    const store = React.useContext(FilterFocusContext);
-    return React.useSyncExternalStore(
+    const store = useContext(FilterFocusContext);
+    return useSyncExternalStore(
         store.subscribe,
         () => store.getSnapshot().id === id,
         () => false
@@ -506,8 +507,8 @@ export function useFilterChipFocused(id: string): boolean {
  *  stop is a (row, column) pair, and the column has to come from this store
  *  too or the chromes disagree about where focus is after an edit. */
 export function useFilterSegmentFocus(id: string): FilterFocus['segment'] {
-    const store = React.useContext(FilterFocusContext);
-    return React.useSyncExternalStore(
+    const store = useContext(FilterFocusContext);
+    return useSyncExternalStore(
         store.subscribe,
         () => {
             const snapshot = store.getSnapshot();

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { withMounted } from './render';
 import { Link } from '../src/ui/link';
 import { Button } from '../src/ui/button';
+
 it.each([Link, Button])(
     '%s preserves keyboard focus and blocks duplicate actions without submitting the form',
     async (Action) => {
@@ -14,7 +15,7 @@ it.each([Link, Button])(
         });
 
         const action = vi.fn(() => pending);
-        const submit = vi.fn((event: React.FormEvent) => event.preventDefault());
+        const submit = vi.fn((event: React.SubmitEvent) => event.preventDefault());
         const user = userEvent.setup();
 
         try {
@@ -29,12 +30,12 @@ it.each([Link, Button])(
 
                     await act(async () => user.tab());
                     await act(async () => user.keyboard('{Enter}'));
-                    expect(action).toHaveBeenCalledTimes(1);
+                    expect(action).toHaveBeenCalledOnce();
                     expect(control.getAttribute('aria-busy')).toBe('true');
                     expect(document.activeElement).toBe(control);
                     await act(async () => user.keyboard('{Enter} '));
                     await act(async () => control.click());
-                    expect(action).toHaveBeenCalledTimes(1);
+                    expect(action).toHaveBeenCalledOnce();
                     expect(submit).not.toHaveBeenCalled();
 
                     await act(async () => {

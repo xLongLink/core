@@ -50,7 +50,7 @@ it('updates tooltip and legend entries with duplicate display names without dupl
             expect(output.textContent).not.toContain('12');
             expect(
                 errors.mock.calls.filter((args) => args.some((value) => String(value).includes('same key')))
-            ).toEqual([]);
+            ).toStrictEqual([]);
         });
     } finally {
         errors.mockRestore();

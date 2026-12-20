@@ -28,8 +28,10 @@ jobs:
       - name: Verify the docs starter
         run: |
           bun core/bin/core.js init "$RUNNER_TEMP/my-docs"
+          bun run --cwd "$RUNNER_TEMP/my-docs" lint
           bun run --cwd "$RUNNER_TEMP/my-docs" build
       - run: bun install --cwd docs --frozen-lockfile
+      - run: bun run --cwd docs lint
       - run: bun run --cwd docs build --base /core/
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

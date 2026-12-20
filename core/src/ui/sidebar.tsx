@@ -2,6 +2,7 @@ import { controlProps, type PublicProps } from '../lib/props.js';
 
 import { cn } from '../utils.js';
 import * as React from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { PanelLeftIcon } from 'lucide-react';
 import { Input } from '../lib/native-input.js';
 import { Button } from '../lib/native-button.js';
@@ -32,7 +33,7 @@ type SidebarContextProps = {
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
 
 function useSidebar() {
-    const context = React.useContext(SidebarContext);
+    const context = useContext(SidebarContext);
     if (!context) {
         throw new Error('useSidebar must be used within a SidebarProvider.');
     }
@@ -42,17 +43,17 @@ function useSidebar() {
 
 function SidebarProvider({ children, ...props }: PublicProps<React.ComponentProps<'div'>>) {
     const isMobile = useMediaQuery('(width < 768px)');
-    const [openMobile, setOpenMobile] = React.useState(false);
+    const [openMobile, setOpenMobile] = useState(false);
 
-    const [open, setOpen] = React.useState(true);
+    const [open, setOpen] = useState(true);
 
     // Helper to toggle the sidebar.
-    const toggleSidebar = React.useCallback(() => {
+    const toggleSidebar = useCallback(() => {
         return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
     }, [isMobile, setOpen, setOpenMobile]);
 
     // Adds a keyboard shortcut to toggle the sidebar.
-    React.useEffect(() => {
+    useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
                 event.preventDefault();
@@ -67,7 +68,7 @@ function SidebarProvider({ children, ...props }: PublicProps<React.ComponentProp
     // We add a state so that we can do data-state="expanded" or "collapsed".
     const state = open ? 'expanded' : 'collapsed';
 
-    const contextValue = React.useMemo<SidebarContextProps>(
+    const contextValue = useMemo<SidebarContextProps>(
         () => ({ state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar }),
         [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
     );
@@ -211,6 +212,7 @@ function SidebarRail({ ...props }: PublicProps<React.ComponentProps<'button'>>) 
 
     return (
         <button
+            type="button"
             data-sidebar="rail"
             data-slot="sidebar-rail"
             aria-label="Toggle Sidebar"
@@ -413,14 +415,12 @@ function SidebarMenuButton({
         return comp;
     }
 
-    if (typeof tooltip === 'string') {
-        tooltip = { children: tooltip };
-    }
+    const content = typeof tooltip === 'string' ? { children: tooltip } : tooltip;
 
     return (
         <Tooltip>
             {comp}
-            <TooltipContent side="right" align="center" hidden={state !== 'collapsed' || isMobile} {...tooltip} />
+            <TooltipContent side="right" align="center" hidden={state !== 'collapsed' || isMobile} {...content} />
         </Tooltip>
     );
 }

@@ -73,7 +73,7 @@ function getPinningStyles<TData extends object>(column: Column<DataGridFeatures,
 // built-in toggle.
 function getDataGridTreeIndentStyle<TData extends object>(
     row: Row<DataGridFeatures, TData>,
-    indent: number = 20
+    indent = 20
 ): CSSProperties {
     return { '--data-grid-tree-padding': `${row.depth * indent}px` } as CSSProperties;
 }
@@ -95,7 +95,7 @@ function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
  * width measurement - and the virtualizer - bind the wrong box.
  */
 function getDataGridScrollAreaViewport(node: HTMLElement): HTMLElement | null {
-    const scrollViewport = node.closest('[data-slot="scroll-area-viewport"]') as HTMLElement | null;
+    const scrollViewport = node.closest<HTMLElement>('[data-slot="scroll-area-viewport"]');
 
     if (!scrollViewport) return null;
 
@@ -478,16 +478,12 @@ function getDataGridTableRowSections<TData extends object>(
     if (!rowsPinnable) {
         return {
             topRows: [] as Row<DataGridFeatures, TData>[],
-            centerRows: table.getRowModel().rows as Row<DataGridFeatures, TData>[],
+            centerRows: table.getRowModel().rows,
             bottomRows: [] as Row<DataGridFeatures, TData>[]
         };
     }
 
-    return {
-        topRows: table.getTopRows() as Row<DataGridFeatures, TData>[],
-        centerRows: table.getCenterRows() as Row<DataGridFeatures, TData>[],
-        bottomRows: table.getBottomRows() as Row<DataGridFeatures, TData>[]
-    };
+    return { topRows: table.getTopRows(), centerRows: table.getCenterRows(), bottomRows: table.getBottomRows() };
 }
 
 function getDataGridTableResolvedRows<TData extends object>(
@@ -568,7 +564,7 @@ function getDataGridTableMergedHeaderGroups<TData extends object>(table: DataGri
 
         const cells: Header<DataGridFeatures, TData, unknown>[] = [];
         for (let index = 0; index < rendered.length; index++) {
-            const header = rendered[index]!;
+            const header = rendered[index];
             cells.push(header);
             const coveredColumns = header.column.columns.length ? undefined : spans.get(header.column.id);
             if (!coveredColumns) continue;
@@ -657,7 +653,7 @@ function getDataGridHeadCellResizeHeader<TData extends object>(
     coveredHeaders?: Header<DataGridFeatures, TData, unknown>[]
 ) {
     return coveredHeaders?.length && header.column.getIsPinned() !== 'end'
-        ? coveredHeaders[coveredHeaders.length - 1]!
+        ? coveredHeaders[coveredHeaders.length - 1]
         : header;
 }
 
@@ -861,8 +857,7 @@ function DataGridTableBase({ children }: { children: ReactNode }) {
         // fill cells collapse to zero.
         const fillColumnId = table.getVisibleLeafColumns().find((column) => column.columnDef.meta?.fillWidth)?.id;
         const colSizes: Record<string, number | string> = {};
-        for (let i = 0; i < headers.length; i++) {
-            const header = headers[i]!;
+        for (const header of headers) {
             colSizes[`--header-${header.id}-size`] = header.getSize();
             colSizes[`--col-${header.column.id}-size`] =
                 header.column.id === fillColumnId
@@ -1586,7 +1581,7 @@ function DataGridTableResizeIndicator({ viewportNodeRef }: { viewportNodeRef: Re
 }
 
 function DataGridTableRowSpacer() {
-    return <tbody aria-hidden="true" className="h-2" data-slot="data-grid-table-body-spacer"></tbody>;
+    return <tbody aria-hidden="true" className="h-2" data-slot="data-grid-table-body-spacer" />;
 }
 
 function DataGridTableBody({ children }: { children: ReactNode }) {
@@ -2110,7 +2105,7 @@ function DataGridTableRenderedRow<TData extends object>({
     const trailingSpacerSpan = centerWindow ? Math.max(0, centerVisibleCells.length - 1 - centerWindow.end) : 0;
 
     return (
-        <Fragment>
+        <>
             <DataGridTableBodyRow row={row} pinnedBoundary={pinnedBoundary} rowRef={rowRef} dataIndex={rowIndex}>
                 {startVisibleCells.map((cell: Cell<DataGridFeatures, TData, unknown>) => (
                     <DataGridTableBodyRowCell cell={cell} key={cell.id}>
@@ -2141,7 +2136,7 @@ function DataGridTableRenderedRow<TData extends object>({
                 {props.tableLayout?.columnsResizable && !hasRightPinnedColumns ? <DataGridTableFillBodyCell /> : null}
             </DataGridTableBodyRow>
             {row.getIsExpanded() && <DataGridTableBodyRowExpandded row={row} />}
-        </Fragment>
+        </>
     );
 }
 
@@ -2180,6 +2175,7 @@ function DataGridTableEmpty() {
 
     return (
         <tr>
+            {/* eslint-disable-next-line jsx-a11y/control-has-associated-label -- The nested status supplies the empty message. */}
             <td colSpan={Math.max(visibleColumnCount, 1)} className="text-muted-foreground text-center text-sm">
                 <div ref={handleMessageRef} data-slot="data-grid-table-empty" className="sticky start-0">
                     <div
@@ -2278,19 +2274,17 @@ function DataGridTableRowSelect<TData extends object>({ row }: { row: Row<DataGr
     return (
         <Subscribe source={row.table.atoms.rowSelection}>
             {() => (
-                <>
-                    <Checkbox
-                        checked={row.getIsSelected()}
-                        indeterminate={row.getIsSomeSelected() && !row.getIsSelected()}
-                        onCheckedChange={(value) => row.toggleSelected(!!value)}
-                        onClick={(event) => {
-                            // Selection must not bubble into the row's onRowClick handler.
-                            event.stopPropagation();
-                        }}
-                        aria-label={i18n.labels.selectRow}
-                        className="align-[inherit]"
-                    />
-                </>
+                <Checkbox
+                    checked={row.getIsSelected()}
+                    indeterminate={row.getIsSomeSelected() && !row.getIsSelected()}
+                    onCheckedChange={(value) => row.toggleSelected(value)}
+                    onClick={(event) => {
+                        // Selection must not bubble into the row's onRowClick handler.
+                        event.stopPropagation();
+                    }}
+                    aria-label={i18n.labels.selectRow}
+                    className="align-[inherit]"
+                />
             )}
         </Subscribe>
     );
@@ -2313,7 +2307,7 @@ function DataGridTableRowSelectAll() {
                         checked={isAllSelected}
                         indeterminate={isSomeSelected && !isAllSelected}
                         disabled={isLoading || table.getRowCount() === 0}
-                        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+                        onCheckedChange={(value) => table.toggleAllPageRowsSelected(value)}
                         aria-label={i18n.labels.selectAll}
                         className="align-[inherit]"
                     />
@@ -2449,12 +2443,12 @@ function DataGridTableBodyRows<TData extends object>({ table }: { table: DataGri
                                 r="10"
                                 stroke="currentColor"
                                 strokeWidth="4"
-                            ></circle>
+                            />
                             <path
                                 className="opacity-75"
                                 fill="currentColor"
                                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                            ></path>
+                            />
                         </svg>
                         {props.loadingMessage || i18n.labels.loading}
                     </div>
@@ -2486,7 +2480,7 @@ function DataGridTableBodyRows<TData extends object>({ table }: { table: DataGri
  */
 const MemoizedDataGridTableBodyRows = memo(
     DataGridTableBodyRows,
-    (_prev, next) => !!next.table.state.columnResizing?.isResizingColumn || next.table._isSelectingCells === true
+    (_prev, next) => !!next.table.state.columnResizing?.isResizingColumn || next.table._isSelectingCells
 ) as typeof DataGridTableBodyRows;
 
 function DataGridTableHeader<_TData extends object>() {

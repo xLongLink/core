@@ -32,8 +32,8 @@ function menuItemId(item: MenuItem): string {
     return item.label
         .toLowerCase()
         .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
+        .replaceAll(/[^a-z0-9]+/g, '-')
+        .replaceAll(/^-|-$/g, '');
 }
 
 /** Renders section navigation beside content, or above it at View widths of 768px and below. */

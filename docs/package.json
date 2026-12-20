@@ -4,6 +4,7 @@
     "packageManager": "bun@1.5.0",
     "type": "module",
     "scripts": {
+        "lint": "bun lint --no-script --max-warnings 0",
         "dev": "bun index.html",
         "build": "bun build.ts build",
         "preview": "bun build.ts preview"
@@ -22,6 +23,7 @@
     "devDependencies": {
         "@mdx-js/mdx": "^3.1.1",
         "@shikijs/rehype": "^4.6.1",
+        "@types/bun": "1.5.0",
         "bun-plugin-tailwind": "^0.1.2",
         "rehype-slug": "^6.0.0",
         "remark-gfm": "^4.0.1",

@@ -484,6 +484,7 @@ export function getCascaderPath<T>(index: CascaderIndex<T>, value: string | null
         chain.push(node);
         cursor = index.parentOf.get(cursor) ?? null;
     }
+    // eslint-disable-next-line unicorn/no-array-reverse -- This local array targets ES2022.
     return chain.reverse();
 }
 

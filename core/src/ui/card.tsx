@@ -179,6 +179,7 @@ export function Card({
                         if (!blocked) onSelectedChange(!selected);
                     }}
                     onKeyDown={(event) => {
+                        // eslint-disable-next-line @typescript-eslint/no-deprecated -- Safari can clear isComposing before the IME keydown.
                         if (event.nativeEvent.isComposing || event.keyCode === 229) return;
 
                         if (blocked) preventActivationKey(event);

@@ -1,7 +1,10 @@
 import { lazy, Suspense } from 'react';
 import type { CodeBlockProps } from '../lib/code-block/code-block.js';
 
-const Block = lazy(async () => ({ default: (await import('../lib/code-block/code-block.js')).CodeBlock }));
+const Block = lazy(async () => {
+    const { CodeBlock } = await import('../lib/code-block/code-block.js');
+    return { default: CodeBlock };
+});
 
 export function CodeBlock(
     props: { code: string } & Pick<

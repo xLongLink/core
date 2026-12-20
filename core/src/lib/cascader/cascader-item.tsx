@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useCallback, useContext, useEffect, useRef } from 'react';
 import { useCascaderActions, useCascaderRender, useCascaderState } from './cascader-context.js';
 import { getCascaderCount, getCascaderMoreParent, getCascaderPath, isCascaderMoreNode } from './cascader-lib.js';
 import type { CascaderLoadState, CascaderNode } from './cascader-types.js';
@@ -232,11 +233,11 @@ const CascaderItem = React.memo(function CascaderItem({
     // selection CONTROL, so `indicator={false}` is a no-op in multi-select.
     const showsIndicator = indicatorEnabled || multiple;
 
-    const veto = React.useCallback((event: VetoableEvent) => {
+    const veto = useCallback((event: VetoableEvent) => {
         event.preventBaseUIHandler?.();
     }, []);
 
-    const handleClick = React.useCallback(
+    const handleClick = useCallback(
         (event: CascaderRowEvent) => {
             onClick?.(event);
             if (disabled) return;
@@ -248,7 +249,7 @@ const CascaderItem = React.memo(function CascaderItem({
         [onClick, node, disabled, branch, selectable, veto, navigate]
     );
 
-    const handleMouseUp = React.useCallback(
+    const handleMouseUp = useCallback(
         (event: CascaderRowEvent) => {
             onMouseUp?.(event);
             if (disabled) return;
@@ -264,7 +265,7 @@ const CascaderItem = React.memo(function CascaderItem({
     // one in `role="option"` fails axe. `navigate` fetches BEFORE it opens.
     // A disabled row may still CLOSE what `expanded` opened, never open: a row
     // only a query holds open is not in `expanded`, and the toggle would add it.
-    const handleExpanderClick = React.useCallback(
+    const handleExpanderClick = useCallback(
         (event: CascaderRowEvent) => {
             event.stopPropagation();
             veto(event);
@@ -277,7 +278,7 @@ const CascaderItem = React.memo(function CascaderItem({
         [veto, node, disabled, expanded, getState, toggleExpanded, navigate]
     );
 
-    const handleExpanderMouseUp = React.useCallback(
+    const handleExpanderMouseUp = useCallback(
         (event: CascaderRowEvent) => {
             // Base UI treats a drag-select mouseup as a commit; this is not one.
             event.stopPropagation();
@@ -286,7 +287,7 @@ const CascaderItem = React.memo(function CascaderItem({
         [veto]
     );
 
-    const handleChevronClick = React.useCallback(
+    const handleChevronClick = useCallback(
         (event: CascaderRowEvent) => {
             event.stopPropagation();
             veto(event);
@@ -300,15 +301,15 @@ const CascaderItem = React.memo(function CascaderItem({
         [veto, node, disabled, as, navigateAt, depth, navigate]
     );
 
-    const handleChevronMouseUp = React.useCallback((event: CascaderRowEvent) => veto(event), [veto]);
+    const handleChevronMouseUp = useCallback((event: CascaderRowEvent) => veto(event), [veto]);
 
     // Keeps focus in the search field: Base UI prevents the mousedown default for
     // option rows, and focusing a `tabindex="-1"` trail row kills every key.
-    const handleButtonMouseDown = React.useCallback((event: React.MouseEvent<HTMLElement>) => {
+    const handleButtonMouseDown = useCallback((event: React.MouseEvent<HTMLElement>) => {
         event.preventDefault();
     }, []);
 
-    const handleButtonClick = React.useCallback(
+    const handleButtonClick = useCallback(
         (event: CascaderRowEvent) => {
             onClick?.(event);
             if (disabled) return;
@@ -324,7 +325,7 @@ const CascaderItem = React.memo(function CascaderItem({
     );
 
     // The paging row's press, never a selection, whatever `selectable` says.
-    const handleMoreClick = React.useCallback(
+    const handleMoreClick = useCallback(
         (event: CascaderRowEvent) => {
             onClick?.(event);
             veto(event);
@@ -340,15 +341,15 @@ const CascaderItem = React.memo(function CascaderItem({
     // in after a delay. The deepest column of columns mode only, and it never
     // commits, so a pointer crossing the panel cannot change the value.
     const hoverNavigates = expandTrigger === 'hover' && mode === 'columns' && as === 'option' && branch && !disabled;
-    const hoverTimerRef = React.useRef<number | null>(null);
+    const hoverTimerRef = useRef<number | null>(null);
 
-    const cancelHoverNavigate = React.useCallback(() => {
+    const cancelHoverNavigate = useCallback(() => {
         if (hoverTimerRef.current == null) return;
         window.clearTimeout(hoverTimerRef.current);
         hoverTimerRef.current = null;
     }, []);
 
-    const handleHoverPointerEnter = React.useCallback(() => {
+    const handleHoverPointerEnter = useCallback(() => {
         cancelHoverNavigate();
         hoverTimerRef.current = window.setTimeout(() => {
             hoverTimerRef.current = null;
@@ -358,10 +359,10 @@ const CascaderItem = React.memo(function CascaderItem({
 
     // Drilling in demotes this column to the trail WITHOUT unmounting the row, so
     // a pending timer has to die or it fires `navigate` from an inactive column.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!hoverNavigates) cancelHoverNavigate();
     }, [hoverNavigates, cancelHoverNavigate]);
-    React.useEffect(() => cancelHoverNavigate, [cancelHoverNavigate]);
+    useEffect(() => cancelHoverNavigate, [cancelHoverNavigate]);
 
     /* ------------------------------- paging row ------------------------------ */
 
@@ -479,17 +480,10 @@ const CascaderItem = React.memo(function CascaderItem({
         </span>
     );
 
-    const indicator = (
-        <>
-            {multiple ? (
-                checkbox
-            ) : (
-                <CheckIcon
-                    data-slot="cascader-item-check"
-                    className={cn('pointer-events-none', INDICATOR_MARK_CLASS)}
-                />
-            )}
-        </>
+    const indicator = multiple ? (
+        checkbox
+    ) : (
+        <CheckIcon data-slot="cascader-item-check" className={cn('pointer-events-none', INDICATOR_MARK_CLASS)} />
     );
 
     const body = custom ?? children ?? (
@@ -609,6 +603,7 @@ const CascaderItem = React.memo(function CascaderItem({
               the count made a number pressable. */}
                     <span
                         data-slot="cascader-item-chevron"
+                        aria-hidden="true"
                         data-state={childrenError ? 'error' : childrenLoading ? 'loading' : 'idle'}
                         onClick={selectable ? handleChevronClick : undefined}
                         onMouseUp={selectable ? handleChevronMouseUp : undefined}
@@ -898,7 +893,7 @@ export interface CascaderGroupProps extends Omit<ComboboxPrimitive.Group.Props, 
  *  level, so its indices line up with `listRef`. */
 function CascaderGroup({ className, ...props }: CascaderGroupProps) {
     return (
-        <CascaderGroupContext.Provider value={true}>
+        <CascaderGroupContext.Provider value>
             <ComboboxPrimitive.Group data-slot="cascader-group" className={cn('flex flex-col', className)} {...props} />
         </CascaderGroupContext.Provider>
     );
@@ -932,7 +927,7 @@ function CascaderPlainLabel({ className, ...props }: CascaderLabelProps) {
 /** A heading. Inside `CascaderGroup` it is the group's accessible name; outside
  *  one (the footer flyout is a menu, not a listbox) it is decoration only. */
 function CascaderLabel(props: CascaderLabelProps) {
-    const grouped = React.useContext(CascaderGroupContext);
+    const grouped = useContext(CascaderGroupContext);
     return grouped ? <CascaderGroupLabel {...props} /> : <CascaderPlainLabel {...props} />;
 }
 

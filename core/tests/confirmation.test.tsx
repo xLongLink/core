@@ -34,11 +34,9 @@ it('keeps keyboard focus usable during a pending destructive confirmation and re
     }
 
     await withMounted(
-        <>
-            <ConfirmationProvider onVisibilityChange={activity}>
-                <Probe />
-            </ConfirmationProvider>
-        </>,
+        <ConfirmationProvider onVisibilityChange={activity}>
+            <Probe />
+        </ConfirmationProvider>,
         async (output) => {
             const events = userEvent.setup();
             const trigger = output.querySelector('button');
@@ -49,7 +47,7 @@ it('keeps keyboard focus usable during a pending destructive confirmation and re
             const modal = document.querySelector('[role="alertdialog"]');
 
             if (!modal) throw new Error('Missing confirmation');
-            expect(activity.mock.calls).toEqual([[true]]);
+            expect(activity.mock.calls).toStrictEqual([[true]]);
 
             const [cancel] = modal.querySelectorAll('button');
 
@@ -78,7 +76,7 @@ it('keeps keyboard focus usable during a pending destructive confirmation and re
             await act(async () => finish());
             expect(document.querySelector('[role="alertdialog"]')).toBeNull();
             expect(document.activeElement).toBe(trigger);
-            expect(activity.mock.calls).toEqual([[true], [false]]);
+            expect(activity.mock.calls).toStrictEqual([[true], [false]]);
         }
     );
 });
@@ -104,6 +102,7 @@ it('retains synchronous failures for retry and commits caller state while the re
             <>
                 <output>{attempts}</output>
                 <button
+                    type="button"
                     onClick={() =>
                         confirm({
                             title: 'Delete order?',
@@ -118,7 +117,10 @@ it('retains synchronous failures for retry and commits caller state while the re
                 >
                     Open
                 </button>
-                <button onClick={() => confirm({ title: 'Replacement', actionLabel: 'Replace', onAction: operation })}>
+                <button
+                    type="button"
+                    onClick={() => confirm({ title: 'Replacement', actionLabel: 'Replace', onAction: operation })}
+                >
                     Replace
                 </button>
             </>
@@ -173,6 +175,7 @@ it('discards page confirmations without letting an old action close the next pag
         const confirm = useConfirm();
         return (
             <button
+                type="button"
                 data-open
                 onClick={() =>
                     confirm({
@@ -192,7 +195,7 @@ it('discards page confirmations without letting an old action close the next pag
         return (
             <>
                 <input aria-label="Shell draft" defaultValue="Retained" />
-                <button data-next onClick={() => setPage('second')}>
+                <button type="button" data-next onClick={() => setPage('second')}>
                     Next page
                 </button>
                 <ConfirmationProvider key={page}>

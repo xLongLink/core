@@ -125,7 +125,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
     const mergedProps: DataGridPaginationProps = { ...defaultProps, ...props };
 
     const btnBaseClasses = 'p-0 text-sm';
-    const btnArrowClasses = btnBaseClasses + ' rtl:transform rtl:rotate-180';
+    const btnArrowClasses = `${btnBaseClasses} rtl:transform rtl:rotate-180`;
     const pageIndex = table.state.pagination.pageIndex;
     const pageSize = table.state.pagination.pageSize;
     const from = recordCount === 0 ? 0 : pageIndex * pageSize + 1;

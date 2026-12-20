@@ -14,7 +14,7 @@ function Source({ code, language, highlight }: SourceProps) {
     useEffect(() => {
         if (!highlight) return;
         let active = true;
-        highlight(code, { language }).then(
+        void highlight(code, { language }).then(
             (result) => {
                 if (active) setLines(result);
             },

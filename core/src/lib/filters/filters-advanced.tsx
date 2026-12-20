@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { FilterFieldPicker } from './filters-builder.js';
 import {
     FilterMoveToMenuItems,
@@ -455,7 +456,7 @@ function RowHandle({
 }) {
     const actions = useFilterActions();
     const sizes = filterControlSizes(actions);
-    const dragProps = React.useContext(FilterDragContext);
+    const dragProps = useContext(FilterDragContext);
     const locked = isFilterLocked(actions);
 
     return (
@@ -500,7 +501,7 @@ function useActiveColumn(nodeId: string, columns: FilterColumn[], isFirstRow: bo
 }
 
 function useFilterIssue(nodeId: string): FilterIssue | undefined {
-    return React.useContext(FilterIssueContext).get(nodeId);
+    return useContext(FilterIssueContext).get(nodeId);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -548,12 +549,12 @@ function FilterInlineValueCell<V, O>({
     const numeric = (field.type ?? 'text') === 'number';
     // The handoff the value POPOVER honours, answered by taking the caret.
     const autoOpen = useFilterChipAutoOpen(rule.id) === 'value';
-    const inputRef = React.useRef<HTMLInputElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const committed = rule.value === undefined || rule.value === null ? '' : String(rule.value);
-    const [draft, setDraft] = React.useState(committed);
+    const [draft, setDraft] = useState(committed);
     // STATE and not a ref: the sync below runs during render.
-    const [seed, setSeed] = React.useState(committed);
+    const [seed, setSeed] = useState(committed);
 
     // Adjusting state during render; an effect would paint the stale text.
     if (seed !== committed) {
@@ -562,7 +563,7 @@ function FilterInlineValueCell<V, O>({
     }
 
     // CONSUMED as it is honoured: a flag left standing is spent by the next row.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!autoOpen) return;
         if (!locked) {
             const input = inputRef.current;
@@ -580,7 +581,7 @@ function FilterInlineValueCell<V, O>({
             const text = draft.trim();
             // Empty clears rather than writing 0, which silently matches rows.
             if (text === '') {
-                actions.updateRule(rule.id, { value: undefined as V });
+                actions.updateRule(rule.id, { value: undefined });
                 return;
             }
             const parsed = Number(text);
@@ -678,18 +679,18 @@ function FilterAdvancedRowImpl<V, O>({ rule, position }: FilterAdvancedRowProps<
     /* ------------------------------ field cell ------------------------------ */
 
     const fieldAutoOpen = useFilterChipAutoOpen(rule.id) === 'field';
-    const [pickerOpen, setPickerOpen] = React.useState(false);
+    const [pickerOpen, setPickerOpen] = useState(false);
     // Controlled so both can REFUSE to open while locked.
-    const [menuOpen, setMenuOpen] = React.useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
     // Seeded from the rule's own level, so amending opens beside its siblings.
-    const [pickerPath, setPickerPath] = React.useState<string[]>(() => rule.path.slice(0, -1));
-    const [pickerQuery, setPickerQuery] = React.useState('');
+    const [pickerPath, setPickerPath] = useState<string[]>(() => rule.path.slice(0, -1));
+    const [pickerQuery, setPickerQuery] = useState('');
 
     // A new row arrives with a GUESS at its field, so the one choice not yet the
     // user's own opens itself. CONSUMED as it is honoured: `pickerOpen` is a
     // dependency, so a flag left standing reopened the picker in the frame it
     // closed, a keyboard trap on the one row a user creates most.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!fieldAutoOpen || pickerOpen) return;
         if (!locked) setPickerOpen(true);
         focusStore.set({ id: rule.id, segment: 'field', autoOpen: false });
@@ -697,7 +698,7 @@ function FilterAdvancedRowImpl<V, O>({ rule, position }: FilterAdvancedRowProps<
 
     // Re-seed on each open, so a browse that was abandoned last time does not
     // decide where this one starts.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!pickerOpen) return;
         setPickerPath(rule.path.slice(0, -1));
         setPickerQuery('');
@@ -712,7 +713,7 @@ function FilterAdvancedRowImpl<V, O>({ rule, position }: FilterAdvancedRowProps<
     // Still waiting for its attribute, so neither later cell is drawn.
     const pending = useFilterRowPending(rule.id);
 
-    const columns = React.useMemo(() => {
+    const columns = useMemo(() => {
         const list: FilterColumn[] = [];
         if (slot === 'toggle') list.push('combinator');
         list.push('field');
@@ -728,7 +729,7 @@ function FilterAdvancedRowImpl<V, O>({ rule, position }: FilterAdvancedRowProps<
 
     const active = useActiveColumn(rule.id, columns, position.depth === 1 && position.index === 0);
 
-    const onCellFocus = React.useCallback(
+    const onCellFocus = useCallback(
         (column: FilterColumn) => () => focusStore.set({ id: rule.id, segment: column, autoOpen: false }),
         [focusStore, rule.id]
     );
@@ -1024,7 +1025,7 @@ function FilterAdvancedGroup<V, O>({ group, position }: { group: FilterGroupNode
     const rowStateStore = useFilterRowStateStore();
 
     const slot = filterCombinatorSlot(position.index);
-    const columns = React.useMemo(() => {
+    const columns = useMemo(() => {
         const list: FilterColumn[] = [];
         if (slot === 'toggle') list.push('combinator');
         // DOM order, which the arrow walker reads: a group's own controls are all
@@ -1037,7 +1038,7 @@ function FilterAdvancedGroup<V, O>({ group, position }: { group: FilterGroupNode
 
     const active = useActiveColumn(group.id, columns, position.depth === 1 && position.index === 0);
 
-    const onCellFocus = React.useCallback(
+    const onCellFocus = useCallback(
         (column: FilterColumn) => () => focusStore.set({ id: group.id, segment: column, autoOpen: false }),
         [focusStore, group.id]
     );
@@ -1177,7 +1178,7 @@ function FilterGroupMenu<V>({
     const actions = useFilterActions();
     const sizes = filterControlSizes(actions);
     const locked = isFilterLocked(actions);
-    const [open, setOpen] = React.useState(false);
+    const [open, setOpen] = useState(false);
 
     return (
         <DropdownMenu
@@ -1301,15 +1302,15 @@ export function FiltersAdvancedPanel<V, O>({
     const focusStore = useFilterFocusStore();
     const rowStateStore = useFilterRowStateStore();
     // A version counter, because the store is mutable and stable by identity.
-    const rowStateVersion = React.useSyncExternalStore(rowStateStore.subscribe, rowStateStore.version, () => 0);
-    const bodyRef = React.useRef<HTMLDivElement>(null);
+    const rowStateVersion = useSyncExternalStore(rowStateStore.subscribe, rowStateStore.version, () => 0);
+    const bodyRef = useRef<HTMLDivElement>(null);
     const locked = isFilterLocked(actions);
 
     /* ------------------------------ validation ------------------------------ */
 
     /** What is unfinished, computed ONCE: an empty group is a fact about a
      * group, not about any row inside it. */
-    const issues = React.useMemo(
+    const issues = useMemo(
         () =>
             collectFilterIssues(
                 query,
@@ -1344,7 +1345,7 @@ export function FiltersAdvancedPanel<V, O>({
     );
 
     /** The issues a row may DRAW: the ones on a value committed once. */
-    const visibleIssueMap = React.useMemo(() => {
+    const visibleIssueMap = useMemo(() => {
         const visible = new Map<string, FilterIssue>();
         if (rowStateVersion === 0) return visible;
         for (const issue of issues) {
@@ -1355,8 +1356,8 @@ export function FiltersAdvancedPanel<V, O>({
 
     /** Says out loud that a VISIBLE error has appeared, which would
      * otherwise happen in silence. The DRAWN issues, on a RISE only. */
-    const announcedIssues = React.useRef({ count: visibleIssueMap.size, seq: announcementSeq });
-    React.useEffect(() => {
+    const announcedIssues = useRef({ count: visibleIssueMap.size, seq: announcementSeq });
+    useEffect(() => {
         const before = announcedIssues.current;
         announcedIssues.current = { count: visibleIssueMap.size, seq: announcementSeq };
         if (announcementSeq !== before.seq) return;
@@ -1370,14 +1371,14 @@ export function FiltersAdvancedPanel<V, O>({
      * blur WITH a `relatedTarget` is focus arriving somewhere real; a blur
      * with none, or none at all when the element is simply removed, is what
      * this exists to repair. */
-    const heldFocus = React.useRef(false);
-    const addRowRef = React.useRef<HTMLButtonElement>(null);
+    const heldFocus = useRef(false);
+    const addRowRef = useRef<HTMLButtonElement>(null);
 
     /** Puts focus back after a mutation that destroyed the thing holding it:
      * measured at 50, 200, 600 and 1200ms after Convert to group, Remove,
      * Ungroup and Move to group, `document.activeElement` was the BODY,
      * because a menu restores focus to a trigger the action unmounted. */
-    const restoreFocus = React.useCallback(() => {
+    const restoreFocus = useCallback(() => {
         // A handoff is mid-air and owns focus: between one step being answered
         // and the next opening `document.activeElement` IS the body.
         if (focusStore.getSnapshot().autoOpen) return;
@@ -1399,13 +1400,13 @@ export function FiltersAdvancedPanel<V, O>({
 
     // In the passive effect, not a frame later: React removes the control in
     // the mutation phase, so a menu's restore then aims at a detached node.
-    React.useEffect(() => {
+    useEffect(() => {
         restoreFocus();
     }, [query, announcementSeq, restoreFocus]);
 
     /* -------------------------------- adding -------------------------------- */
 
-    const addRow = React.useCallback(() => {
+    const addRow = useCallback(() => {
         const id = addFilterRow(actions);
         if (!id) return;
         // PENDING until the attribute is chosen, the first of three questions.
@@ -1413,7 +1414,7 @@ export function FiltersAdvancedPanel<V, O>({
         focusStore.set({ id, segment: 'field', autoOpen: true });
     }, [actions, focusStore, rowStateStore]);
 
-    const addGroup = React.useCallback(() => {
+    const addGroup = useCallback(() => {
         const id = actions.addGroup();
         // An empty id means it refused, and focusing a group never created
         // would strand the tab stop.
@@ -1569,13 +1570,7 @@ export function FiltersAdvancedPanel<V, O>({
      * calls, focus handoff included. */
     const renderEmptyState = renderEmpty ?? panelRender.renderEmpty;
     const emptyState = renderEmptyState
-        ? renderEmptyState({
-              labels: actions.labels,
-              readOnly: Boolean(actions.readOnly),
-              mode,
-              addFilter: addRow,
-              addGroup
-          })
+        ? renderEmptyState({ labels: actions.labels, readOnly: actions.readOnly, mode, addFilter: addRow, addGroup })
         : null;
 
     const body = (
@@ -1592,6 +1587,7 @@ export function FiltersAdvancedPanel<V, O>({
                 <div
                     ref={bodyRef}
                     data-slot="filters-advanced-body"
+                    role="group"
                     /* NO `overflow-x`: nothing here is ever wider than its box. */
                     className={cn(
                         TRACK_CONTAINER_CLASS,
@@ -1764,7 +1760,7 @@ export function FiltersAdvanced<V, O>({
     const actions = useFilterActions<V, O>();
     const sizes = filterControlSizes(actions);
     const { ruleCount } = useFilterState<V>();
-    const [open, setOpen] = React.useState(false);
+    const [open, setOpen] = useState(false);
 
     if (mode === 'inline') {
         return <FiltersAdvancedPanel<V, O> mode="inline" reorderable={reorderable} className={className} />;

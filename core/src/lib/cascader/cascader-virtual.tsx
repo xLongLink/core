@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { CascaderColumnPanel } from './cascader-columns.js';
 import { useCascaderActions, useCascaderHighlight, useCascaderState } from './cascader-context.js';
 import type { CascaderColumn } from './cascader-context.js';
@@ -55,7 +56,7 @@ export function useCascaderVirtualizer({
     const active = activeIndex >= 0 && activeIndex < count ? activeIndex : -1;
 
     // Keeps the highlighted row mounted so `aria-activedescendant` never dangles.
-    const rangeExtractor = React.useCallback(
+    const rangeExtractor = useCallback(
         (range: Range) => {
             const indices = new Set(defaultRangeExtractor(range));
             if (active !== -1) indices.add(active);
@@ -64,7 +65,7 @@ export function useCascaderVirtualizer({
         [active]
     );
 
-    const measureEstimate = React.useCallback(() => estimateSize, [estimateSize]);
+    const measureEstimate = useCallback(() => estimateSize, [estimateSize]);
 
     // React Compiler bails on `useVirtualizer` HERE, and only here - the bail does not
     // propagate to the components that call this hook. They opt out themselves.
@@ -79,7 +80,7 @@ export function useCascaderVirtualizer({
     });
 
     // Base UI's scroll-into-view no-ops on a windowed-out row (empty `listRef`).
-    React.useEffect(() => {
+    useEffect(() => {
         if (active === -1) return;
         virtualizer.scrollToIndex(active, { align: 'auto' });
     }, [active, count, virtualizer]);
@@ -105,9 +106,9 @@ const NO_GUTTER: CascaderVirtualGutter = { block: 0, inline: 0 };
  * an in-flow child of its CONTENT box, so without it rows sit flush.
  */
 function useCascaderVirtualGutter(contentElement: HTMLElement | null): CascaderVirtualGutter {
-    const [gutter, setGutter] = React.useState<CascaderVirtualGutter>(NO_GUTTER);
+    const [gutter, setGutter] = useState<CascaderVirtualGutter>(NO_GUTTER);
 
-    React.useLayoutEffect(() => {
+    useLayoutEffect(() => {
         if (!contentElement) return;
         const styles = getComputedStyle(contentElement);
         const block = Number.parseFloat(styles.paddingTop) || 0;
@@ -185,7 +186,7 @@ export interface CascaderVirtualItemsProps {
 function CascaderVirtualItems(props: CascaderVirtualItemsProps) {
     const { virtualized, registerVirtualRenderer } = useCascaderActions();
 
-    React.useLayoutEffect(() => registerVirtualRenderer(), [registerVirtualRenderer]);
+    useLayoutEffect(() => registerVirtualRenderer(), [registerVirtualRenderer]);
 
     if (!virtualized) return <CascaderItems />;
 
@@ -212,14 +213,14 @@ function CascaderVirtualRows({ estimateSize, overscan }: CascaderVirtualItemsPro
     // scroll target are both derived from it.
     const highlight = useCascaderHighlight();
 
-    const [contentElement, setContentElement] = React.useState<HTMLElement | null>(null);
+    const [contentElement, setContentElement] = useState<HTMLElement | null>(null);
     const gutter = useCascaderVirtualGutter(contentElement);
 
     const tree = mode === 'tree';
     const count = tree ? treeRows.length : renderedItems.length;
     const showPath = !tree && deepResults !== null;
 
-    const getItemKey = React.useCallback(
+    const getItemKey = useCallback(
         (index: number) => (tree ? treeRows[index]?.node.value : renderedItems[index]?.value) ?? index,
         [tree, treeRows, renderedItems]
     );
@@ -290,7 +291,7 @@ export interface CascaderVirtualColumnProps extends CascaderVirtualItemsProps {
 function CascaderVirtualColumn({ column, estimateSize, overscan }: CascaderVirtualColumnProps) {
     const { virtualized, registerVirtualRenderer, virtualize, virtualizeThreshold } = useCascaderActions();
 
-    React.useLayoutEffect(() => registerVirtualRenderer(), [registerVirtualRenderer]);
+    useLayoutEffect(() => registerVirtualRenderer(), [registerVirtualRenderer]);
 
     const windowed = column.active ? virtualized : (virtualize ?? column.items.length >= virtualizeThreshold);
 
@@ -340,11 +341,11 @@ function CascaderVirtualColumnRows({
     } = useCascaderActions();
     const { loadStates } = useCascaderState();
 
-    const [contentElement, setContentElement] = React.useState<HTMLElement | null>(null);
+    const [contentElement, setContentElement] = useState<HTMLElement | null>(null);
     const gutter = useCascaderVirtualGutter(contentElement);
 
     const items = column.items;
-    const getItemKey = React.useCallback((index: number) => items[index]?.value ?? index, [items]);
+    const getItemKey = useCallback((index: number) => items[index]?.value ?? index, [items]);
 
     const virtualizer = useCascaderVirtualizer({
         count: items.length,

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     filterControlSizes,
     filterReadOnlyProps,
@@ -56,7 +57,7 @@ type ChipSegment = 'operator' | 'value' | 'menu';
 
 /** The ref half of `autoFocusProps`: a CALLBACK ref, the one shape an editor
  *  can spread onto any element without a cast, and a no-op here. */
-const noopAutoFocusRef: React.RefCallback<HTMLElement> = () => {};
+const noopAutoFocusRef: React.RefCallback<HTMLElement> = () => undefined;
 
 function defaultValueDisplay<V>(
     value: V | undefined,
@@ -75,7 +76,7 @@ function defaultValueDisplay<V>(
     }
 
     if (getFilterArity(operator) === 'range' && Array.isArray(value)) {
-        const [from, to] = value as unknown[];
+        const [from, to] = value as (number | undefined)[];
         return labels.valueRange(String(from ?? ''), String(to ?? ''));
     }
 
@@ -83,7 +84,7 @@ function defaultValueDisplay<V>(
         const values = value as string[];
         if (values.length === 0) return emptyLabel;
         if (values.length === 1) {
-            return resolveOption(values[0])?.label ?? String(values[0]);
+            return resolveOption(values[0])?.label ?? values[0];
         }
         return labels.valueCount(values.length);
     }
@@ -319,16 +320,16 @@ interface FilterValueEditorProps<V = unknown, O = unknown> {
  *  here, so a text filter dispatches once on commit, not once per keystroke. */
 function FilterValueEditor<V, O>({ rule, field, operator, open, onClose }: FilterValueEditorProps<V, O>) {
     const actions = useFilterActions<V, O>();
-    const [draft, setDraft] = React.useState<V | undefined>(rule.value);
+    const [draft, setDraft] = useState<V | undefined>(rule.value);
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (open) setDraft(rule.value);
     }, [open, rule.value]);
 
     const options = useFilterOptions<V, O>(field, open);
     // A LOOKUP, not a definition: every result is a module-level built-in or the
     // consumer's own component, so the editor is never remounted mid-edit.
-    const editor = React.useMemo(() => actions.resolveEditor(field, operator), [actions, field, operator]);
+    const editor = useMemo(() => actions.resolveEditor(field, operator), [actions, field, operator]);
 
     if (!editor) return null;
 
@@ -336,11 +337,11 @@ function FilterValueEditor<V, O>({ rule, field, operator, open, onClose }: Filte
         field,
         operator,
         value: draft,
-        onValueChange: (next) => setDraft(next as V),
+        onValueChange: (next) => setDraft(next),
         host: 'amend',
         autoFocusProps: { ref: noopAutoFocusRef, autoFocus: true },
         commit: (next, commitOptions) => {
-            actions.updateRule(rule.id, { value: (next === undefined ? draft : next) as V });
+            actions.updateRule(rule.id, { value: next === undefined ? draft : next });
             // A multi-select commits per toggle and asks to stay put; others dismiss.
             if (commitOptions?.close === false) return;
             onClose();
@@ -364,7 +365,7 @@ function FilterValueEditor<V, O>({ rule, field, operator, open, onClose }: Filte
  *  so this unmount IS that moment and nothing is timed. `onRelease` is used AS
  *  the cleanup, so an unmemoized callback fires its step early. */
 function FilterStepHandoff({ onRelease }: { onRelease: () => void }) {
-    React.useEffect(() => onRelease, [onRelease]);
+    useEffect(() => onRelease, [onRelease]);
     return null;
 }
 
@@ -385,7 +386,7 @@ export function FilterValuePopover<V, O>({ rule, field, operator, trigger, class
     const actions = useFilterActions<V, O>();
     const focusStore = useFilterFocusStore();
     const autoOpen = useFilterChipAutoOpen(rule.id) === 'value';
-    const [open, setOpen] = React.useState(false);
+    const [open, setOpen] = useState(false);
     const locked = isFilterLocked(actions);
 
     // The last step of the flow as well as the amend route; by now the condition
@@ -395,7 +396,7 @@ export function FilterValuePopover<V, O>({ rule, field, operator, trigger, class
     // spends sits armed until some later chip spends it, and a chip that opened
     // because a DIFFERENT chip was arrowed onto is worse than one that opened
     // nothing.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!autoOpen || open) return;
         if (!locked) setOpen(true);
         focusStore.set({ id: rule.id, segment: 'value', autoOpen: false });
@@ -462,7 +463,7 @@ export function FilterOperatorPopover<V, O>({ rule, field, trigger, className }:
     const actions = useFilterActions<V, O>();
     const focusStore = useFilterFocusStore();
     const autoOpen = useFilterChipAutoOpen(rule.id) === 'operator';
-    const [open, setOpen] = React.useState(false);
+    const [open, setOpen] = useState(false);
     const locked = isFilterLocked(actions);
     /** Whether the close this panel is going through IS the step being handed
      *  on. A ref, so it survives the render that closes the popover. Every OPEN
@@ -470,12 +471,12 @@ export function FilterOperatorPopover<V, O>({ rule, field, trigger, className }:
      *  spends nothing; `release` leaves it standing because one twin asks again
      *  later: Radix reads it from `onCloseAutoFocus`, a macrotask after the
      *  unmount. Clearing it in `release` would break that twin only. */
-    const handoff = React.useRef(false);
+    const handoff = useRef(false);
     const operators = actions.resolveOperators(field);
 
     // Memoized because the array IS the menu's identity: the cascader rebuilds
     // its index per `items` identity, so a fresh array rebuilds it per keystroke.
-    const items = React.useMemo(
+    const items = useMemo(
         () => visibleFilterOperators(operators).map((entry) => ({ value: entry.value, label: entry.label })),
         [operators]
     );
@@ -483,7 +484,7 @@ export function FilterOperatorPopover<V, O>({ rule, field, trigger, className }:
     // Opened by the root the moment the chip is created. CONSUMED here, or the
     // handoff re-opens the menu on the frame Escape closes it. Consumed even
     // while locked, for the reason on the value popover's copy.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!autoOpen || open) return;
         handoff.current = false;
         if (!locked) setOpen(true);
@@ -499,14 +500,14 @@ export function FilterOperatorPopover<V, O>({ rule, field, trigger, className }:
     /** The parked step, spent on the frame this panel stops existing. Memoized
      *  on nothing that changes, and load bearing: `FilterStepHandoff` uses this
      *  AS its cleanup, so a new identity mid-flow fires the step too early. */
-    const release = React.useCallback(() => {
+    const release = useCallback(() => {
         if (!handoff.current) return;
         focusStore.set({ id: rule.id, segment: 'value', autoOpen: true });
     }, [focusStore, rule.id]);
 
     // The chip going away takes its step with it: React destroys a deleted
     // subtree top down, so this runs before the panel's own cleanup.
-    React.useEffect(
+    useEffect(
         () => () => {
             handoff.current = false;
         },
@@ -751,7 +752,7 @@ function FilterChipImpl<V, O>({ rule, index }: FilterChipProps<V>) {
     // The kebab is CONTROLLED so it can refuse to open: every mutating row
     // behind it is gated. That puts "Convert to advanced filter" out of reach
     // while locked; a consumer-composed menu still draws it.
-    const [menuOpen, setMenuOpen] = React.useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
     // Exactly one chip is in the tab order at a time. Before anything has been
     // focused that is the first chip, so Tab reaches the row in one press.
     const isTabStop = focused || (noFocus && index === 0);
@@ -860,7 +861,7 @@ function FilterChipImpl<V, O>({ rule, index }: FilterChipProps<V>) {
                 field={field}
                 trigger={
                     <ButtonGroupText
-                        render={<button type="button" />}
+                        render={<button type="button" aria-label={operatorLabel} />}
                         className={cn(
                             'hover:bg-accent bg-background dark:bg-input/30 cursor-default',
                             /* The operator is connective tissue between the field and the
@@ -884,12 +885,11 @@ function FilterChipImpl<V, O>({ rule, index }: FilterChipProps<V>) {
                     operator={operator}
                     trigger={
                         <ButtonGroupText
-                            render={<button type="button" />}
+                            render={<button type="button" aria-label={locked ? valueFullText : valueText} />}
                             /* Named explicitly rather than by its contents: avatars or a
                  "+2" badge, and "plus two" says nothing about two people. It
                  grows to the whole list when the editor cannot be opened,
                  since locked it must carry what a press no longer reveals. */
-                            aria-label={locked ? valueFullText : valueText}
                             /* The pointer's route to the same thing, and only when there is
                  more to say than the segment already says. */
                             title={valueFullText === valueText ? undefined : valueFullText}

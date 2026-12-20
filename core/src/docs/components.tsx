@@ -289,7 +289,11 @@ export interface DocsLayoutProps {
 }
 
 function Anchor({ to, ...props }: Omit<ComponentPropsWithoutRef<'a'>, 'href'> & { to: string }) {
-    return <a href={to} {...props} />;
+    return (
+        <a href={to} {...props}>
+            {props.children}
+        </a>
+    );
 }
 
 function CustomHeader({ children }: { children: ReactNode }) {

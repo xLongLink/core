@@ -43,7 +43,7 @@ function alignArrows(root: HTMLDivElement | null) {
 }
 
 export function Diagram({ children }: { children: ReactNode }) {
-    const id = useId().replace(/\W/g, '');
+    const id = useId().replaceAll(/\W/g, '');
     const source = useRef<HTMLPreElement>(null);
     const [svg, setSvg] = useState('');
 
@@ -52,7 +52,7 @@ export function Diagram({ children }: { children: ReactNode }) {
         if (!text) return;
         let active = true;
         async function render(code: string) {
-            const mermaid = await (renderer ??= loadMermaid().catch((error) => {
+            const mermaid = await (renderer ??= loadMermaid().catch((error: unknown) => {
                 renderer = undefined;
                 throw error;
             }));
@@ -83,6 +83,7 @@ export function Diagram({ children }: { children: ReactNode }) {
                             <ChalkFilter id={`chalk-${id}`} />
                         </defs>
                     </svg>
+                    {/* eslint-disable-next-line react/no-danger -- Mermaid renders SVG in strict mode with HTML labels disabled. */}
                     <div ref={alignArrows} dangerouslySetInnerHTML={{ __html: svg }} />
                 </div>
             )}

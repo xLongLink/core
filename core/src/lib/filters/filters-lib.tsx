@@ -73,44 +73,27 @@ export function computeFilterSchemaSignature<V, O>(fields: readonly FilterField<
     const walk = (list: readonly FilterField<V, O>[], depth: number) => {
         for (const field of list) {
             parts.push(
-                depth +
-                    ':' +
-                    field.id +
-                    '|' +
-                    (field.label ?? '') +
-                    '|' +
-                    (field.type ?? '') +
-                    '|' +
-                    (field.defaultOperator ?? '') +
-                    '|' +
-                    (field.column ?? '') +
-                    '|' +
-                    (field.selectable ? '1' : '0') +
-                    (field.disabled ? '1' : '0') +
-                    (field.icon ? '1' : '0') +
-                    (field.renderValue ? '1' : '0') +
-                    (field.loadOptions ? '1' : '0') +
-                    (field.resolveValues ? '1' : '0') +
-                    '|' +
-                    (typeof field.editor === 'string' ? field.editor : field.editor ? 'fn' : '') +
-                    '|' +
-                    (field.keywords?.join(',') ?? '') +
-                    '|' +
-                    (field.count ?? '') +
-                    '|' +
+                `${depth}:${field.id}|${field.label ?? ''}|${field.type ?? ''}|${field.defaultOperator ?? ''}|${
+                    field.column ?? ''
+                }|${field.selectable ? '1' : '0'}${field.disabled ? '1' : '0'}${field.icon ? '1' : '0'}${
+                    field.renderValue ? '1' : '0'
+                }${field.loadOptions ? '1' : '0'}${field.resolveValues ? '1' : '0'}|${
+                    typeof field.editor === 'string' ? field.editor : field.editor ? 'fn' : ''
+                }|${field.keywords?.join(',') ?? ''}|${field.count ?? ''}|${
                     // Options are part of the shape, and `exclusive` rides along: it
                     // decides what a pick DOES, so turning it on must force a rebuild.
-                    (field.options
+                    field.options
                         ? field.options
-                              .map((option) => option.value + '~' + option.label + (option.exclusive ? '~x' : ''))
+                              .map((option) => `${option.value}~${option.label}${option.exclusive ? '~x' : ''}`)
                               .join(',')
-                        : '') +
-                    '|' +
-                    (Array.isArray(field.operators)
+                        : ''
+                }|${
+                    Array.isArray(field.operators)
                         ? field.operators.map((operator) => operator.value).join(',')
                         : field.operators
                           ? 'fn'
-                          : '')
+                          : ''
+                }`
             );
             if (field.fields?.length) walk(field.fields, depth + 1);
         }

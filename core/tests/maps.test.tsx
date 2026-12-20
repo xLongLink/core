@@ -1,5 +1,4 @@
-import { act } from 'react';
-import * as React from 'react';
+import { act, useState } from 'react';
 import { withMounted } from './render';
 import userEvent from '@testing-library/user-event';
 import { it, expect, vi, beforeEach } from 'bun:test';
@@ -34,7 +33,7 @@ type Engine = {
 const engines = vi.hoisted(() => ({ maps: [] as Engine[], failNext: false }));
 
 // Replace only the WebGL engine; mapcn's layer lifecycle and the application selection remain real.
-vi.mock('maplibre-gl', () => ({
+void vi.mock('maplibre-gl', () => ({
     getWorkerUrl: () => 'bundled-worker',
     Map: class implements Engine {
         painter = {};
@@ -223,7 +222,7 @@ function opacity(map: Engine, id: string) {
 }
 
 function ThemeSelectionMap() {
-    const [selected, setSelected] = React.useState('12');
+    const [selected, setSelected] = useState('12');
 
     return (
         <ViewMap center={[0, 0]} zoom={2}>
@@ -241,7 +240,7 @@ it('falls back from document themes to the light system theme without recreating
     // Arrange
     const root = document.documentElement;
     const originalClass = root.className;
-    const originalTheme = root.getAttribute('data-theme');
+    const originalTheme = root.dataset.theme ?? null;
     const preference = window.matchMedia('(prefers-color-scheme: dark)');
     const matches = vi.spyOn(preference, 'matches', 'get').mockReturnValue(false);
     const matchMedia = vi.spyOn(window, 'matchMedia').mockReturnValue(preference);
@@ -268,11 +267,13 @@ it('falls back from document themes to the light system theme without recreating
                 root.dataset.theme = 'dark';
             });
             expect(map.styles.at(-1)).toBe(documentStyle);
-            await act(async () => root.removeAttribute('data-theme'));
+            await act(async () => {
+                delete root.dataset.theme;
+            });
 
             // Assert
             expect(map.styles.at(-1)).toBe(systemStyle);
-            expect(engines.maps).toEqual([map]);
+            expect(engines.maps).toStrictEqual([map]);
             expect(map.removed).toBe(false);
             expect(opacity(map, 'east')).toBeGreaterThan(opacity(map, '12'));
 
@@ -288,8 +289,8 @@ it('falls back from document themes to the light system theme without recreating
         matches.mockRestore();
         matchMedia.mockRestore();
         root.className = originalClass;
-        if (originalTheme === null) root.removeAttribute('data-theme');
-        else root.setAttribute('data-theme', originalTheme);
+        if (originalTheme === null) delete root.dataset.theme;
+        else root.dataset.theme = originalTheme;
     }
 });
 
@@ -331,10 +332,12 @@ it('selects a location by ID when clustered points share a label', async () => {
 it('expands the topmost cluster and stops responding when interaction is disabled', async () => {
     const locations: MapMarker[] = [{ id: 'east', label: 'Station', coordinates: [30, 20] }];
     function Locations() {
-        const [interactive, setInteractive] = React.useState(true);
+        const [interactive, setInteractive] = useState(true);
         return (
             <>
-                <button onClick={() => setInteractive(false)}>Disable</button>
+                <button type="button" onClick={() => setInteractive(false)}>
+                    Disable
+                </button>
                 <ClusterMap controls={false} data={locations} interactive={interactive} />
             </>
         );
@@ -350,14 +353,14 @@ it('expands the topmost cluster and stops responding when interaction is disable
         map.fire('mouseenter', layer.id);
         expect(map.getCanvas().style.cursor).toBe('pointer');
         await act(async () => map.fire('click', layer.id, { features: [first, second] }));
-        expect(map.getCenter()).toEqual({ lng: 30, lat: 20 });
+        expect(map.getCenter()).toStrictEqual({ lng: 30, lat: 20 });
         expect(map.getZoom()).toBe(11);
 
         await act(async () => root.querySelector('button')!.click());
         map.fire('mouseenter', layer.id);
         await act(async () => map.fire('click', layer.id, { features: [second] }));
         expect(map.getCanvas().style.cursor).toBe('');
-        expect(map.getCenter()).toEqual({ lng: 30, lat: 20 });
+        expect(map.getCenter()).toStrictEqual({ lng: 30, lat: 20 });
         expect(map.getZoom()).toBe(11);
     });
 });
@@ -413,7 +416,7 @@ it('recovers a street map resource failure without discarding sibling input', as
             // Assert
             expect(recovered).not.toBe(map);
             expect(recovered.removed).toBe(false);
-            expect(recovered.getCenter()).toEqual({ lng: 30, lat: 10 });
+            expect(recovered.getCenter()).toStrictEqual({ lng: 30, lat: 10 });
             expect(region.querySelector('[role="alert"]')).toBeNull();
             expect(region.querySelector('[role="status"]')).toBeNull();
             expect(output.querySelector('input')).toBe(note);

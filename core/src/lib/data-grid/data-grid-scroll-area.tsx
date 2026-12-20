@@ -267,12 +267,12 @@ function DataGridScrollArea({ children, className, orientation = 'both', ...prop
 
         const resolveObservedElements = () => {
             observedElementsRef.current = {
-                header: container.querySelector('[data-slot="data-grid-table"] thead') as HTMLElement | null,
-                horizontalScrollbar: container.querySelector(
+                header: container.querySelector<HTMLElement>('[data-slot="data-grid-table"] thead'),
+                horizontalScrollbar: container.querySelector<HTMLElement>(
                     '[data-slot="data-grid-scrollbar"][data-orientation="horizontal"]'
-                ) as HTMLElement | null,
-                table: container.querySelector('[data-slot="data-grid-table"]') as HTMLElement | null,
-                tableViewport: container.querySelector('[data-slot="data-grid-table-viewport"]') as HTMLElement | null
+                ),
+                table: container.querySelector<HTMLElement>('[data-slot="data-grid-table"]'),
+                tableViewport: container.querySelector<HTMLElement>('[data-slot="data-grid-table-viewport"]')
             };
 
             observeElement(observedElementsRef.current.header);

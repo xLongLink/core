@@ -56,7 +56,7 @@ export function Icon({
             pending = icons.load(icon).then((data) => createLucideIcon(data));
             glyphs.set(icon, pending);
         }
-        pending.then(
+        void pending.then(
             (glyph) => {
                 if (active) setLoaded({ name: icon, glyph });
             },

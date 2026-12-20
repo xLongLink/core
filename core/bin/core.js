@@ -37,7 +37,7 @@ project.packageManager = core.packageManager;
 project.dependencies[core.name] = (await Bun.file(resolve(root, 'src/docs/components.tsx')).exists())
     ? `link:${root}`
     : core.version;
-writeFileSync(resolve(target, 'package.json'), JSON.stringify(project, null, 4) + '\n', { flag: 'wx' });
+writeFileSync(resolve(target, 'package.json'), `${JSON.stringify(project, null, 4)}\n`, { flag: 'wx' });
 const install = Bun.spawnSync([process.execPath, 'install'], { cwd: target, stdio: ['inherit', 'inherit', 'inherit'] });
 if (install.exitCode !== 0) process.exit(install.exitCode || 1);
 console.log(`Created ${target}\nRun bun run dev in that directory.`);

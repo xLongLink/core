@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MoreHorizontalIcon } from 'lucide-react';
 import { Button } from './button.js';
 import { cn } from '../utils.js';
 import * as React from 'react';
-import { MoreHorizontalIcon } from 'lucide-react';
 
 /** Navigates pages of table or gallery items without owning their data or selection. */
 export function Pagination(props: {

@@ -220,7 +220,7 @@ export function getColumnHeaderLabel<TData extends RowData, TValue>(
     if (typeof meta?.headerTitle === 'string') return meta.headerTitle;
     const defHeader = column.columnDef.header;
     if (typeof defHeader === 'string') return defHeader;
-    return String(column.id);
+    return column.id;
 }
 
 /**
@@ -239,7 +239,7 @@ export function getDataGridHeaderSpans<TData extends object>(table: DataGridTabl
 
     for (const family of families) {
         for (let index = 0; index < family.length; index++) {
-            const owner = family[index]!;
+            const owner = family[index];
             const span = Math.floor(owner.columnDef.meta?.headerColSpan ?? 1);
             if (span < 2) continue;
 
@@ -428,7 +428,7 @@ export interface DataGridContextProps<TData extends object> {
  * renderers always agree on the same encoding.
  */
 export function toDataGridDomId(value: string): string {
-    return value.replace(/[^\w-]/g, '_');
+    return value.replaceAll(/[^\w-]/g, '_');
 }
 
 export type DataGridAutoSizeController = {
@@ -931,7 +931,7 @@ type DataGridStateAtom<TValue> = {
     subscribe: (listener: () => void) => { unsubscribe: () => void };
 };
 
-const noopUnsubscribe = () => {};
+const noopUnsubscribe = () => undefined;
 
 /**
  * Re-renders the caller when one table state atom changes, without waiting
@@ -1118,9 +1118,7 @@ function DataGridProvider<TData extends object>({
         // TData invariant, so a `DataGridContextProps<any>` context cannot accept a
         // `DataGridContextProps<TData>` value structurally. The erasure happens
         // here and is undone by the TData generic on each consumer component.
-        <DataGridContext.Provider value={value as unknown as DataGridContextProps<TData>}>
-            {children}
-        </DataGridContext.Provider>
+        <DataGridContext.Provider value={value}>{children}</DataGridContext.Provider>
     );
 }
 

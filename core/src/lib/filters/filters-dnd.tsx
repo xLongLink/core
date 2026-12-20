@@ -1,6 +1,7 @@
 'use client';
 
-import * as React from 'react';
+import type * as React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 /**
  * Gesture model copied from `event-calendar-dnd.tsx`, deliberately not
@@ -181,7 +182,7 @@ interface Surface {
  * caps with `overflow-y: auto`, and a walk from the parent answered null for it.
  */
 function findScrollParent(el: HTMLElement | null): HTMLElement | null {
-    let node = el ?? null;
+    let node = el;
     while (node) {
         const style = getComputedStyle(node);
         const overflow = `${style.overflowY} ${style.overflow}`;
@@ -334,7 +335,7 @@ function startDrag(event: React.PointerEvent<HTMLElement>, nodeId: string, optio
         grabOffsetY = startY - rect.top;
 
         carryEl = document.createElement('div');
-        carryEl.setAttribute('data-slot', 'filters-drag-carry');
+        carryEl.dataset.slot = 'filters-drag-carry';
         carryEl.setAttribute('aria-hidden', 'true');
         // `data-drop-invalid` rather than a toggled class name, so the style stays
         // one static string Tailwind can see at build time.
@@ -368,9 +369,9 @@ function startDrag(event: React.PointerEvent<HTMLElement>, nodeId: string, optio
     */
         const strip = (el: HTMLElement) => {
             el.removeAttribute('id');
-            el.removeAttribute('data-node-id');
-            el.removeAttribute('data-filter-cell');
-            if (el.dataset.slot === 'filter-row') el.removeAttribute('data-slot');
+            delete el.dataset.nodeId;
+            delete el.dataset.filterCell;
+            if (el.dataset.slot === 'filter-row') delete el.dataset.slot;
             // `-1` rather than removed: the attribute is also how the roving scheme
             // marks its cells, and a row copied mid-gesture has one cell at `0`.
             el.setAttribute('tabindex', '-1');
@@ -388,22 +389,22 @@ function startDrag(event: React.PointerEvent<HTMLElement>, nodeId: string, optio
         // measures zero, and a copy pinned to `0px` is invisible.
         if (rect.width > 0) clip.style.width = `${rect.width}px`;
         if (rect.height > 0) clip.style.height = `${rect.height}px`;
-        clip.appendChild(clone);
-        carryEl.appendChild(clip);
+        clip.append(clone);
+        carryEl.append(clip);
 
         badgeEl = document.createElement('span');
-        badgeEl.setAttribute('data-slot', 'filters-drag-copy');
+        badgeEl.dataset.slot = 'filters-drag-copy';
         badgeEl.className =
             'bg-primary text-primary-foreground absolute -end-1.5 -top-1.5 flex ' +
             'size-4 items-center justify-center rounded-full text-[10px] leading-none';
         badgeEl.textContent = '+';
         // Legible BEFORE the release, or Alt is discoverable only by error.
         badgeEl.hidden = !copy;
-        carryEl.appendChild(badgeEl);
+        carryEl.append(badgeEl);
 
         // <body>, not the panel: a transform or a `content-visibility` on a wrapper
         // becomes the containing block for `position: fixed`, and the clone jumps.
-        document.body.appendChild(carryEl);
+        document.body.append(carryEl);
         positionCarry(startX, startY);
     };
 
@@ -638,16 +639,16 @@ function startDrag(event: React.PointerEvent<HTMLElement>, nodeId: string, optio
 export function useFilterRowDrag(options: FilterRowDragOptions) {
     // Read at gesture time, not captured at wiring time, so the handler identity
     // is stable and a memoized row never re-renders on a re-created callback.
-    const latest = React.useRef(options);
-    React.useEffect(() => {
+    const latest = useRef(options);
+    useEffect(() => {
         latest.current = options;
     });
 
     // A gesture outlives its row by design, but never the panel: its listeners
     // are on `window` and its carry on `document.body`.
-    React.useEffect(() => cancelActiveFilterDrags, []);
+    useEffect(() => cancelActiveFilterDrags, []);
 
-    return React.useCallback(
+    return useCallback(
         (nodeId: string) => ({
             onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
                 if (latest.current.disabled) return;

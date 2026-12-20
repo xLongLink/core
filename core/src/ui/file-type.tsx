@@ -507,7 +507,7 @@ type FileTypeProps = Omit<PublicProps<ComponentProps<'span'>>, 'children'> & {
      * An extension (`"pdf"`, `".docx"`), a family (`"image"`, `"folder"`) or
      * `"empty"`. Unknown extensions render as a neutral file with their label.
      */
-    type?: FileTypeName | (string & {});
+    type?: FileTypeName | (string & Record<never, never>);
     /** `mono` draws every type in the theme's gray instead of its own color. */
     variant?: FileTypeVariant;
     /** A preset box size. */

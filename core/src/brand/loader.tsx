@@ -165,7 +165,7 @@ function Intro() {
             <style>{introStyles}</style>
             <defs>
                 {paths.map((d, i) => (
-                    <path key={i} id={`${id}-p${i}`} d={d} />
+                    <path key={d} id={`${id}-p${i}`} d={d} />
                 ))}
             </defs>
             <path className="ll-outline" d={logoPath} fill="none" stroke="currentColor" strokeWidth={1.5} opacity={0} />

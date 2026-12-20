@@ -58,7 +58,7 @@ it('sorts computed values before pagination and keeps selection across searches'
             await act(async () => user.click(select));
             await act(async () => user.click(next));
             // Assert
-            expect(selected).toEqual([rows[1]]);
+            expect(selected).toStrictEqual([rows[1]]);
             expect(output.querySelector('tbody')?.textContent).toContain('$40');
             // Act
             await act(async () => user.type(search, '6'));
@@ -88,7 +88,7 @@ it('replaces the selected record in single mode without activating the row', asy
                 await act(async () => user.click(checkbox));
             }
             // Assert
-            expect(events).toEqual(['a', 'b']);
+            expect(events).toStrictEqual(['a', 'b']);
             expect(output.querySelectorAll('tbody [aria-checked="true"]')).toHaveLength(1);
         }
     );

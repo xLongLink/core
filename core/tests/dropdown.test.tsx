@@ -43,11 +43,11 @@ it('activates a grouped action by keyboard and restores focus without submitting
             const disabled = document.querySelector<HTMLElement>('[role="menuitem"][aria-disabled="true"]');
             if (!disabled) throw new Error('Expected a disabled action');
             await act(async () => user.click(disabled));
-            expect(events).toEqual([]);
+            expect(events).toStrictEqual([]);
             await act(async () => user.keyboard('e'));
             await act(async () => user.keyboard('{Enter}'));
             // Assert
-            expect(events).toEqual(['edit']);
+            expect(events).toStrictEqual(['edit']);
             await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
             expect(trigger.getAttribute('aria-expanded')).toBe('false');
         }

@@ -322,7 +322,7 @@ export function updateFilterRule<V>(
                 child.id === id && isFilterRule(child) ? { ...child, ...updates } : child
             )
         })
-    ) as FilterQuery<V>;
+    );
 }
 
 /**
@@ -352,7 +352,7 @@ export function removeFilterNode<V>(query: FilterQuery<V>, id: string): FilterQu
         return changed ? { ...group, rules } : group;
     };
 
-    return prune(query) as FilterQuery<V>;
+    return prune(query);
 }
 
 /** Appends a node to a group, defaulting to the root. */
@@ -372,7 +372,7 @@ export function insertFilterNode<V>(
             rules.splice(at, 0, node);
             return { ...group, rules };
         }
-    ) as FilterQuery<V>;
+    );
 }
 
 /**
@@ -402,7 +402,7 @@ export function setFilterCombinator<V>(
         query,
         (group) => group.id === groupId,
         (group) => (group.combinator === combinator ? group : { ...group, combinator })
-    ) as FilterQuery<V>;
+    );
 }
 
 export function toggleFilterCombinator<V>(query: FilterQuery<V>, groupId: string): FilterQuery<V> {
@@ -429,7 +429,7 @@ export function moveFilterNode<V>(query: FilterQuery<V>, id: string, delta: numb
             rules.splice(to, 0, moved);
             return { ...group, rules };
         }
-    ) as FilterQuery<V>;
+    );
 }
 
 /** Whether `id` names `node` itself or anything beneath it. */
@@ -535,7 +535,7 @@ export function wrapFilterNodeInGroup<V>(
                 child.id === id ? createFilterGroup<V>({ id: groupId, combinator, rules: [child] }) : child
             )
         })
-    ) as FilterQuery<V>;
+    );
 }
 
 /**
@@ -557,7 +557,7 @@ export function unwrapFilterGroup<V>(query: FilterQuery<V>, groupId: string): Fi
             rules.splice(found.index, 1, ...dissolved.rules);
             return { ...group, rules };
         }
-    ) as FilterQuery<V>;
+    );
 }
 
 /** Empties the query, keeping the root's identity fields. */

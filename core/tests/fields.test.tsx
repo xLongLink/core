@@ -38,7 +38,7 @@ it('focuses the invalid text field and preserves its descriptions after correcti
         expect(document.activeElement).toBe(input);
         expect(input.getAttribute('aria-invalid')).toBe('true');
         expect(document.getElementById('email-error')?.textContent).toBe('Enter a work email.');
-        expect(input.getAttribute('aria-describedby')?.split(' ')).toEqual([
+        expect(input.getAttribute('aria-describedby')?.split(' ')).toStrictEqual([
             'policy',
             'email-description',
             'email-error'
@@ -46,7 +46,7 @@ it('focuses the invalid text field and preserves its descriptions after correcti
 
         await act(async () => user.type(input, 'mara@example.com'));
         expect(input.getAttribute('aria-invalid')).not.toBe('true');
-        expect(input.getAttribute('aria-describedby')?.split(' ')).toEqual(['policy', 'email-description']);
+        expect(input.getAttribute('aria-describedby')?.split(' ')).toStrictEqual(['policy', 'email-description']);
         expect(document.getElementById('email-error')).toBeNull();
     });
 });
@@ -95,7 +95,7 @@ it.each([Input, Textarea])(
             expect(control.labels?.[0]?.textContent).toBe('Email');
             expect(control.getAttribute('aria-label')).toBe('Work email');
             expect(control.getAttribute('aria-labelledby')).toBe('account-heading');
-            expect(control.getAttribute('aria-describedby')?.split(' ')).toEqual([
+            expect(control.getAttribute('aria-describedby')?.split(' ')).toStrictEqual([
                 'account-policy',
                 'account-email-description'
             ]);
@@ -149,7 +149,7 @@ it.each([Select, Combobox, RadioGroup])(
             if (!save) throw new Error('Expected submit control');
             const user = userEvent.setup();
             await act(async () => user.click(save));
-            expect(saved).toEqual([]);
+            expect(saved).toStrictEqual([]);
             expect(output.querySelector('[role="alert"]')?.textContent).toBe('Choose a plan.');
             expect(document.activeElement?.matches('[role="combobox"], [role="radio"], input[type="radio"]')).toBe(
                 true
@@ -203,20 +203,22 @@ it.each([Select, Combobox])(
 
                 if (!engineering) throw new Error('Expected Engineering option');
                 await act(async () => user.click(engineering));
-                await vi.waitFor(() => expect(new FormData(form).getAll('teams')).toEqual(['design', 'engineering']));
+                await vi.waitFor(() =>
+                    expect(new FormData(form).getAll('teams')).toStrictEqual(['design', 'engineering'])
+                );
                 expect(new FormData(form).has('excluded')).toBe(false);
                 await act(async () => user.keyboard('{Escape}'));
                 form.addEventListener('reset', (event) => event.preventDefault(), { once: true });
                 await act(async () => user.click(reset));
-                expect(new FormData(form).getAll('teams')).toEqual(['design', 'engineering']);
+                expect(new FormData(form).getAll('teams')).toStrictEqual(['design', 'engineering']);
                 await act(async () => user.click(reset));
-                await vi.waitFor(() => expect(new FormData(form).getAll('teams')).toEqual(['design']));
+                await vi.waitFor(() => expect(new FormData(form).getAll('teams')).toStrictEqual(['design']));
                 const restored = output.querySelector<HTMLElement>('[role="combobox"]');
                 expect(restored?.id).toBe(id);
                 expect(restored?.getAttribute('aria-labelledby')).toBe(labelledBy);
                 expect(document.getElementById(labelledBy ?? '')?.textContent).toBe('Teams');
                 expect(restored?.getAttribute('aria-describedby')).toBe(describedBy);
-                expect(describedBy?.split(' ').map((id) => document.getElementById(id)?.textContent)).toEqual([
+                expect(describedBy?.split(' ').map((id) => document.getElementById(id)?.textContent)).toStrictEqual([
                     'Choose your teams.',
                     'Teams with access.'
                 ]);
@@ -235,7 +237,12 @@ it.each([Checkbox, Switch])('submits boolean changes and restores the form defau
     function Preferences() {
         const form = useForm({ defaultValues: { approved: true, locked: true } });
         return (
-            <Form form={form} onSubmit={form.handleSubmit((values) => saved(values))}>
+            <Form
+                form={form}
+                onSubmit={form.handleSubmit((values) => {
+                    saved(values);
+                })}
+            >
                 <Field name="approved" label="Approved">
                     <Control onChange={changed} />
                 </Field>
@@ -432,14 +439,14 @@ it('keeps the first duplicate combobox option authoritative and refreshes labels
         for (const design of designOptions) {
             expect(design.getAttribute('aria-disabled')).toBe('true');
             await act(async () => user.click(design));
-            expect(new FormData(form).getAll('teams')).toEqual(['design', 'retired']);
+            expect(new FormData(form).getAll('teams')).toStrictEqual(['design', 'retired']);
         }
         await act(async () => user.keyboard('{Escape}'));
         await act(async () => user.click(refresh));
         await vi.waitFor(() =>
             expect(output.querySelector('[data-slot="combobox-chip"][aria-label="Product design"]')).not.toBeNull()
         );
-        expect(new FormData(form).getAll('teams')).toEqual(['design', 'retired']);
+        expect(new FormData(form).getAll('teams')).toStrictEqual(['design', 'retired']);
     });
 });
 
@@ -465,14 +472,14 @@ it('submits one keyboard-edited value from the labeled scalar slider example', a
             if (!form || !input) throw new Error('Expected a progress slider');
             expect(output.querySelectorAll('input[type="range"]')).toHaveLength(1);
             expect(document.getElementById(input.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('Progress');
-            expect(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent).toBeTruthy();
+            expect(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent).toMatch(/\S/);
 
             const user = userEvent.setup();
             await act(async () => {
                 await user.tab();
                 await user.keyboard('{ArrowRight}');
             });
-            expect(new FormData(form).getAll('progress')).toEqual(['61']);
+            expect(new FormData(form).getAll('progress')).toStrictEqual(['61']);
         }
     );
 });
@@ -502,7 +509,7 @@ it('preserves thumb focus and range values while editing the internally composed
         expect(output.querySelector('output')?.textContent).toBe('30,80');
         expect(document.activeElement).toBe(focused);
         const thumbs = Array.from(output.querySelectorAll<HTMLInputElement>('input[type="range"]'));
-        expect(thumbs.map((thumb) => thumb.getAttribute('aria-label'))).toEqual(['Budget 1', 'Budget 2']);
+        expect(thumbs.map((thumb) => thumb.getAttribute('aria-label'))).toStrictEqual(['Budget 1', 'Budget 2']);
         for (const thumb of thumbs) {
             expect(document.getElementById(thumb.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
                 'Choose a budget range.'
@@ -510,6 +517,6 @@ it('preserves thumb focus and range values while editing the internally composed
         }
         expect(
             Array.from(output.querySelectorAll<HTMLInputElement>('input[type="range"]'), (thumb) => thumb.value)
-        ).toEqual(['30', '80']);
+        ).toStrictEqual(['30', '80']);
     });
 });

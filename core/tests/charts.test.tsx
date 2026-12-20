@@ -16,6 +16,7 @@ function measureCharts(element: HTMLDivElement | null): void {
         container.getBoundingClientRect = () => new DOMRect(0, 0, 640, 280);
     }
 }
+
 it('keeps reordered area values, legend labels, and unique gradients associated with their series', async () => {
     // Arrange
     function Preview() {

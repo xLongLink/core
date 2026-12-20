@@ -60,7 +60,9 @@ it('keeps middle pages reachable and clamps previous navigation after results sh
 
         return (
             <>
-                <button onClick={() => setTotal(20)}>Filter results</button>
+                <button type="button" onClick={() => setTotal(20)}>
+                    Filter results
+                </button>
                 <Pagination page={10} totalItems={total} pageSize={10} onPageChange={selected} />
             </>
         );

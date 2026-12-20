@@ -7,7 +7,7 @@ it.each<MapCoordinate>([
     [180.001, 0],
     [0, -90.001],
     [0, 90.001],
-    [NaN, 0],
+    [Number.NaN, 0],
     [0, Infinity]
 ])('rejects invalid map coordinates [%s, %s]', (longitude, latitude) => {
     // Arrange
@@ -39,7 +39,7 @@ it('accepts inclusive longitude and latitude boundaries', () => {
 it('ignores extra ordinates when checking map coordinates', () => {
     // Arrange
     const coordinates: MapCoordinate = [180, -90];
-    coordinates.push(NaN, Infinity);
+    coordinates.push(Number.NaN, Infinity);
 
     // Act
     const error = coordinateError([coordinates]);

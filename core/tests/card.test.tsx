@@ -3,6 +3,7 @@ import { it, expect, vi } from 'bun:test';
 import userEvent from '@testing-library/user-event';
 import { withMounted } from './render';
 import { Card } from '../src/ui/card';
+
 it('keeps header and footer actions independent of surface activation', async () => {
     const action = vi.fn();
     const edit = vi.fn();
@@ -39,7 +40,7 @@ it('keeps header and footer actions independent of surface activation', async ()
             expect(action).not.toHaveBeenCalled();
 
             await act(async () => user.click(body));
-            expect(action).toHaveBeenCalledTimes(1);
+            expect(action).toHaveBeenCalledOnce();
         }
     );
 });
@@ -95,7 +96,7 @@ it('toggles controlled selection without stealing clicks from nested controls', 
             await user.keyboard('{Enter}');
         });
         expect(checkbox.checked).toBe(true);
-        expect(changed.mock.calls).toEqual([[true], [false], [true]]);
+        expect(changed.mock.calls).toStrictEqual([[true], [false], [true]]);
     });
 });
 
@@ -170,7 +171,7 @@ it('does not activate on text selection or inert surfaces', async () => {
 });
 
 it('lets native mouse handlers cancel middle-button navigation from composed content', async () => {
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
     const mouseUp = vi.fn((event: React.MouseEvent) => event.preventDefault());
 
     try {

@@ -46,6 +46,7 @@ function FieldContent({ className, ...props }: React.ComponentProps<'div'>) {
 export function FieldLabel({ className, ...props }: React.ComponentProps<'label'>) {
     return (
         <label
+            htmlFor={props.htmlFor}
             data-slot="field-label"
             className={cn(
                 'items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',

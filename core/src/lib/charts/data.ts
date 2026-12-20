@@ -137,8 +137,8 @@ export function flowError(nodes: readonly SankeyNode[], links: readonly SankeyLi
 
     const ready = incoming.flatMap((count, index) => (count === 0 ? [index] : []));
 
-    for (let index = 0; index < ready.length; index++) {
-        for (const target of outgoing[ready[index]]) {
+    for (const source of ready) {
+        for (const target of outgoing[source]) {
             incoming[target]--;
             if (incoming[target] === 0) ready.push(target);
         }

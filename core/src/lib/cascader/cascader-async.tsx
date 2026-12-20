@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useCascaderState } from './cascader-context.js';
 import { CASCADER_ROOT_KEY, isCascaderMoreNode } from './cascader-lib.js';
 import type {
@@ -199,7 +199,7 @@ function withDetached<T>(store: CascaderLoaderStore<T>, items: readonly Cascader
     let detached: Map<string, CascaderNode<T>> | null = null;
     for (const item of items) {
         if (store.detached.get(item.value) === item) continue;
-        detached = detached ?? new Map(store.detached);
+        detached ??= new Map(store.detached);
         detached.set(item.value, item);
     }
     if (!detached) return store;
@@ -268,8 +268,8 @@ export function useCascaderLoader<T = unknown>({
     path,
     values
 }: UseCascaderLoaderOptions<T>): CascaderLoader<T> {
-    const [store, setStore] = React.useState<CascaderLoaderStore<T>>(createStore);
-    const [search, setSearch] = React.useState<CascaderSearchSlice<T> | null>(null);
+    const [store, setStore] = useState<CascaderLoaderStore<T>>(createStore);
+    const [search, setSearch] = useState<CascaderSearchSlice<T> | null>(null);
 
     /**
      * Latest callbacks, WRITTEN IN AN EFFECT: `getChildren` is inline in most
@@ -278,7 +278,7 @@ export function useCascaderLoader<T = unknown>({
      * FIRST, since effects run in declaration order, so the level effect below
      * already sees the current commit.
      */
-    const latest = React.useRef<CascaderLoaderLatest<T>>({
+    const latest = useRef<CascaderLoaderLatest<T>>({
         base,
         store,
         getChildren,
@@ -290,16 +290,16 @@ export function useCascaderLoader<T = unknown>({
         query
     });
 
-    React.useEffect(() => {
+    useEffect(() => {
         latest.current = { base, store, getChildren, onSearch, resolveValue, onLoadError, prefetch, path, query };
     });
 
     /** One AbortController PER KEY: columns mode runs several levels at once. */
-    const controllers = React.useRef(new Map<string, AbortController>());
+    const controllers = useRef(new Map<string, AbortController>());
     /** Monotonic per key. The stale guard for out-of-order responses. */
-    const requestIds = React.useRef(new Map<string, number>());
+    const requestIds = useRef(new Map<string, number>());
     /** In-flight `(level, cursor)` signatures, so a duplicate ask is free. */
-    const inflight = React.useRef(new Map<string, string>());
+    const inflight = useRef(new Map<string, string>());
     /**
      * The `(child count, cursor)` signature at the last paging fire, per level.
      * Guards what `hasMore` cannot: a page of zero new items while the server
@@ -307,22 +307,22 @@ export function useCascaderLoader<T = unknown>({
      * page advances it while the count stands still - real progress, which a
      * count-only latch would brick forever.
      */
-    const moreLatch = React.useRef(new Map<string, string>());
+    const moreLatch = useRef(new Map<string, string>());
     /** Values `resolveValue` has already been asked about, so it asks once. */
-    const attempted = React.useRef(new Set<string>());
+    const attempted = useRef(new Set<string>());
     /**
      * Values whose resolve failed. They stay `attempted` until the next open
      * rather than the next values pass: with inline `items` every parent render
      * is one, and an `onLoadError` that set parent state looped at network speed.
      */
-    const failed = React.useRef(new Set<string>());
+    const failed = useRef(new Set<string>());
     /** Every node the loader has seen, so a level key can name its own node. */
-    const known = React.useRef(new Map<string, CascaderNode<T>>());
-    const timers = React.useRef<{ prefetch: ReturnType<typeof setTimeout> | null }>({ prefetch: null });
+    const known = useRef(new Map<string, CascaderNode<T>>());
+    const timers = useRef<{ prefetch: ReturnType<typeof setTimeout> | null }>({ prefetch: null });
     /** Bumped by a `loadKey` change, so responses from before it are dropped. */
-    const epoch = React.useRef(0);
+    const epoch = useRef(0);
 
-    const remember = React.useCallback((nodes: readonly CascaderNode<T>[]) => {
+    const remember = useCallback((nodes: readonly CascaderNode<T>[]) => {
         const map = known.current;
         const walk = (list: readonly CascaderNode<T>[]) => {
             for (const node of list) {
@@ -333,7 +333,7 @@ export function useCascaderLoader<T = unknown>({
         walk(nodes);
     }, []);
 
-    const abortKey = React.useCallback((key: string) => {
+    const abortKey = useCallback((key: string) => {
         const controller = controllers.current.get(key);
         if (!controller) return;
         controllers.current.delete(key);
@@ -343,7 +343,7 @@ export function useCascaderLoader<T = unknown>({
 
     /* ------------------------------- level load ------------------------------ */
 
-    const runLoad = React.useCallback(
+    const runLoad = useCallback(
         (key: string, reason: CascaderLoadReason, cursor: string | undefined, append: boolean) => {
             const { getChildren: loader, base: currentBase } = latest.current;
             if (!loader) return;
@@ -409,7 +409,7 @@ export function useCascaderLoader<T = unknown>({
         [abortKey, remember]
     );
 
-    const ensureLevel = React.useCallback(
+    const ensureLevel = useCallback(
         (key: string, reason: CascaderLoadReason) => {
             const { getChildren: loader, store: current, base: index } = latest.current;
             if (!loader) return;
@@ -422,7 +422,7 @@ export function useCascaderLoader<T = unknown>({
         [runLoad]
     );
 
-    const loadMore = React.useCallback(
+    const loadMore = useCallback(
         (key: string) => {
             const { getChildren: loader, store: current } = latest.current;
             if (!loader) return;
@@ -439,7 +439,7 @@ export function useCascaderLoader<T = unknown>({
         [runLoad]
     );
 
-    const retryLevel = React.useCallback(
+    const retryLevel = useCallback(
         (key: string) => {
             const { getChildren: loader, store: current } = latest.current;
             if (!loader) return;
@@ -459,7 +459,7 @@ export function useCascaderLoader<T = unknown>({
      * belong to no level, and the trigger needs their path while the new page is
      * in flight.
      */
-    const invalidateLevel = React.useCallback(
+    const invalidateLevel = useCallback(
         (value: string | null) => {
             const key = value ?? CASCADER_ROOT_KEY;
             abortKey(key);
@@ -478,7 +478,7 @@ export function useCascaderLoader<T = unknown>({
         [abortKey]
     );
 
-    const prefetchNode = React.useCallback(
+    const prefetchNode = useCallback(
         (node: CascaderNode<T> | null | undefined) => {
             const { prefetch: on, getChildren: loader, store: current } = latest.current;
             if (!on || !loader || !node) return;
@@ -500,7 +500,7 @@ export function useCascaderLoader<T = unknown>({
 
     /* --------------------------------- search -------------------------------- */
 
-    const runSearch = React.useCallback(
+    const runSearch = useCallback(
         (text: string) => {
             const { onSearch: searcher, path: currentPath } = latest.current;
             if (!searcher) return;
@@ -546,14 +546,14 @@ export function useCascaderLoader<T = unknown>({
         [abortKey, remember]
     );
 
-    const retrySearch = React.useCallback(() => {
+    const retrySearch = useCallback(() => {
         const text = latest.current.query.trim();
         if (text) runSearch(text);
     }, [runSearch]);
 
     /* --------------------------------- resolve ------------------------------- */
 
-    const runResolve = React.useCallback(
+    const runResolve = useCallback(
         (value: string) => {
             const { resolveValue: resolver } = latest.current;
             if (!resolver) return;
@@ -596,7 +596,7 @@ export function useCascaderLoader<T = unknown>({
 
     // Aborts what the PANEL asked for. A resolve keeps running: it feeds the
     // trigger, which shows with the popup closed.
-    const cancelPanel = React.useCallback(() => {
+    const cancelPanel = useCallback(() => {
         const keys = Array.from(controllers.current.keys()).filter((key) => !key.startsWith(RESOLVE_PREFIX));
         for (const key of keys) {
             controllers.current.get(key)?.abort();
@@ -616,7 +616,7 @@ export function useCascaderLoader<T = unknown>({
             for (const key of keys) {
                 const state = prev.states.get(key);
                 if (!state?.loading) continue;
-                states = states ?? new Map(prev.states);
+                states ??= new Map(prev.states);
                 if ((prev.pages.get(key)?.length ?? 0) > 0) {
                     states.set(key, { ...state, loading: false });
                 } else {
@@ -632,8 +632,8 @@ export function useCascaderLoader<T = unknown>({
 
     // A `loadKey` change drops everything. Declared BEFORE the level effect, so
     // a reset always lands before the levels are asked for again.
-    const loadKeyRef = React.useRef<{ key: unknown } | null>(null);
-    React.useEffect(() => {
+    const loadKeyRef = useRef<{ key: unknown } | null>(null);
+    useEffect(() => {
         const previous = loadKeyRef.current;
         loadKeyRef.current = { key: loadKey };
         if (!previous || Object.is(previous.key, loadKey)) return;
@@ -663,13 +663,13 @@ export function useCascaderLoader<T = unknown>({
 
     // Closing the popup aborts the panel's requests but does NOT drop the cache:
     // reopening onto an already-loaded level is the point of keeping it.
-    React.useEffect(() => {
+    useEffect(() => {
         if (enabled) return;
         if (controllers.current.size === 0) return;
         cancelPanel();
     }, [enabled, cancelPanel]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         const active = controllers.current;
         const holder = timers.current;
         const pending = inflight.current;
@@ -704,14 +704,14 @@ export function useCascaderLoader<T = unknown>({
 
     // THE load trigger: one declarative effect on the levels on screen, not a
     // call from `pushLevel`/`navigate`, which a controlled `path` never touches.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!enabled || !hasLoader) return;
         for (const key of levels) ensureLevel(key, 'level');
         // `levels` enters through `levelsKey`; `store` re-runs after a load lands.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [enabled, hasLoader, levelsKey, store, ensureLevel]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!hasSearch) return undefined;
         if (!enabled || !trimmed) {
             abortKey(SEARCH_KEY);
@@ -727,7 +727,7 @@ export function useCascaderLoader<T = unknown>({
 
     // Opening is the retry point for a failed resolve: un-ask it here, and the
     // values pass below, which also re-runs on `enabled`, asks again.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!enabled || failed.current.size === 0) return;
         for (const value of failed.current) attempted.current.delete(value);
         failed.current.clear();
@@ -736,7 +736,7 @@ export function useCascaderLoader<T = unknown>({
     // NOT gated on `enabled`: the trigger shows the selection with the popup
     // closed, so a saved value is pathed on load, not on the first open.
     // `loadKey` re-runs it, because the reset dropped every resolved chain.
-    React.useEffect(() => {
+    useEffect(() => {
         if (!hasResolve) return;
         for (const value of values) {
             if (!value) continue;
@@ -751,21 +751,21 @@ export function useCascaderLoader<T = unknown>({
 
     /* -------------------------------- the value ------------------------------ */
 
-    const searchResults = React.useMemo(() => {
+    const searchResults = useMemo(() => {
         if (!hasSearch || !trimmed) return null;
         if (!search || search.query !== trimmed) {
-            return NO_RESULTS as CascaderNode<T>[];
+            return NO_RESULTS;
         }
         return search.results;
     }, [hasSearch, trimmed, search]);
 
-    const searchState = React.useMemo<CascaderLoadState | null>(() => {
+    const searchState = useMemo<CascaderLoadState | null>(() => {
         if (!hasSearch || !trimmed) return null;
         const settled = search?.query === trimmed;
-        return { loading: !settled || !!search?.loading, error: settled && !!search?.error, hasMore: false };
+        return { loading: !settled || search?.loading, error: settled && search?.error, hasMore: false };
     }, [hasSearch, trimmed, search]);
 
-    return React.useMemo(
+    return useMemo(
         () => ({
             active: hasLoader,
             store,

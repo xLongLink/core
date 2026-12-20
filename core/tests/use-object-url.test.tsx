@@ -43,9 +43,9 @@ it('does not expose a revoked URL when the same Blob returns after removal', asy
 
             // Assert
             expect(output.querySelector('img')?.getAttribute('src')).toBe('blob:next');
-            expect(sources).toEqual(['blob:first', 'blob:next']);
+            expect(sources).toStrictEqual(['blob:first', 'blob:next']);
         });
-        expect(revoke.mock.calls).toEqual([['blob:first'], ['blob:next']]);
+        expect(revoke.mock.calls).toStrictEqual([['blob:first'], ['blob:next']]);
     } finally {
         create.mockRestore();
         revoke.mockRestore();

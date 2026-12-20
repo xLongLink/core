@@ -4,7 +4,7 @@ import { Button } from '../lib/native-button.js';
 import { useEffect, useRef, useState } from 'react';
 import { useObjectUrl } from '../hooks/use-object-url.js';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist';
+import type { PDFWorker, PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist';
 
 export { previewKind };
 export function FileViewer({
@@ -97,7 +97,7 @@ function PdfFile({ body, title, fit }: { body: Blob; title: string; fit: 'width'
         let cancelled = false;
         let task: PDFDocumentLoadingTask | undefined;
         let port: Worker | undefined;
-        let worker: import('pdfjs-dist').PDFWorker | undefined;
+        let worker: PDFWorker | undefined;
 
         function dispose() {
             if (cancelled) return;

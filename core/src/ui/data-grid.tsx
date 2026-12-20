@@ -99,8 +99,8 @@ function RowsGrid<Data extends object>({
             const label =
                 field.label ??
                 key
-                    .replace(/([a-z])([A-Z])/g, '$1 $2')
-                    .replace(/[_-]+/g, ' ')
+                    .replaceAll(/([a-z])([A-Z])/g, '$1 $2')
+                    .replaceAll(/[_-]+/g, ' ')
                     .replace(/^./, (c) => c.toUpperCase());
             const canSort = field.sortable ?? sortable;
             const alignment = align === 'end' ? 'text-end' : align === 'center' ? 'text-center' : 'text-start';
@@ -110,10 +110,11 @@ function RowsGrid<Data extends object>({
                 header: canSort ? ({ column }) => <DataGridColumnHeader column={column} title={label} /> : label,
                 enableSorting: canSort,
                 enableGlobalFilter: field.searchable ?? true,
-                ...(width === undefined ? {} : { size: width }),
+                ...(width !== undefined && { size: width }),
                 meta: { headerClassName: alignment, cellClassName: alignment },
                 cell: ({ getValue, row }) => {
                     const value = getValue();
+                    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Custom objects can supply toString or a field renderer.
                     if (!render) return value == null ? '' : String(value);
                     const content = render(value, row.original);
                     if (!onRowClick) return content;

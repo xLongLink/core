@@ -64,15 +64,17 @@ export function Scrollspy({
             const changed = activeId.current !== id;
 
             if (changed || source !== 'track') {
-                selfRef.current?.querySelectorAll(`a[data-${dataAttribute}-anchor]`).forEach((anchor) => {
-                    if (anchor.getAttribute(`data-${dataAttribute}-anchor`) === id) {
-                        anchor.setAttribute('data-active', 'true');
-                        anchor.setAttribute('aria-current', 'location');
-                    } else {
-                        anchor.removeAttribute('data-active');
-                        anchor.removeAttribute('aria-current');
-                    }
-                });
+                selfRef.current
+                    ?.querySelectorAll<HTMLAnchorElement>(`a[data-${dataAttribute}-anchor]`)
+                    .forEach((anchor) => {
+                        if (anchor.getAttribute(`data-${dataAttribute}-anchor`) === id) {
+                            anchor.dataset.active = 'true';
+                            anchor.setAttribute('aria-current', 'location');
+                        } else {
+                            delete anchor.dataset.active;
+                            anchor.removeAttribute('aria-current');
+                        }
+                    });
             }
 
             activeId.current = id;
@@ -101,7 +103,7 @@ export function Scrollspy({
         const scrollTop = viewport ? viewport.scrollTop : window.scrollY || document.documentElement.scrollTop;
         const clientHeight = viewport ? viewport.clientHeight : window.innerHeight;
         const scrollHeight = viewport ? viewport.scrollHeight : document.documentElement.scrollHeight;
-        let selected = sections[0]!;
+        let selected = sections[0];
         for (const section of sections) {
             if (section.heading.getBoundingClientRect().top - top - getOffset(section) <= 1) {
                 selected = section;

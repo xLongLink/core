@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useCascaderActions } from './cascader-context.js';
 import { CASCADER_ACTION_CLASS, CascaderGroup, CascaderLabel } from './cascader-item.js';
 import { CASCADER_LIST_PAD_CLASS, getCascaderFooterStops, isCascaderRtl } from './cascader-lib.js';
@@ -47,7 +48,7 @@ function CascaderFooter({ className, children, onKeyDown, ...props }: CascaderFo
     const { actions, labels } = useCascaderActions();
     const hasChildren = React.Children.count(children) > 0;
 
-    const handleKeyDown = React.useCallback(
+    const handleKeyDown = useCallback(
         (event: React.KeyboardEvent<HTMLDivElement>) => {
             onKeyDown?.(event);
             if (event.defaultPrevented) return;
@@ -159,7 +160,7 @@ function groupActionRuns(items: CascaderActionItem[]): { group?: string; items: 
  */
 function CascaderActionList({ items }: { items: CascaderActionItem[] }) {
     const { close } = useCascaderSubmenu();
-    const runs = React.useMemo(() => groupActionRuns(items), [items]);
+    const runs = useMemo(() => groupActionRuns(items), [items]);
 
     const renderAction = (item: CascaderActionItem, i: number) => (
         <CascaderAction
@@ -233,9 +234,9 @@ function CascaderAction({
 }: CascaderActionProps) {
     // Set by `CascaderSubmenuContent`: a plain button in the footer's Tab ring,
     // a roving-focus `menuitem` inside a flyout, never both.
-    const inMenu = React.useContext(CascaderMenuContext);
+    const inMenu = useContext(CascaderMenuContext);
 
-    const handleClick = React.useCallback(
+    const handleClick = useCallback(
         (event: React.MouseEvent<HTMLButtonElement>) => {
             // Before the consumer's handler: a disabled command runs none of them.
             if (disabled) {
@@ -249,7 +250,7 @@ function CascaderAction({
         [disabled, onClick, onSelect]
     );
 
-    const handleKeyDown = React.useCallback(
+    const handleKeyDown = useCallback(
         (event: React.KeyboardEvent<HTMLButtonElement>) => {
             if (disabled) {
                 // The two keys a `<button>` activates on, and only those.
@@ -326,7 +327,7 @@ const CascaderSubmenuContext = React.createContext<CascaderSubmenuContextValue |
 
 /** The flyout's own state. `close()` is the one a custom entry usually wants. */
 export function useCascaderSubmenu(): CascaderSubmenuContextValue {
-    const context = React.useContext(CascaderSubmenuContext);
+    const context = useContext(CascaderSubmenuContext);
     if (!context) {
         throw new Error('useCascaderSubmenu must be used within a CascaderSubmenu');
     }
@@ -347,14 +348,14 @@ export interface CascaderSubmenuProps {
  */
 function CascaderSubmenu({ open: openProp, defaultOpen = false, onOpenChange, children }: CascaderSubmenuProps) {
     const { setFlyoutOpen } = useCascaderActions();
-    const key = React.useId();
-    const triggerId = React.useId();
-    const rowRef = React.useRef<HTMLButtonElement | null>(null);
-    const keyboardRef = React.useRef(false);
-    const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
+    const key = useId();
+    const triggerId = useId();
+    const rowRef = useRef<HTMLButtonElement | null>(null);
+    const keyboardRef = useRef(false);
+    const [uncontrolled, setUncontrolled] = useState(defaultOpen);
     const open = openProp ?? uncontrolled;
 
-    const setOpen = React.useCallback(
+    const setOpen = useCallback(
         (next: boolean) => {
             if (openProp == null) setUncontrolled(next);
             onOpenChange?.(next);
@@ -362,14 +363,14 @@ function CascaderSubmenu({ open: openProp, defaultOpen = false, onOpenChange, ch
         [openProp, onOpenChange]
     );
 
-    const close = React.useCallback(() => setOpen(false), [setOpen]);
+    const close = useCallback(() => setOpen(false), [setOpen]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         setFlyoutOpen(key, open);
         return () => setFlyoutOpen(key, false);
     }, [setFlyoutOpen, key, open]);
 
-    const context = React.useMemo<CascaderSubmenuContextValue>(
+    const context = useMemo<CascaderSubmenuContextValue>(
         () => ({ rowRef, open, setOpen, close, triggerId, keyboardRef }),
         [open, setOpen, close, triggerId]
     );
@@ -419,7 +420,7 @@ function CascaderSubmenuTrigger({
     const { rowRef, setOpen, triggerId, keyboardRef } = useCascaderSubmenu();
     const direction = useDirection();
 
-    const handleClick = React.useCallback(
+    const handleClick = useCallback(
         (event: CascaderSubmenuTriggerClickEvent) => {
             if (disabled) {
                 // `mergeProps` runs right to left, so this drops Base UI's own handler.
@@ -432,7 +433,7 @@ function CascaderSubmenuTrigger({
         [disabled, onClick]
     );
 
-    const handleKeyDown = React.useCallback(
+    const handleKeyDown = useCallback(
         (event: React.KeyboardEvent<HTMLButtonElement>) => {
             if (disabled) {
                 if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
@@ -525,27 +526,27 @@ function CascaderSubmenuContent({
 }: CascaderSubmenuContentProps) {
     const { rowRef, close, triggerId, keyboardRef } = useCascaderSubmenu();
     const direction = useDirection();
-    const popupRef = React.useRef<HTMLDivElement | null>(null);
-    const typeaheadRef = React.useRef({ buffer: '', at: 0 });
+    const popupRef = useRef<HTMLDivElement | null>(null);
+    const typeaheadRef = useRef({ buffer: '', at: 0 });
 
     /**
      * Keyboard opens land on the first entry; a pointer open falls through to
      * Base UI's default, the popup, so a click paints no focus ring. Not an
      * effect of our own: Base UI's focus manager runs on open and wins the race.
      */
-    const initialFocus = React.useCallback(() => {
+    const initialFocus = useCallback(() => {
         const byKeyboard = keyboardRef.current;
         keyboardRef.current = false;
         if (!byKeyboard) return true;
         return menuItems(popupRef.current)[0] ?? true;
     }, [keyboardRef]);
 
-    const closeAndReturn = React.useCallback(() => {
+    const closeAndReturn = useCallback(() => {
         close();
         rowRef.current?.focus();
     }, [close, rowRef]);
 
-    const handleKeyDown = React.useCallback(
+    const handleKeyDown = useCallback(
         (event: CascaderSubmenuKeyEvent) => {
             onKeyDown?.(event);
             // A DOM sibling of the combobox popup but a REACT descendant, so keys in
@@ -645,7 +646,7 @@ function CascaderSubmenuContent({
                     )}
                     {...props}
                 >
-                    <CascaderMenuContext.Provider value={true}>{children}</CascaderMenuContext.Provider>
+                    <CascaderMenuContext.Provider value>{children}</CascaderMenuContext.Provider>
                 </PopoverPrimitive.Popup>
             </PopoverPrimitive.Positioner>
         </PopoverPrimitive.Portal>

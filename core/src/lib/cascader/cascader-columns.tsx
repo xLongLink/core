@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useEffect } from 'react';
 import { useCascaderActions, useCascaderState } from './cascader-context.js';
 import type { CascaderColumn } from './cascader-context.js';
 import { CascaderItem, getCascaderMoreProps } from './cascader-item.js';
@@ -43,7 +44,7 @@ function CascaderColumns({
     const { columns } = useCascaderState();
 
     // Before the early return, so the hook count is the same in both modes.
-    React.useEffect(() => {
+    useEffect(() => {
         if (process.env.NODE_ENV === 'production') return;
         if (mode === 'columns') return;
         warnCascaderOnce(

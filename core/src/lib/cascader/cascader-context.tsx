@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useContext, useSyncExternalStore } from 'react';
 import type {
     CascaderActionItem,
     CascaderChangeReason,
@@ -86,7 +87,7 @@ const CascaderStateContext = React.createContext<CascaderStateContextValue | und
  * and this cast restores it. The primitive never inspects the payload.
  */
 export function useCascaderState<T = unknown>(): CascaderStateContextValue<T> {
-    const context = React.useContext(CascaderStateContext);
+    const context = useContext(CascaderStateContext);
     if (!context) {
         throw new Error('useCascaderState must be used within a Cascader');
     }
@@ -208,7 +209,7 @@ export interface CascaderActionsContextValue<T = unknown> {
 const CascaderActionsContext = React.createContext<CascaderActionsContextValue | undefined>(undefined);
 
 export function useCascaderActions<T = unknown>(): CascaderActionsContextValue<T> {
-    const context = React.useContext(CascaderActionsContext);
+    const context = useContext(CascaderActionsContext);
     if (!context) {
         throw new Error('useCascaderActions must be used within a Cascader');
     }
@@ -232,7 +233,7 @@ export interface CascaderRenderContextValue<T = unknown> {
 const CascaderRenderContext = React.createContext<CascaderRenderContextValue>({});
 
 export function useCascaderRender<T = unknown>(): CascaderRenderContextValue<T> {
-    return React.useContext(CascaderRenderContext) as CascaderRenderContextValue<T>;
+    return useContext(CascaderRenderContext);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -288,8 +289,8 @@ const CascaderHighlightContext = React.createContext<CascaderHighlightStore>(FAL
 
 /** Subscribes to the highlight. Re-renders ONLY the calling component. */
 export function useCascaderHighlight(): CascaderHighlight {
-    const store = React.useContext(CascaderHighlightContext);
-    return React.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+    const store = useContext(CascaderHighlightContext);
+    return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }
 
 export { CascaderActionsContext, CascaderHighlightContext, CascaderRenderContext, CascaderStateContext };

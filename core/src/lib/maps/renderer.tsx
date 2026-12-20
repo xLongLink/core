@@ -35,7 +35,7 @@ function loadMapLibre() {
             if (!lib.getWorkerUrl()) lib.setWorkerUrl(workerUrl);
             return lib;
         })
-        .catch((error) => {
+        .catch((error: unknown) => {
             maplibrePromise = null;
             throw error;
         });
@@ -292,7 +292,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
                 setMapInstance(instance);
             })
             // Rethrow during render so an error boundary catches it
-            .catch((error) => {
+            .catch((error: unknown) => {
                 if (cancelled) return;
                 setMapInstance(() => {
                     throw error;
@@ -841,7 +841,7 @@ function MapGeoJSON<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPropert
     useEffect(() => {
         if (!isLoaded || !map) return;
 
-        map.addSource(sourceId, { type: 'geojson', data, ...(promoteId ? { promoteId } : {}) });
+        map.addSource(sourceId, { type: 'geojson', data, ...(promoteId && { promoteId }) });
 
         return () => {
             try {
@@ -858,8 +858,8 @@ function MapGeoJSON<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPropert
     // Sync data when it changes.
     useEffect(() => {
         if (!isLoaded || !map) return;
-        const source = map.getSource(sourceId) as MapLibreGL.GeoJSONSource | undefined;
-        void source?.setData(data as never);
+        const source = map.getSource<MapLibreGL.GeoJSONSource>(sourceId);
+        void source?.setData(data);
     }, [isLoaded, map, data, sourceId]);
 
     // Sync layers and paint when visibility or styling changes.
@@ -883,12 +883,12 @@ function MapGeoJSON<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPropert
 
         if (showFill && map.getLayer(fillLayerId)) {
             for (const [key, value] of Object.entries(mergedFillPaint)) {
-                map.setPaintProperty(fillLayerId, key as keyof MapFillPaint, value as never);
+                map.setPaintProperty(fillLayerId, key as keyof MapFillPaint, value);
             }
         }
         if (showLine && map.getLayer(lineLayerId)) {
             for (const [key, value] of Object.entries(mergedLinePaint)) {
-                map.setPaintProperty(lineLayerId, key as keyof MapLinePaint, value as never);
+                map.setPaintProperty(lineLayerId, key as keyof MapLinePaint, value);
             }
         }
     }, [
@@ -1110,7 +1110,7 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
     // Sync features when data or curvature changes.
     useEffect(() => {
         if (!isLoaded || !map) return;
-        const source = map.getSource(sourceId) as MapLibreGL.GeoJSONSource | undefined;
+        const source = map.getSource<MapLibreGL.GeoJSONSource>(sourceId);
         void source?.setData(geoJSON);
     }, [isLoaded, map, geoJSON, sourceId]);
 
@@ -1292,7 +1292,7 @@ function MapClusterLayer({
         const handleClusterClick = async (event: MapLibreGL.MapLayerMouseEvent) => {
             const feature = event.features?.[0];
             if (feature?.geometry.type !== 'Point') return;
-            const clusterId = feature.properties?.cluster_id;
+            const clusterId: unknown = feature.properties?.cluster_id;
             const source = map.getSource<MapLibreGL.GeoJSONSource>(sourceId);
             if (!source || typeof clusterId !== 'number') return;
             const [lng, lat] = feature.geometry.coordinates;
@@ -1300,7 +1300,11 @@ function MapClusterLayer({
             if (active) map.easeTo({ center: [lng, lat], zoom });
         };
 
-        const unsubscribe = listenForLayerClick(map, clusterLayerId, handleClusterClick);
+        const unsubscribe = listenForLayerClick(map, clusterLayerId, (event) => {
+            void handleClusterClick(event).catch((error: unknown) => {
+                if (active) console.error('Failed to expand map cluster:', error);
+            });
+        });
         return () => {
             active = false;
             unsubscribe();
@@ -1310,7 +1314,7 @@ function MapClusterLayer({
     useEffect(() => {
         if (!isLoaded || !map || !interactive || !onPointClick) return;
         return listenForLayerClick(map, unclusteredLayerId, (event) => {
-            const id = event.features?.[0]?.properties?.id;
+            const id: unknown = event.features?.[0]?.properties?.id;
             if (typeof id === 'string') onPointClick(id);
         });
     }, [isLoaded, map, unclusteredLayerId, interactive, onPointClick]);

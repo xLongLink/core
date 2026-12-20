@@ -6,7 +6,7 @@ import { useEffect, useId, useRef } from 'react';
 import { Button } from './button.js';
 import { Popover, PopoverContent, PopoverTrigger } from '../lib/popover.js';
 
-const subscribe = () => () => {};
+const subscribe = () => () => undefined;
 
 const clientClock = () => true;
 
@@ -122,6 +122,7 @@ function TimestampDetails({ children, date }: { children: string; date: Date }) 
                         className="text-inherit underline decoration-input decoration-dashed underline-offset-2 [font:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         dateTime={dateTime}
                         aria-label={label}
+                        // eslint-disable-next-line jsx-a11y/aria-role -- Clear the primitive’s default role.
                         role={undefined}
                         aria-haspopup={undefined}
                         aria-expanded={undefined}

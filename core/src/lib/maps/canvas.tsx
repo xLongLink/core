@@ -57,9 +57,7 @@ export function MapCanvas({
                     onViewportChange={onViewportChange}
                     transformRequest={(url) => ({ url, credentials: 'same-origin' })}
                 >
-                    {controls && interactive && (
-                        <mapcn.MapControls {...(typeof controls === 'object' ? controls : {})} />
-                    )}
+                    {controls && interactive && <mapcn.MapControls {...(typeof controls === 'object' && controls)} />}
                     {children}
                 </Map>
             )}

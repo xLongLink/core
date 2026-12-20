@@ -95,7 +95,7 @@ it('adds the searched nested field rather than a field with the same id in anoth
             const rule = query.rules[0];
             if (!rule || rule.type !== 'rule') throw new Error('Missing added filter rule');
 
-            expect(rule.path).toEqual(['billing', 'address', 'city']);
+            expect(rule.path).toStrictEqual(['billing', 'address', 'city']);
             expect(details.reason).toBe('add');
             expect(details.field?.label).toBe('Invoice city');
             expect(output.textContent).toContain('Invoice city');

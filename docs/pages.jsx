@@ -45,7 +45,9 @@ function GuideLink({ href, ...props }) {
     return href?.startsWith('/') && !href.startsWith('//') ? (
         <Link to={href} {...props} />
     ) : (
-        <a href={href} {...props} />
+        <a href={href} {...props}>
+            {props.children}
+        </a>
     );
 }
 
