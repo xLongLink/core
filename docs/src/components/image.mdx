@@ -5,15 +5,12 @@ section: Display
 ---
 
 import { Box, Image } from '@xlonglink/core';
+import logo from '@xlonglink/core/assets/longlink-logo-light.svg';
 
 export function Example() {
   return (
-    <Box width="80%">
-      <Image
-        src="skyline.svg"
-        alt="Skyline office towers"
-        ratio={16 / 9}
-      />
+    <Box width={160} background="primary">
+      <Image src={logo} alt="LongLink" ratio={1} />
     </Box>
   );
 }
@@ -26,15 +23,12 @@ export function Example() {
 
 ```jsx
 import { Box, Image } from '@xlonglink/core';
+import logo from '@xlonglink/core/assets/longlink-logo-light.svg';
 
 export function Example() {
   return (
-    <Box width="80%">
-      <Image
-        src="skyline.svg"
-        alt="Skyline office towers"
-        ratio={16 / 9}
-      />
+    <Box width={160} background="primary">
+      <Image src={logo} alt="LongLink" ratio={1} />
     </Box>
   );
 }

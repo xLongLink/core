@@ -1,6 +1,5 @@
-import { execFile } from 'node:child_process';
 import { cpSync, existsSync, rmSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { relative } from 'node:path';
 import { parseArgs } from 'node:util';
 
 /** Use the same routes for React Router and GitHub Pages. */
@@ -12,7 +11,7 @@ export function pages() {
 if (import.meta.main) {
     const { values } = parseArgs({
         args: Bun.argv.slice(3),
-        options: { base: { type: 'string', default: '/' }, port: { type: 'string' }, open: { type: 'boolean' } }
+        options: { base: { type: 'string', default: '/' }, port: { type: 'string' } }
     });
     const base = values.base.replace(/\/?$/, '/');
     if (!/^\/(?:[\w-]+\/)*$/.test(base)) throw new Error('Expected a base path such as /core/');
@@ -39,34 +38,15 @@ if (import.meta.main) {
         for (const { url } of pages()) {
             if (url !== '/') await Bun.write(`dist${url}/index.html`, html);
         }
-    } else {
-        const dev = Bun.argv[2] === 'dev';
-        const routes: Record<string, Response> = {};
-        if (dev && existsSync('public')) {
-            for (const file of new Bun.Glob('**/*').scanSync('public')) {
-                routes[base + file] = new Response(Bun.file(`public/${file}`));
-            }
-        }
+    } else if (Bun.argv[2] === 'preview') {
         const server = Bun.serve({
             hostname: 'localhost',
             port: Number(values.port ?? 0),
-            development: dev,
-            routes: dev
-                ? { ...routes, '/*': (await import(resolve('index.html'))).default }
-                : { [base + '*']: { dir: './dist' } }
+            development: false,
+            routes: { [base + '*']: { dir: './dist' } }
         });
-        const url = new URL(base, server.url).href;
-        console.log(url);
-        if (values.open) {
-            const [command, ...args] =
-                process.platform === 'darwin'
-                    ? ['open', url]
-                    : process.platform === 'win32'
-                      ? ['rundll32', 'url.dll,FileProtocolHandler', url]
-                      : ['xdg-open', url];
-            execFile(command!, args, (error) => {
-                if (error) console.warn(`Could not open the browser. Open ${url} manually.`);
-            });
-        }
+        console.log(new URL(base, server.url).href);
+    } else {
+        throw new Error('Expected build or preview.');
     }
 }

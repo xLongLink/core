@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "bun build.ts dev",
+        "dev": "bun index.html",
         "build": "bun build.ts build",
         "preview": "bun build.ts preview"
     },
