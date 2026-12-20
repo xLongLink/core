@@ -3,18 +3,21 @@ import { withMounted } from './render';
 import { it, expect } from 'bun:test';
 import userEvent from '@testing-library/user-event';
 import { filterFn_includesString } from '@tanstack/react-table';
-import { useTable } from '../src/hooks/use-table';
-import type { ColumnDef, RowSelectionState } from '../src/hooks/use-table';
+import {
+    useTable,
+    dataGridFeatures,
+    type DataGridFeatures,
+    type ColumnDef,
+    type RowSelectionState
+} from '../src/hooks';
 import {
     DataGrid,
     DataGridTable,
     DataGridPagination,
     DataGridColumnHeader,
     DataGridTableRowSelect,
-    DataGridTableRowSelectAll,
-    dataGridFeatures,
-    type DataGridFeatures
-} from '../src';
+    DataGridTableRowSelectAll
+} from '../src/ui';
 
 type Shipment = { id: string; name: string; price: number };
 

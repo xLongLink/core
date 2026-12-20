@@ -8,7 +8,7 @@ import { Button } from '@xlonglink/core/ui/button';
 import { Icon } from '@xlonglink/core/ui/icon';
 import { components, createNavigation, useGuideLocation } from 'docs-starter/pages.jsx';
 import { pages } from 'docs-starter/build.ts' with { type: 'macro' };
-import { Logo } from '@xlonglink/core/react';
+import { Logo } from '@xlonglink/core/brand';
 import { LandingPage } from './src/index.jsx';
 import './style.css';
 

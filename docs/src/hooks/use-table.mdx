@@ -8,11 +8,8 @@ icon: settings
 
 ```jsx
 import { useState } from 'react';
-import {
-  DataGrid,
-  dataGridFeatures,
-  useTable
-} from '@xlonglink/core';
+import { dataGridFeatures, useTable } from '@xlonglink/core/hooks';
+import { DataGrid } from '@xlonglink/core/ui';
 
 const columns = [{ accessorKey: 'name', header: 'File' }];
 

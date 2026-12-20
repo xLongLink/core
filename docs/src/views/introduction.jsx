@@ -1,5 +1,5 @@
 import { paper } from '@xlonglink/core/ink';
-import { Hatch, Sketch, Stroke } from '@xlonglink/core/react';
+import { Hatch, Sketch, Stroke } from '@xlonglink/core/drawing';
 import { Card } from '@xlonglink/core/ui/card';
 import { Grid } from '@xlonglink/core/ui/grid';
 import { Icon } from '@xlonglink/core/ui/icon';

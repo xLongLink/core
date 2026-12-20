@@ -17,7 +17,7 @@ Solution Views compose components, provide data, and handle business logic.
 
 - Put each component in `core/src/ui/<name>.tsx`. Keep its props, styles,
   local helpers, and related parts together, such as `Stack` and `StackItem`.
-- Export the same component from `core/src/index.ts` and `@xlonglink/core/ui/<name>`.
+- Export the same component from `core/src/ui.ts` and `@xlonglink/core/ui/<name>`.
   Import siblings directly inside Core to avoid cycles.
 - Keep shared UI hooks in `hooks/` and private helpers in `lib/`.
   Keep large engines such as grid virtualization private.
@@ -38,7 +38,8 @@ Solution Views compose components, provide data, and handle business logic.
 ## Compose an interface
 
 React applications import `@xlonglink/core/styles.css` once and components from
-`@xlonglink/core`. Solution Views receive components and hooks from the host.
+`@xlonglink/core/ui`. Import public hooks from `@xlonglink/core/hooks`.
+Solution Views receive components and hooks from the host.
 Keep each View in one `.jsx` file without imports, CSS, or build setup.
 
 Write each page or View so a reader can see what it renders and how it behaves

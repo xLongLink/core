@@ -42,7 +42,6 @@ export { Currency } from './ui/currency.js';
 export { FileViewer } from './ui/file-viewer.js';
 export { Frame } from './ui/frame.js';
 
-export { useConfirm, type ConfirmationOptions } from './hooks/use-confirm.js';
 export { Form } from './ui/form.js';
 export { Field } from './ui/field.js';
 export { Input } from './ui/input.js';
@@ -65,15 +64,6 @@ export type {
 } from './lib/maps/types.js';
 export type { ChartSeries, SankeyNode, SankeyLink } from './lib/charts/types.js';
 
-export {
-    useTable,
-    dataGridFeatures,
-    type DataGridFeatures,
-    type ColumnDef,
-    type CellContext,
-    type RowSelectionState,
-    type SortingState
-} from './hooks/use-table.js';
 export {
     DataGrid,
     DataGridContainer,

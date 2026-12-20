@@ -34,7 +34,7 @@ Import the stylesheet once, then import the components you use:
 
 ```jsx
 import '@xlonglink/core/styles.css';
-import { Button, Stack } from '@xlonglink/core';
+import { Button, Stack } from '@xlonglink/core/ui';
 
 export function FormActions() {
   return (
@@ -54,8 +54,12 @@ define its `:root` and `.dark` variables after the Core stylesheet.
 ### Upgrade to 0.9
 
 - Replace `views`, `layout`, `reui`, and `mapcn` imports with public components
-  from `@xlonglink/core`. Direct imports such as `@xlonglink/core/ui/button`
+  from `@xlonglink/core/ui`. Direct imports such as `@xlonglink/core/ui/button`
   now use the same high-level API. Replace CSS overrides with composition.
+- Move root imports to `@xlonglink/core/ui` for components and `@xlonglink/core/hooks`
+  for `useConfirm`, `useTable`, `dataGridFeatures`, and related types.
+- Replace `@xlonglink/core/react` with `@xlonglink/core/brand` for `Logo`, `Loader`,
+  and `Wordmark`. Import drawing components from `@xlonglink/core/drawing`.
 - Import UI styles from `@xlonglink/core/styles.css`. Documentation sites use
   `@xlonglink/core/docs/styles.css` instead.
 - Supply data and callbacks from your application. Core works without a router or query client.

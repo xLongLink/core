@@ -7,11 +7,8 @@ icon: bell
 ## Example
 
 ```jsx
-import {
-  Button,
-  ConfirmationProvider,
-  useConfirm
-} from '@xlonglink/core';
+import { useConfirm } from '@xlonglink/core/hooks';
+import { Button, ConfirmationProvider } from '@xlonglink/core/ui';
 
 function DeleteButton({ onDelete }) {
   const confirm = useConfirm();
