@@ -218,22 +218,23 @@ export function useFilterRuleDisplay<V, O>(
         collapse: actions.pathCollapse
     });
     const pathCollapsed = segments.some((segment) => segment.type === 'ellipsis');
-    const pathLabel = chain.length
-        ? segments.map((segment, index) => (
-              <React.Fragment
-                  /* Positional, because a field id is unique among its SIBLINGS only:
+    const pathLabel =
+        chain.length > 0
+            ? segments.map((segment, index) => (
+                  <React.Fragment
+                      /* Positional, because a field id is unique among its SIBLINGS only:
              "Company > Team > Company" is a legal path and its two ids collide. */
-                  key={segment.type === 'field' ? `${index}:${segment.field.id}` : `${index}:ellipsis`}
-              >
-                  {index > 0 ? <FilterPathSeparator /> : null}
-                  {segment.type === 'field' ? (
-                      <span>{segment.field.label}</span>
-                  ) : (
-                      <FilterPathEllipsis full={pathText} />
-                  )}
-              </React.Fragment>
-          ))
-        : pathText;
+                      key={segment.type === 'field' ? `${index}:${segment.field.id}` : `${index}:ellipsis`}
+                  >
+                      {index > 0 ? <FilterPathSeparator /> : null}
+                      {segment.type === 'field' ? (
+                          <span>{segment.field.label}</span>
+                      ) : (
+                          <FilterPathEllipsis full={pathText} />
+                      )}
+                  </React.Fragment>
+              ))
+            : pathText;
 
     const operatorLabel = operator
         ? rule.negated
@@ -628,7 +629,7 @@ export function FilterMoveToMenuItems({ nodeId }: { nodeId: string }) {
     // before the exclusions for the same reason: the current parent is not
     // offered but still holds its number, so the numbering is stable whichever
     // row's menu is open.
-    const visit = (group: FilterGroupNode<unknown>, inside: boolean) => {
+    const visit = (group: FilterGroupNode, inside: boolean) => {
         for (const child of group.rules) {
             if (!isFilterGroup(child)) continue;
             position += 1;

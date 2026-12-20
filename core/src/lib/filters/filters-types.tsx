@@ -275,7 +275,7 @@ export type FilterEditor<V = unknown, O = unknown> = React.ComponentType<FilterE
  * `never`: props are contravariant, so a `FilterEditor<never, never>` registry
  * accepts nothing at all. The single widening cast happens where it renders.
  */
-export type AnyFilterEditor = React.ComponentType<FilterEditorProps<unknown, unknown>>;
+export type AnyFilterEditor = React.ComponentType<FilterEditorProps>;
 
 export type FilterEditorRegistry = Record<string, AnyFilterEditor>;
 

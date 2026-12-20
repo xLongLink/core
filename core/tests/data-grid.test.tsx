@@ -319,7 +319,7 @@ it.each([undefined, 'onChange'] as const)(
             expect(table.style.getPropertyValue('--col-name-size')).toBe(
                 columnResizeMode === 'onChange' ? '190' : '150'
             );
-            expect(!!output.querySelector('[data-slot="data-grid-table-resize-indicator"]')).toBe(
+            expect(Boolean(output.querySelector('[data-slot="data-grid-table-resize-indicator"]'))).toBe(
                 columnResizeMode !== 'onChange'
             );
 

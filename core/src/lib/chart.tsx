@@ -72,7 +72,7 @@ function ChartContainer({
 function ChartStyle({ id, config }: { id: string; config: ChartConfig }) {
     const colorConfig = Object.entries(config).filter(([, config]) => config.theme ?? config.color);
 
-    if (!colorConfig.length) {
+    if (colorConfig.length === 0) {
         return null;
     }
 

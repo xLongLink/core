@@ -10,7 +10,7 @@ export function ArcMap({ data, onSelect, curvature = 0.2, ...props }: MapOptions
         (!Number.isFinite(curvature) ? 'Arc curvature must be finite.' : undefined);
 
     return (
-        <MapCanvas {...props} empty={!data.length} error={error}>
+        <MapCanvas {...props} empty={data.length === 0} error={error}>
             <ArcLayer data={data} curvature={curvature} onSelect={onSelect} interactive={props.interactive} />
         </MapCanvas>
     );

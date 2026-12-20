@@ -32,7 +32,7 @@ export function ChartLegend<Row extends object>({
     const values = !series && valueKey !== undefined ? data.map((row) => row?.[valueKey]) : undefined;
 
     if (
-        !labels.length ||
+        labels.length === 0 ||
         labels.some((label) => typeof label !== 'string' && !(typeof label === 'number' && Number.isFinite(label))) ||
         values?.some((value) => typeof value !== 'number' || !Number.isFinite(value))
     ) {

@@ -8,7 +8,7 @@ export function RouteMap({ data, onSelect, ...props }: MapOptions & Omit<RouteLa
     const error = routeError(data);
 
     return (
-        <MapCanvas {...props} empty={!data.length} error={error}>
+        <MapCanvas {...props} empty={data.length === 0} error={error}>
             <RouteLayer data={data} onSelect={onSelect} interactive={props.interactive} />
         </MapCanvas>
     );

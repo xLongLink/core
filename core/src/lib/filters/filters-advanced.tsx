@@ -98,7 +98,7 @@ function nearestColumn(
 ): HTMLElement | undefined {
     const at = band.indexOf(from);
     if (at === -1) return undefined;
-    for (let step = 0; step < band.length; step++) {
+    for (let step = 0; step < band.length; step += 1) {
         const before = step === 0 ? undefined : available.get(band[at - step] ?? '');
         if (before) return before;
         const after = available.get(band[at + step] ?? '');
@@ -407,7 +407,7 @@ function CombinatorCell({
  * QUERY, deliberately blind to `disabled` and `readOnly`: a locked bar keeps
  * its grip, because "you may not move this" and "there is nowhere to move it"
  * are different sentences. */
-function canFilterNodeMove(query: FilterQuery<unknown>, position: { parentId: string }) {
+function canFilterNodeMove(query: FilterQuery, position: { parentId: string }) {
     if (position.parentId !== query.id) return true;
     return query.rules.length > 1;
 }
@@ -1611,15 +1611,7 @@ export function FiltersAdvancedPanel<V, O>({
                         </FilterDragContext.Provider>
                     </FilterReorderProvider>
                 </div>
-            ) : /*
-          THE EMPTY STATE, a real state and not a missing one: with no rules
-          the body renders nothing, so the panel used to open as a footer
-          floating in a blank popover. The HINT is withheld when the bar is
-          locked, since it points at two disabled buttons.
-        */
-            // The CALLBACK's presence decides, not its result: a consumer returning
-            // null wants a blank panel, and `??` would hand them the default back.
-            renderEmptyState ? (
+            ) : renderEmptyState ? (
                 emptyState
             ) : (
                 <div

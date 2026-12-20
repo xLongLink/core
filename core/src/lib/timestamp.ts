@@ -88,13 +88,13 @@ export function formatRelativeTimestamp(date: Date, now: number) {
             ? [1, 'second']
             : difference < 3600
               ? [60, 'minute']
-              : difference < 86400
+              : difference < 86_400
                 ? [3600, 'hour']
-                : difference < 2592000
-                  ? [86400, 'day']
-                  : difference < 31536000
-                    ? [2592000, 'month']
-                    : [31536000, 'year'];
+                : difference < 2_592_000
+                  ? [86_400, 'day']
+                  : difference < 31_536_000
+                    ? [2_592_000, 'month']
+                    : [31_536_000, 'year'];
 
     const count = Math.floor(difference / duration) * (seconds < 0 ? 1 : -1);
 

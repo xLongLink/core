@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef } from 'react';
 import type { MapControlsProps, MapViewport } from './renderer.js';
-import type { FeatureCollection, Polygon, MultiPolygon, GeoJsonProperties } from 'geojson';
+import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 
 export type { MapViewport } from './renderer.js';
 
@@ -8,7 +8,7 @@ export type MapCoordinate = [longitude: number, latitude: number];
 export type MapMarker = { id: string; coordinates: MapCoordinate; label: string; description?: string };
 export type MapRoute = { id: string; coordinates: MapCoordinate[]; label?: string };
 export type MapArc = { id: string; from: MapCoordinate; to: MapCoordinate };
-export type MapGeography = FeatureCollection<Polygon | MultiPolygon, GeoJsonProperties>;
+export type MapGeography = FeatureCollection<Polygon | MultiPolygon>;
 export type MapControlsOptions = Omit<MapControlsProps, 'className'>;
 
 export type MapOptions = Omit<

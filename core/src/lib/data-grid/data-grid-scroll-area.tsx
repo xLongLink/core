@@ -109,10 +109,10 @@ function DataGridScrollArea({ children, className, orientation = 'both', ...prop
 
     const showHorizontal = orientation !== 'vertical';
     const showVertical = orientation !== 'horizontal';
-    const usesCustomVerticalScrollbar = showVertical && !!dataGridProps.tableLayout?.headerSticky;
+    const usesCustomVerticalScrollbar = showVertical && Boolean(dataGridProps.tableLayout?.headerSticky);
     // Pinned columns are sticky and never scroll, so the horizontal scrollbar
     // track is inset to span only the scrollable center region between them.
-    const isColumnsPinnable = !!dataGridProps.tableLayout?.columnsPinnable;
+    const isColumnsPinnable = Boolean(dataGridProps.tableLayout?.columnsPinnable);
     const scrollbarInsetStart = isColumnsPinnable ? table.getStartTotalSize() : 0;
     const scrollbarInsetEnd = isColumnsPinnable ? table.getEndTotalSize() : 0;
     const [hasCustomVerticalOverflow, setHasCustomVerticalOverflow] = useState(false);
@@ -279,7 +279,7 @@ function DataGridScrollArea({ children, className, orientation = 'both', ...prop
             observeElement(observedElementsRef.current.table);
             observeElement(observedElementsRef.current.tableViewport);
 
-            return !!(observedElementsRef.current.header && observedElementsRef.current.table);
+            return Boolean(observedElementsRef.current.header && observedElementsRef.current.table);
         };
 
         observeElement(viewport);

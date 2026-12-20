@@ -342,7 +342,7 @@ function computeFoldRegions(lines: CodeBlockLine[]): CodeBlockFoldRegion[] {
         if (blank(line.text)) continue;
         const own = indent(line.text);
 
-        while (stack.length && own <= stack[stack.length - 1].indent) {
+        while (stack.length > 0 && own <= stack[stack.length - 1].indent) {
             const open = stack.pop()!;
 
             if (open.last > open.start) {
@@ -359,7 +359,7 @@ function computeFoldRegions(lines: CodeBlockLine[]): CodeBlockFoldRegion[] {
         previous = { number: line.number, indent: own };
     }
 
-    while (stack.length) {
+    while (stack.length > 0) {
         const open = stack.pop()!;
 
         if (open.last > open.start) regions.push({ start: open.start, end: open.last });
@@ -1827,13 +1827,13 @@ function CodeBlockCopyButton({
         return () => window.clearTimeout(id);
     }, [copyFailed]);
 
-    const document_ = useContext(CodeBlockDocumentContext);
+    const codeDocument = useContext(CodeBlockDocumentContext);
 
     const handleClick = useCallback(async () => {
         /* Server-highlighted blocks pass `lines` and no `code`, so the document
        text is the fallback; without it this rendered a labelled control that
        did nothing on the exact path the docs advertise. */
-        const fallback = document_?.code || document_?.lines.map((line) => line.text).join('\n');
+        const fallback = codeDocument?.code || codeDocument?.lines.map((line) => line.text).join('\n');
 
         const payload = stripNotationComments(value ?? fallback ?? '');
 
@@ -1850,7 +1850,7 @@ function CodeBlockCopyButton({
             setCopyFailed(true);
             onCopyError?.(error);
         }
-    }, [value, document_, onCopy, onCopyError]);
+    }, [value, codeDocument, onCopy, onCopyError]);
 
     return (
         <Button
@@ -2065,7 +2065,7 @@ function CodeBlockDownloadButton({
     ...props
 }: CodeBlockDownloadButtonProps) {
     const context = useContext(CodeBlockConfigContext);
-    const document_ = useContext(CodeBlockDocumentContext);
+    const codeDocument = useContext(CodeBlockDocumentContext);
     const inHeader = useContext(CodeBlockHeaderContext);
 
     const resolvedPosition = position === 'auto' ? (inHeader ? 'inline' : 'pinned') : position;
@@ -2073,7 +2073,7 @@ function CodeBlockDownloadButton({
     const resolvedSize = size ?? (resolvedPosition === 'inline' ? 'icon-sm' : 'icon');
 
     const handleClick = useCallback(() => {
-        const fallback = document_?.code || document_?.lines.map((line) => line.text).join('\n');
+        const fallback = codeDocument?.code || codeDocument?.lines.map((line) => line.text).join('\n');
 
         const payload = stripNotationComments(value ?? fallback ?? '');
 
@@ -2092,7 +2092,7 @@ function CodeBlockDownloadButton({
         /* Deferred: revoking synchronously races the browser starting the save. */
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         onDownload?.(name);
-    }, [value, filename, context, document_, onDownload]);
+    }, [value, filename, context, codeDocument, onDownload]);
 
     return (
         <Button

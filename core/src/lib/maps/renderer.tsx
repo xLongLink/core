@@ -552,7 +552,7 @@ function MapControls({
             },
             // Without a timeout the spec default is Infinity: a dismissed permission
             // prompt would leave the button disabled forever.
-            { timeout: 10000 }
+            { timeout: 10_000 }
         );
     }, [map, onLocate]);
 
@@ -912,7 +912,7 @@ function MapGeoJSON<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPropert
 
         const setHover = (next: string | number | null) => {
             if (next === hoveredId) return;
-            const sourceExists = !!map.getSource(sourceId);
+            const sourceExists = Boolean(map.getSource(sourceId));
             if (hoveredId != null && sourceExists) {
                 map.setFeatureState({ source: sourceId, id: hoveredId }, { hover: false });
             }

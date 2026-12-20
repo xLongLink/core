@@ -22,36 +22,24 @@ all = "error"
 "import/no-unassigned-import" = "off"
 "import/extensions" = "off"
 "node/no-top-level-await" = "off"
-"node/no-sync" = "off"
-"unicorn/import-style" = "off"
 
 # Keep related exports together with their definitions and allow both named and default exports.
 "import/no-named-export" = "off"
 "import/no-default-export" = "off"
 "import/prefer-default-export" = "off"
-"import/exports-last" = "off"
 "sort-imports" = "off"
 
 # Use modern syntax, early returns and source order for readable object literals.
 "one-var" = "off"
-"curly" = "off"
 "sort-keys" = "off"
 "func-style" = "off"
 "no-ternary" = "off"
-"no-magic-numbers" = "off"
-"id-length" = "off"
-"no-use-before-define" = "off"
+"no-magic-numbers" = ["error", { ignore = [0, 1] }]
+"id-length" = ["error", { exceptions = ["a"] }]
 "oxc/no-async-await" = "off"
 "oxc/no-optional-chaining" = "off"
 "oxc/no-rest-spread-properties" = "off"
 "oxc/no-map-spread" = "off"
-"unicorn/no-array-sort" = "off"
-"prefer-named-capture-group" = "off"
-"require-unicode-regexp" = "off"
-
-# Infer return types.
-"typescript/explicit-function-return-type" = "off"
-"typescript/explicit-module-boundary-types" = "off"
 "typescript/prefer-readonly-parameter-types" = "off"
 
 # Automatic JSX runtime, colocated components, inline props and literal UI text.

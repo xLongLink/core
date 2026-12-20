@@ -15,7 +15,7 @@ export function ClusterMap({
         (!Number.isFinite(radius) || radius <= 0 ? 'Cluster radius must be positive.' : undefined);
 
     return (
-        <MapCanvas {...props} empty={!data.length} error={error}>
+        <MapCanvas {...props} empty={data.length === 0} error={error}>
             <ClusterLayer data={data} radius={radius} onSelect={onSelect} interactive={props.interactive} />
         </MapCanvas>
     );

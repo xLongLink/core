@@ -48,8 +48,11 @@ function menuItemIds(items: MenuItem[]) {
                 .replaceAll(/[^a-z0-9]+/g, '-')
                 .replaceAll(/^-|-$/g, '') || 'item';
         let id = base;
-        let suffix = 2;
-        while (used.has(id)) id = `${base}-${suffix++}`;
+        let suffix = 1;
+        while (used.has(id)) {
+            suffix += 1;
+            id = `${base}-${suffix}`;
+        }
         used.add(id);
         ids.set(item, id);
     }

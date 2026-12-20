@@ -198,7 +198,7 @@ function rowDepth(el: HTMLElement, root: HTMLElement): number {
     let depth = 0;
     let node = el.parentElement;
     while (node && node !== root) {
-        if (node.matches(FILTER_ROW_SELECTOR)) depth++;
+        if (node.matches(FILTER_ROW_SELECTOR)) depth += 1;
         node = node.parentElement;
     }
     return depth;

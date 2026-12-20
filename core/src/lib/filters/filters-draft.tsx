@@ -67,10 +67,11 @@ export function filterDraftReducer<V = unknown>(
     action: FilterDraftAction<V>
 ): FilterDraft<V> | null {
     switch (action.type) {
-        case 'openCreate':
+        case 'openCreate': {
             return createFilterDraft<V>(action.cascaderPath ?? []);
+        }
 
-        case 'openAmend':
+        case 'openAmend': {
             return {
                 step: action.step,
                 status: 'editing',
@@ -83,19 +84,23 @@ export function filterDraftReducer<V = unknown>(
                 value: action.value,
                 query: ''
             };
+        }
 
-        case 'close':
+        case 'close': {
             return null;
+        }
 
-        case 'setCascaderPath':
+        case 'setCascaderPath': {
             if (!state) return state;
             if (state.cascaderPath === action.path) return state;
             return { ...state, cascaderPath: action.path };
+        }
 
-        case 'setQuery':
+        case 'setQuery': {
             if (!state) return state;
             if (state.query === action.query) return state;
             return { ...state, query: action.query };
+        }
 
         case 'selectField': {
             if (!state) return state;
@@ -130,13 +135,15 @@ export function filterDraftReducer<V = unknown>(
             };
         }
 
-        case 'setValue':
+        case 'setValue': {
             if (!state) return state;
             return { ...state, value: action.value };
+        }
 
-        case 'commit':
+        case 'commit': {
             if (!state) return state;
             return { ...state, value: action.value === undefined ? state.value : action.value, status: 'ready' };
+        }
 
         case 'back': {
             if (!state) return state;
@@ -145,13 +152,15 @@ export function filterDraftReducer<V = unknown>(
             return { ...state, step, status: 'editing', query: '' };
         }
 
-        case 'goto':
+        case 'goto': {
             if (!state) return state;
             if (state.step === action.step) return state;
             return { ...state, step: action.step, status: 'editing', query: '' };
+        }
 
-        default:
+        default: {
             return state;
+        }
     }
 }
 

@@ -43,7 +43,7 @@ export function bindField<Props extends ControlProps>(
             if (
                 props.type === 'file' &&
                 element.current instanceof HTMLInputElement &&
-                (field.value == null || (Array.isArray(field.value) && !field.value.length))
+                (field.value == null || (Array.isArray(field.value) && field.value.length === 0))
             ) {
                 element.current.value = '';
             }

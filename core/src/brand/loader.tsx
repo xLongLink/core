@@ -11,7 +11,7 @@ const ease = 'cubic-bezier(.333,0,.667,1)';
 
 // # Intro geometry
 function random(seed: number) {
-    const value = Math.sin(seed * 13.531 + 36.452) * 48233.53;
+    const value = Math.sin(seed * 13.531 + 36.452) * 48_233.53;
     return value - Math.floor(value);
 }
 

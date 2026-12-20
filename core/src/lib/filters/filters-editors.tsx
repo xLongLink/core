@@ -120,7 +120,7 @@ export function useFilterOptions<V, O>(
 
     useEffect(() => {
         for (const option of state.items) cache.current.set(option.value, option);
-        if (shared && sharedKey && state.items.length) {
+        if (shared && sharedKey && state.items.length > 0) {
             shared.set(sharedKey, state.items);
         }
     }, [state.items, shared, sharedKey]);
@@ -163,12 +163,13 @@ export function useFilterOptions<V, O>(
         return () => clearTimeout(timer);
     }, [enabled, isAsync, query, debounceMs, run]);
 
-    useEffect(() => {
-        return () => {
+    useEffect(
+        () => () => {
             abortRef.current?.abort();
             abortRef.current = null;
-        };
-    }, []);
+        },
+        []
+    );
 
     const normalizedQuery = normalizeFilterQuery(query);
 
@@ -572,7 +573,7 @@ function FilterMenuPinKeeper({
                 .getElementById(`${baseId}-column-0`)
                 ?.querySelectorAll<HTMLElement>('[data-slot="cascader-item"]');
             // A WINDOWED list renders a subset, so row N is not order[N]. Leave it.
-            if (target < 0 || !rows || rows.length !== pending.order.length) {
+            if (target === -1 || !rows || rows.length !== pending.order.length) {
                 stop();
                 return;
             }
@@ -667,7 +668,7 @@ export interface FilterMenuProps {
     /** Controlled query. Pair it with `onQueryChange` to filter outside. */
     query?: string;
     onQueryChange?: (query: string) => void;
-    state?: Pick<FilterOptionsState<unknown>, 'loading' | 'error' | 'hasMore' | 'loadMore' | 'retry'>;
+    state?: Pick<FilterOptionsState, 'loading' | 'error' | 'hasMore' | 'loadMore' | 'retry'>;
 }
 
 /**
@@ -730,10 +731,10 @@ export function FilterMenu({
       picking None draws no pin rule: it clears every other pick.
     */
         const exclusive = items.filter((item) => item.exclusive);
-        const values = exclusive.length ? items.filter((item) => !item.exclusive) : items;
+        const values = exclusive.length > 0 ? items.filter((item) => !item.exclusive) : items;
 
-        const chosen = pinned.size ? values.filter((item) => pinned.has(item.value)) : [];
-        const rest = pinned.size ? values.filter((item) => !pinned.has(item.value)) : values;
+        const chosen = pinned.size > 0 ? values.filter((item) => pinned.has(item.value)) : [];
+        const rest = pinned.size > 0 ? values.filter((item) => !pinned.has(item.value)) : values;
 
         // The SCHEMA's order inside each group unless the field asks otherwise:
         // option order is usually semantic.
@@ -751,7 +752,7 @@ export function FilterMenu({
         return {
             chosenCount: chosen.length,
             /** Index of the first exclusive row, or -1 when the list has none. */
-            exclusiveAt: exclusive.length ? rows.length - exclusive.length : -1,
+            exclusiveAt: exclusive.length > 0 ? rows.length - exclusive.length : -1,
             // The render order alone, so a REORDER is an identity compare.
             order: rows.map((item) => item.value),
             nodes: rows.map<CascaderNode<FilterMenuMeta>>((item) => ({

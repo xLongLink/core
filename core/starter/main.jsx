@@ -5,13 +5,23 @@ import { CodeBlock, DocsLayout, DocsTable } from '@xlonglink/core/docs';
 import '@xlonglink/core/docs/styles.css';
 import { pages } from './build.ts' with { type: 'macro' };
 
+function GuideLink({ href, ...props }) {
+    return href?.startsWith('/') && !href.startsWith('//') ? (
+        <Link to={href} {...props} />
+    ) : (
+        <a href={href} {...props}>
+            {props.children}
+        </a>
+    );
+}
+
 const components = { a: GuideLink, pre: CodeBlock, table: DocsTable };
 const files = import.meta.glob('./src/**/*.{md,mdx,jsx}', { eager: true });
 const navigation = pages()
     .filter(({ source }) => files[`./${source}`].default)
     .map(({ url, source }) => {
         const { default: Content, frontmatter } = files[`./${source}`];
-        const folder = source.match(/^src\/([^/]+)\//)?.[1] ?? 'Guide';
+        const folder = source.match(/^src\/(?<folder>[^/]+)\//u)?.groups.folder ?? 'Guide';
         const title = url.split('/').pop().replaceAll('-', ' ') || 'Home';
         return {
             url,
@@ -32,21 +42,13 @@ const navigation = pages()
             )
         };
     })
-    .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.url.localeCompare(b.url));
-
-function GuideLink({ href, ...props }) {
-    return href?.startsWith('/') && !href.startsWith('//') ? (
-        <Link to={href} {...props} />
-    ) : (
-        <a href={href} {...props}>
-            {props.children}
-        </a>
+    .toSorted(
+        (left, right) => (left.order ?? Infinity) - (right.order ?? Infinity) || left.url.localeCompare(right.url)
     );
-}
 
 function App() {
     const { pathname, hash } = useLocation();
-    const path = pathname.replace(/\/index\.html$|\.html$|\/+$/, '') || '/';
+    const path = pathname.replace(/\/index\.html$|\.html$|\/+$/u, '') || '/';
     const page = navigation.find(({ url }) => url === path);
     useEffect(() => {
         if (!hash) {

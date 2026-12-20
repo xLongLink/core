@@ -42,16 +42,18 @@ function Items({ items }: { items: readonly DropdownItem[] }) {
     return items.map((item, index) => {
         const key = item.type === 'separator' ? index : `${item.type ?? 'action'}:${item.label}`;
         switch (item.type) {
-            case 'separator':
+            case 'separator': {
                 return <menu.DropdownMenuSeparator key={key} />;
-            case 'group':
+            }
+            case 'group': {
                 return (
                     <menu.DropdownMenuGroup key={key}>
                         <menu.DropdownMenuLabel>{item.label}</menu.DropdownMenuLabel>
                         <Items items={item.items} />
                     </menu.DropdownMenuGroup>
                 );
-            case 'submenu':
+            }
+            case 'submenu': {
                 return (
                     <menu.DropdownMenuSub key={key}>
                         <menu.DropdownMenuSubTrigger disabled={item.disabled} label={item.label}>
@@ -62,7 +64,8 @@ function Items({ items }: { items: readonly DropdownItem[] }) {
                         </menu.DropdownMenuSubContent>
                     </menu.DropdownMenuSub>
                 );
-            case 'checkbox':
+            }
+            case 'checkbox': {
                 return (
                     <menu.DropdownMenuCheckboxItem
                         key={key}
@@ -75,7 +78,8 @@ function Items({ items }: { items: readonly DropdownItem[] }) {
                         <ChoiceLabel {...item} />
                     </menu.DropdownMenuCheckboxItem>
                 );
-            case 'radio':
+            }
+            case 'radio': {
                 return (
                     <menu.DropdownMenuRadioGroup
                         key={key}
@@ -95,8 +99,9 @@ function Items({ items }: { items: readonly DropdownItem[] }) {
                         ))}
                     </menu.DropdownMenuRadioGroup>
                 );
+            }
             case undefined:
-            case 'action':
+            case 'action': {
                 return (
                     <menu.DropdownMenuItem
                         key={key}
@@ -111,8 +116,10 @@ function Items({ items }: { items: readonly DropdownItem[] }) {
                         )}
                     </menu.DropdownMenuItem>
                 );
-            default:
+            }
+            default: {
                 throw new Error('Unknown Dropdown item type.');
+            }
         }
     });
 }

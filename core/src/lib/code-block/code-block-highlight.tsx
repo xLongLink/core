@@ -219,11 +219,8 @@ export const codeBlockThemes: Record<string, () => Promise<unknown>> = {
      * token-parameter, token-function, token-string-expression,
      * token-punctuation, token-link.
      */
-    'css-variables': () => {
-        return Promise.resolve(
-            createCssVariablesTheme({ name: 'css-variables', variablePrefix: '--code-', fontStyle: true })
-        );
-    }
+    'css-variables': () =>
+        Promise.resolve(createCssVariablesTheme({ name: 'css-variables', variablePrefix: '--code-', fontStyle: true }))
 };
 
 export const DEFAULT_CODE_BLOCK_THEMES: CodeBlockThemes = { light: 'github-light', dark: 'github-dark' };
@@ -533,13 +530,12 @@ const loadedThemes = new Set<string>();
  */
 async function loadHighlighter() {
     if (!highlighterPromise) {
-        highlighterPromise = (async () => {
-            return (await createHighlighterCore({
+        highlighterPromise = (async () =>
+            (await createHighlighterCore({
                 themes: [],
                 langs: [],
                 engine: createJavaScriptRegexEngine({ forgiving: true })
-            })) as unknown as HighlighterLike;
-        })();
+            })) as unknown as HighlighterLike)();
     }
 
     return highlighterPromise;
@@ -664,7 +660,7 @@ function stateFromClasses(classes: string[]): CodeBlockLineState | undefined {
         if (classes.includes(level)) state.level = level;
     }
 
-    return Object.keys(state).length ? state : undefined;
+    return Object.keys(state).length > 0 ? state : undefined;
 }
 
 function collectTokens(node: HastNode, out: CodeBlockToken[], inWord: boolean): void {
@@ -795,7 +791,7 @@ function applyPropState(lines: CodeBlockLine[], options: CodeBlockHighlightOptio
         info: parseLineSpec(options.lineLevels?.info)
     };
 
-    lines.forEach((line, index) => {
+    for (const [index, line] of lines.entries()) {
         const source = index + 1;
         const state: CodeBlockLineState = { ...line.state };
 
@@ -810,8 +806,8 @@ function applyPropState(lines: CodeBlockLine[], options: CodeBlockHighlightOptio
             if (levels[level].has(source)) state.level = level;
         }
 
-        line.state = Object.keys(state).length ? state : undefined;
-    });
+        line.state = Object.keys(state).length > 0 ? state : undefined;
+    }
 }
 
 /**
@@ -887,7 +883,7 @@ export async function highlightCode(code: string, options: CodeBlockHighlightOpt
         });
     }
 
-    if (!lines.length) return toPlainLines(source, startLine);
+    if (lines.length === 0) return toPlainLines(source, startLine);
 
     applyPropState(lines, options);
 

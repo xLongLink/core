@@ -1,8 +1,7 @@
 import { controlProps, type PublicProps } from '../lib/props.js';
-import { useState, useSyncExternalStore, type ComponentPropsWithoutRef } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentPropsWithoutRef } from 'react';
 import { formatTimestamp, formatRelativeTimestamp, type TimestampFormat } from '../lib/timestamp.js';
 import { Check, Copy } from 'lucide-react';
-import { useEffect, useId, useRef } from 'react';
 import { Button } from './button.js';
 import { Popover, PopoverContent, PopoverTrigger } from '../lib/popover.js';
 

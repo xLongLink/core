@@ -70,7 +70,7 @@ export function Diagram({ children }: { children: ReactNode }) {
 
     return (
         <>
-            <pre ref={source} hidden={!!svg}>
+            <pre ref={source} hidden={Boolean(svg)}>
                 {children}
             </pre>
             {svg && (

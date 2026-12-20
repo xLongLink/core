@@ -323,12 +323,12 @@ export function DocsLayout({
     className
 }: DocsLayoutProps) {
     const [menu, setMenu] = useState<{ path?: string }>();
-    const open = !!menu && menu.path === currentPath;
+    const open = menu !== undefined && menu.path === currentPath;
     const index = navigation?.findIndex((item) => item.url === currentPath) ?? -1;
     const controls = (
         <div className="docs-controls flex items-center gap-2">
             {actions}
-            {!!navigation?.length && (
+            {Boolean(navigation?.length) && (
                 <button
                     type="button"
                     className="docs-menu"
@@ -370,7 +370,7 @@ export function DocsLayout({
             )}
             {navigation ? (
                 <main className="reader grid gap-10 px-7 max-[801px]:gap-0 max-[801px]:px-5">
-                    {!!navigation.length && (
+                    {navigation.length > 0 && (
                         <Sidebar
                             pages={navigation}
                             index={index}

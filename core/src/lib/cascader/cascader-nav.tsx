@@ -120,14 +120,14 @@ function CascaderBreadcrumb({
     // `collapseCascaderPath` never collapses the last node away, so this is
     // always the final segment - derived rather than assumed, so a `collapse`
     // mode that ever changes that cannot mark an ancestor as the current page.
-    const currentValue = nodes.length ? nodes[nodes.length - 1].value : null;
+    const currentValue = nodes.length > 0 ? nodes[nodes.length - 1].value : null;
 
     // See `CascaderBack`: the hide check must not short-circuit past `useRender`.
     const hidden = mode !== 'drill' || nodes.length === 0;
 
     const goTo = (node: CascaderNode) => {
         const depth = path.indexOf(node.value);
-        if (depth < 0) return;
+        if (depth === -1) return;
         // `goToDepth`, not a bare `setPath`: it reports `reason: "breadcrumb"`,
         // clears the query and drops any pending navigation.
         goToDepth(depth + 1);
@@ -311,7 +311,7 @@ function CascaderInput({
         const highlighted = getHighlighted();
         if (!highlighted) return;
         const rowIndex = treeRows.findIndex((row) => row.node.value === highlighted.value);
-        if (rowIndex < 0) return;
+        if (rowIndex === -1) return;
         const row = treeRows[rowIndex];
 
         if (forward) {
@@ -345,7 +345,7 @@ function CascaderInput({
         const parentValue = index.parentOf.get(row.node.value);
         if (!parentValue) return;
         const parentIndex = treeRows.findIndex((entry) => entry.node.value === parentValue);
-        if (parentIndex < 0) return;
+        if (parentIndex === -1) return;
         event.preventDefault();
         moveHighlightTo(field, parentIndex);
     };

@@ -230,15 +230,15 @@ export function getColumnHeaderLabel<TData extends RowData, TValue>(
  * and drop targets all read spans from here.
  */
 export function getDataGridHeaderSpans<TData extends object>(table: DataGridTableInstance<TData>) {
-    const spans = new Map<string, Column<DataGridFeatures, TData, unknown>[]>();
+    const spans = new Map<string, Column<DataGridFeatures, TData>[]>();
     const families = [
         table.getStartVisibleLeafColumns(),
         table.getCenterVisibleLeafColumns(),
         table.getEndVisibleLeafColumns()
-    ] as Column<DataGridFeatures, TData, unknown>[][];
+    ] as Column<DataGridFeatures, TData>[][];
 
     for (const family of families) {
-        for (let index = 0; index < family.length; index++) {
+        for (let index = 0; index < family.length; index += 1) {
             const owner = family[index];
             const span = Math.floor(owner.columnDef.meta?.headerColSpan ?? 1);
             if (span < 2) continue;
@@ -248,14 +248,14 @@ export function getDataGridHeaderSpans<TData extends object>(table: DataGridTabl
             const siblings = owner.parent?.columns ?? table.getAllColumns();
             const at = siblings.findIndex((sibling) => sibling.id === owner.id);
             const intended =
-                at < 0 ? [] : siblings.slice(at + 1, at + span).filter((sibling) => sibling.getIsVisible());
-            const covered: Column<DataGridFeatures, TData, unknown>[] = [];
+                at === -1 ? [] : siblings.slice(at + 1, at + span).filter((sibling) => sibling.getIsVisible());
+            const covered: Column<DataGridFeatures, TData>[] = [];
             for (const sibling of intended) {
                 const next = family[index + 1 + covered.length];
                 if (next?.id !== sibling.id) break;
                 covered.push(next);
             }
-            if (!covered.length) continue;
+            if (covered.length === 0) continue;
 
             spans.set(owner.id, covered);
             index += covered.length;
@@ -272,7 +272,7 @@ export function getDataGridHeaderSpans<TData extends object>(table: DataGridTabl
  * trap the row-selection checkbox documents.
  */
 export function getDataGridCellSelectionCellAttrs<TData extends object>(
-    cell: Cell<DataGridFeatures, TData, unknown>
+    cell: Cell<DataGridFeatures, TData>
 ): {
     'aria-selected': boolean;
     'data-col-id': string;
@@ -1026,7 +1026,7 @@ function DataGridProvider<TData extends object>({
     // after each write. Ranges are row-id based and unresolvable ids drop out
     // of the bounds safely, so keeping state across data edits is the correct
     // default here.
-    const cellSelectionOn = !!props.tableLayout?.cellSelection;
+    const cellSelectionOn = Boolean(props.tableLayout?.cellSelection);
     useEffect(() => {
         if (!cellSelectionOn || table.atoms.cellSelection == null) return;
         if (table.options.autoResetCellSelection === false) return;
@@ -1075,7 +1075,7 @@ function DataGridProvider<TData extends object>({
     useLayoutEffect(() => {
         committedOptionsRef.current = table.options;
     });
-    const isResizing = !!table.state.columnResizing?.isResizingColumn;
+    const isResizing = Boolean(table.state.columnResizing?.isResizingColumn);
     const publishedRef = useRef<{
         stateInputs: unknown[];
         callbackInputs: unknown[];

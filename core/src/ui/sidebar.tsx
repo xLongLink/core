@@ -28,9 +28,10 @@ function SidebarProvider({ children, ...props }: PublicProps<React.ComponentProp
     const [open, setOpen] = useState(true);
 
     // Helper to toggle the sidebar.
-    const toggleSidebar = useCallback(() => {
-        return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
-    }, [isMobile, setOpen, setOpenMobile]);
+    const toggleSidebar = useCallback(
+        () => (isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)),
+        [isMobile, setOpen, setOpenMobile]
+    );
 
     // Adds a keyboard shortcut to toggle the sidebar.
     useEffect(() => {

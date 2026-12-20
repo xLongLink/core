@@ -10,6 +10,16 @@ import { Logo } from '@xlonglink/core/brand';
 import { LandingPage } from './src/index.jsx';
 import './style.css';
 
+function GuideLink({ href, ...props }) {
+    return href?.startsWith('/') && !href.startsWith('//') ? (
+        <Link to={href} {...props} />
+    ) : (
+        <a href={href} {...props}>
+            {props.children}
+        </a>
+    );
+}
+
 const components = { a: GuideLink, pre: CodeBlock, table: DocsTable };
 const guides = import.meta.glob('./src/**/*.{md,mdx}');
 const files = import.meta.glob('./src/**/*.jsx', { eager: true });
@@ -18,7 +28,7 @@ const pages = routes()
         const path = `./${source}`;
         const view = files[path];
         const Content = view?.default ?? lazy(guides[path]);
-        const folder = source.match(/^src\/([^/]+)\//)?.[1] ?? 'Guide';
+        const folder = source.match(/^src\/(?<folder>[^/]+)\//u)?.groups.folder ?? 'Guide';
         return {
             url,
             source,
@@ -33,30 +43,14 @@ const pages = routes()
             )
         };
     })
-    .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.url.localeCompare(b.url));
+    .toSorted(
+        (left, right) => (left.order ?? Infinity) - (right.order ?? Infinity) || left.url.localeCompare(right.url)
+    );
 const { Views: views, ...sections } = Object.groupBy(pages, (page) => page.section);
 const navigation = Object.entries(sections)
     .filter(([section]) => !views.some((view) => view.group === section))
     .flatMap(([, items]) => items);
 navigation.push(...views);
-
-function GuideLink({ href, ...props }) {
-    return href?.startsWith('/') && !href.startsWith('//') ? (
-        <Link to={href} {...props} />
-    ) : (
-        <a href={href} {...props}>
-            {props.children}
-        </a>
-    );
-}
-
-const layout = {
-    home: { href: '/', title: 'LongLink Core' },
-    logo: <Logo size={28} aria-hidden />,
-    github: 'https://github.com/xLongLink/core',
-    actions: <ThemeToggle />,
-    link: Link
-};
 
 function ThemeToggle() {
     const { resolvedTheme, setTheme } = useTheme();
@@ -67,6 +61,14 @@ function ThemeToggle() {
         </Button>
     );
 }
+
+const layout = {
+    home: { href: '/', title: 'LongLink Core' },
+    logo: <Logo size={28} aria-hidden />,
+    github: 'https://github.com/xLongLink/core',
+    actions: <ThemeToggle />,
+    link: Link
+};
 
 /** Wait for lazy guide headings before scrolling to a fragment. */
 function ScrollToSection() {
@@ -89,7 +91,7 @@ function ScrollToSection() {
 
 function App() {
     const location = useLocation();
-    const pathname = location.pathname.toLowerCase().replace(/\/index\.html$|\.html$|\/+$/, '') || '/';
+    const pathname = location.pathname.toLowerCase().replace(/\/index\.html$|\.html$|\/+$/u, '') || '/';
     if (pathname === '/') {
         return (
             <>
@@ -116,7 +118,7 @@ function App() {
             updated={page?.updated}
             edit={page && `${layout.github}/edit/main/docs/${page.source}`}
         >
-            <Suspense key={pathname} fallback={<span role="status">Loading guide…</span>}>
+            <Suspense key={pathname} fallback={<output>Loading guide…</output>}>
                 <h1>{page?.title ?? 'Page not found'}</h1>
                 {page?.element}
                 <ScrollToSection />

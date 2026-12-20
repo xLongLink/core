@@ -261,7 +261,7 @@ export function findFilterNode<V>(
     const walk = (
         group: FilterGroupNode<V>
     ): { node: FilterNode<V>; parent: FilterGroupNode<V>; index: number } | null => {
-        for (let i = 0; i < group.rules.length; i++) {
+        for (let i = 0; i < group.rules.length; i += 1) {
             const child = group.rules[i];
             if (child.id === id) return { node: child, parent: group, index: i };
             if (isFilterGroup(child)) {

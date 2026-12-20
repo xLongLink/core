@@ -125,7 +125,7 @@ export function flowError(nodes: readonly SankeyNode[], links: readonly SankeyLi
             return 'Flow links need valid node indexes and finite, nonnegative values.';
         }
 
-        incoming[link.target]++;
+        incoming[link.target] += 1;
         outgoing[link.source].push(link.target);
         totals[link.source] += link.value;
         totals[link.target] += link.value;
@@ -139,7 +139,7 @@ export function flowError(nodes: readonly SankeyNode[], links: readonly SankeyLi
 
     for (const source of ready) {
         for (const target of outgoing[source]) {
-            incoming[target]--;
+            incoming[target] -= 1;
             if (incoming[target] === 0) ready.push(target);
         }
     }

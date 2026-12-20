@@ -8,7 +8,7 @@ export function MarkerMap({ data, onSelect, ...props }: MapOptions & Omit<Marker
     const error = coordinateError(data.map((marker) => marker.coordinates));
 
     return (
-        <MapCanvas {...props} empty={!data.length} error={error}>
+        <MapCanvas {...props} empty={data.length === 0} error={error}>
             <MarkerLayer data={data} onSelect={onSelect} interactive={props.interactive} />
         </MapCanvas>
     );

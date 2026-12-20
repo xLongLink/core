@@ -52,7 +52,7 @@ type DataGridColumnHeaderProps<TData extends object, TValue> = HTMLAttributes<HT
 // Unpinning moves a column into another header list (pinned, windowed center),
 // which remounts its header, so the focus request outlives the button: the next
 // header rendered for that column takes it. `column` is a stable reference.
-const pendingUnpinFocus = new WeakSet<object>();
+const pendingUnpinFocus = new WeakSet();
 
 function DataGridColumnHeaderInner<TData extends object, TValue>({
     column,
@@ -111,7 +111,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
         )
         .filter((leaves) => leaves.length > 0)
         .sort((a, b) => byRenderedOrder(a[0], b[0]));
-    const renderedIndex = column.columns.length ? -1 : renderedPeers.findIndex((leaves) => leaves[0] === column.id);
+    const renderedIndex = column.columns.length > 0 ? -1 : renderedPeers.findIndex((leaves) => leaves[0] === column.id);
     const leftNeighbour = renderedIndex > 0 ? renderedPeers[renderedIndex - 1] : undefined;
     const rightNeighbour =
         renderedIndex !== -1 && renderedIndex < renderedPeers.length - 1 ? renderedPeers[renderedIndex + 1] : undefined;

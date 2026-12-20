@@ -164,7 +164,7 @@ export function getFilterField<V, O>(index: FilterIndex<V, O>, path: readonly st
 /** The ancestor chain for a path, root first and the field itself last. */
 export function getFilterFieldChain<V, O>(index: FilterIndex<V, O>, path: readonly string[]): FilterField<V, O>[] {
     const chain: FilterField<V, O>[] = [];
-    for (let i = 1; i <= path.length; i++) {
+    for (let i = 1; i <= path.length; i += 1) {
         const field = index.byPath.get(joinFilterPath(path.slice(0, i)));
         if (!field) break;
         chain.push(field);

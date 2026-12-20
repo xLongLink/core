@@ -737,7 +737,7 @@ export function applyCascadeSelection<T>(
             selectable.every((child) => next.has(child.value)) &&
             // Never promote a node the consumer said may not be committed. Under
             // `selectable="leaf"` no branch qualifies, hence the `cascade` warning.
-            !!parent &&
+            parent !== undefined &&
             isSelectable(parent);
         if (full) next.add(cursor);
         else next.delete(cursor);

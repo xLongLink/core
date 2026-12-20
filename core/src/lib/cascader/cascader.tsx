@@ -756,7 +756,7 @@ function Cascader<T>({
     const levels = useMemo(() => {
         if (mode === 'tree') return [CASCADER_ROOT_KEY, ...expandedList];
         if (mode === 'columns') return [CASCADER_ROOT_KEY, ...path];
-        return [path.length ? path[path.length - 1] : CASCADER_ROOT_KEY];
+        return [path.length > 0 ? path[path.length - 1] : CASCADER_ROOT_KEY];
     }, [mode, path, expandedList]);
 
     // A SIBLING of the index build, never a step inside it: the build stays pure
@@ -773,7 +773,7 @@ function Cascader<T>({
         prefetch,
         onLoadError,
         // An inline cascader is never "open", but its panel is live.
-        enabled: open || !!inline,
+        enabled: open || Boolean(inline),
         query,
         levels,
         path: searchScope === 'global' ? GLOBAL_SEARCH_PATH : path,
@@ -853,7 +853,7 @@ function Cascader<T>({
 
     /* ------------------------------ derived view ----------------------------- */
 
-    const currentParentValue = path.length ? path[path.length - 1] : null;
+    const currentParentValue = path.length > 0 ? path[path.length - 1] : null;
     const currentParent = currentParentValue ? (index.byValue.get(currentParentValue) ?? null) : null;
 
     const currentLevelKey = currentParentValue ?? CASCADER_ROOT_KEY;
@@ -934,7 +934,7 @@ function Cascader<T>({
         };
         consider(CASCADER_ROOT_KEY);
         for (const value of expanded) consider(value);
-        return keys.size ? keys : undefined;
+        return keys.size > 0 ? keys : undefined;
     }, [mode, index, expanded, needsMoreRow]);
 
     const treeRows = useMemo<CascaderFlatNode<T>[]>(() => {
@@ -1116,7 +1116,7 @@ function Cascader<T>({
     );
 
     const popLevel = useCallback(() => {
-        setPathWithReason((prev) => (prev.length ? prev.slice(0, -1) : prev), 'back');
+        setPathWithReason((prev) => (prev.length > 0 ? prev.slice(0, -1) : prev), 'back');
         setQuery('');
         // Going BACK abandons a held navigation, or an in-flight branch drills in
         // the moment it lands, long after the user moved on.
@@ -1582,7 +1582,7 @@ function Cascader<T>({
                 node,
                 // A node absent from `items` has no chain, so fall back to the node
                 // rather than report an empty path for a change that had one.
-                path: node ? (chain.length ? chain : [node]) : [],
+                path: node ? (chain.length > 0 ? chain : [node]) : [],
                 // `resolveNode`, not `index.byValue`: a selected value missing from
                 // `items` must still come back rather than be dropped.
                 nodes: nextValues.map(resolve),
@@ -1852,8 +1852,8 @@ function Cascader<T>({
             actions: resolvedActions,
             searchScope,
             maxHeight,
-            inline: !!inline,
-            invalid: !!invalid,
+            inline: Boolean(inline),
+            invalid: Boolean(invalid),
             baseId,
             labels,
             virtualized,
@@ -1952,7 +1952,7 @@ function Cascader<T>({
 
     const comboboxValue = useMemo(() => {
         if (multiple) return selectedValues.map(resolveNode);
-        return selectedValues.length ? resolveNode(selectedValues[0]) : null;
+        return selectedValues.length > 0 ? resolveNode(selectedValues[0]) : null;
     }, [multiple, selectedValues, resolveNode]);
 
     return (
@@ -2255,11 +2255,12 @@ function CascaderChip({
     const chain = showPath ? getCascaderPath(index, node.value) : [];
     const segments = collapseCascaderPath(chain, { maxSegments, collapse: 'start' });
 
-    const label = segments.length
-        ? segments
-              .map((segment) => (segment.type === 'node' ? segment.node.label : '…'))
-              .join(` ${labels.pathSeparator} `)
-        : node.label;
+    const label =
+        segments.length > 0
+            ? segments
+                  .map((segment) => (segment.type === 'node' ? segment.node.label : '…'))
+                  .join(` ${labels.pathSeparator} `)
+            : node.label;
 
     return (
         <ComboboxPrimitive.Chip
@@ -2572,7 +2573,7 @@ function CascaderEmpty({
     const { labels, retryLevel, retrySearch } = useCascaderActions();
     const { query, path, searchState } = useCascaderState();
     // The level whose emptiness is on screen; tree always shows the root.
-    const levelKey = path.length ? path[path.length - 1] : CASCADER_ROOT_KEY;
+    const levelKey = path.length > 0 ? path[path.length - 1] : CASCADER_ROOT_KEY;
     const loadState = useCascaderLoadState(levelKey);
     const state = query.trim() ? (searchState ?? loadState) : loadState;
 

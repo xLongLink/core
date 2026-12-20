@@ -569,25 +569,32 @@ function CascaderSubmenuContent({
             const closeKey = isCascaderRtl(event.currentTarget, direction) ? 'ArrowRight' : 'ArrowLeft';
 
             switch (event.key) {
-                case 'ArrowDown':
+                case 'ArrowDown': {
                     return move(index + 1);
-                case 'ArrowUp':
+                }
+                case 'ArrowUp': {
                     // From the popup itself (a pointer open) Up means the LAST entry.
                     return move(index === -1 ? items.length - 1 : index - 1);
-                case 'Home':
+                }
+                case 'Home': {
                     return move(0);
-                case 'End':
+                }
+                case 'End': {
                     return move(items.length - 1);
-                case closeKey:
+                }
+                case closeKey: {
                     event.preventDefault();
                     return closeAndReturn();
-                case 'Tab':
+                }
+                case 'Tab': {
                     // A menu never holds Tab: it closes and focus carries on from its row.
                     close();
                     rowRef.current?.focus();
                     return;
-                default:
+                }
+                default: {
                     break;
+                }
             }
 
             // Typeahead, after the switch so it can never swallow a navigation key.

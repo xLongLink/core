@@ -10,9 +10,9 @@ import type { Ref, RefCallback, DOMAttributes, MouseEvent, AnchorHTMLAttributes,
 type LinkElementProps<Props extends DOMAttributes<HTMLElement>, OtherProps> = Omit<
     Props,
     'href' | 'download' | 'onClick' | 'type' | 'className' | 'style' | 'dangerouslySetInnerHTML'
-> & { onClick?: (...args: Parameters<NonNullable<Props['onClick']>>) => unknown } & {
-    [Key in Exclude<keyof OtherProps, keyof Props | 'href' | 'download' | 'disabled'>]?: never;
-};
+> & { onClick?: (...args: Parameters<NonNullable<Props['onClick']>>) => unknown } & Partial<
+        Record<Exclude<keyof OtherProps, keyof Props | 'href' | 'download' | 'disabled'>, never>
+    >;
 
 type NavigationProps = LinkElementProps<
     AnchorHTMLAttributes<HTMLAnchorElement>,

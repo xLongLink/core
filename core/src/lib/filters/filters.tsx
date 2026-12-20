@@ -722,16 +722,16 @@ export function Filters<V = unknown, O = unknown>({
     useEffect(() => {
         if (process.env.NODE_ENV === 'production') return;
         const issues = findFilterSchemaIssues(fields, (field) => resolveFilterOperators(field, operatorCatalog));
-        if (issues.duplicatePaths.length) {
+        if (issues.duplicatePaths.length > 0) {
             warnFilterOnce(
                 `dup:${issues.duplicatePaths.join(',')}`,
                 `duplicate sibling field ids are ignored after the first: ${issues.duplicatePaths.join(', ')}`
             );
         }
-        if (issues.emptyIds.length) {
+        if (issues.emptyIds.length > 0) {
             warnFilterOnce('empty-id', 'every field needs a non-empty id');
         }
-        if (issues.unknownDefaultOperators.length) {
+        if (issues.unknownDefaultOperators.length > 0) {
             warnFilterOnce(
                 `op:${issues.unknownDefaultOperators.join(',')}`,
                 `defaultOperator names an operator the field does not offer: ${issues.unknownDefaultOperators.join(', ')}`

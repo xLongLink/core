@@ -742,7 +742,7 @@ const CascaderItem = React.memo(function CascaderItem({
                 ? {
                       role: 'treeitem' as const,
                       'aria-level': nodeDepth + 1,
-                      ...(branch ? { 'aria-expanded': !!expanded } : null)
+                      ...(branch ? { 'aria-expanded': Boolean(expanded) } : null)
                   }
                 : branch
                   ? { 'aria-haspopup': 'listbox' as const }
@@ -766,7 +766,7 @@ const CascaderItem = React.memo(function CascaderItem({
 function CascaderItemPath({ node }: { node: CascaderNode }) {
     const { index, labels } = useCascaderActions();
     const ancestors = getCascaderPath(index, node.value).slice(0, -1);
-    if (!ancestors.length) return null;
+    if (ancestors.length === 0) return null;
 
     return (
         <span
@@ -793,10 +793,20 @@ export function getCascaderMoreProps(
     const parent = getCascaderMoreParent(node);
     if (parent == null) {
         const own = loadStates.get(node.value);
-        return { loading: false, error: false, childrenLoading: !!own?.loading, childrenError: !!own?.error };
+        return {
+            loading: false,
+            error: false,
+            childrenLoading: Boolean(own?.loading),
+            childrenError: Boolean(own?.error)
+        };
     }
     const state = loadStates.get(parent);
-    return { loading: !!state?.loading, error: !!state?.error, childrenLoading: false, childrenError: false };
+    return {
+        loading: Boolean(state?.loading),
+        error: Boolean(state?.error),
+        childrenLoading: false,
+        childrenError: false
+    };
 }
 
 export interface CascaderItemsProps {

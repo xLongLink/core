@@ -1,6 +1,6 @@
 import { compile } from '@mdx-js/mdx';
 import { rm } from 'node:fs/promises';
-import { dirname, relative } from 'node:path';
+import path from 'node:path';
 import shiki from '@shikijs/rehype';
 import slug from 'rehype-slug';
 import gfm from 'remark-gfm';
@@ -14,47 +14,53 @@ const highlight = {
     addLanguageClass: true
 };
 
-const mdx: BunPlugin = {
-    name: 'mdx',
-    setup(build) {
-        // Linked Core and the docs must share one React instance.
-        build.onResolve({ filter: /^react(-dom)?(\/.*)?$/ }, ({ path }) => ({
-            path: Bun.resolveSync(path, process.cwd())
-        }));
-        build.onLoad({ filter: /\.mdx?$/ }, async ({ path }) => {
-            const file = await readGuide(path);
-            const code = await compile(file, { remarkPlugins: [gfm], rehypePlugins: [slug, [shiki, highlight]] });
-            return { contents: String(code), loader: 'js', resolveDir: dirname(path) };
-        });
-    }
-};
-
-async function readGuide(path: string) {
-    const file = new VFile({ path, value: await Bun.file(path).text() });
+async function readGuide(source: string): Promise<VFile> {
+    const file = new VFile({ path: source, value: await Bun.file(source).text() });
     matter(file, { strip: true });
     return file;
 }
 
+const mdx: BunPlugin = {
+    name: 'mdx',
+    setup(build) {
+        // Linked Core and the docs must share one React instance.
+        build.onResolve({ filter: /^react(?:-dom)?(?:\/.*)?$/u }, async ({ path: specifier }) => ({
+            path: await Bun.resolve(specifier, process.cwd())
+        }));
+        build.onLoad({ filter: /\.mdx?$/u }, async ({ path: source }) => {
+            const file = await readGuide(source);
+            const code = await compile(file, { remarkPlugins: [gfm], rehypePlugins: [slug, [shiki, highlight]] });
+            return { contents: String(code), loader: 'js', resolveDir: path.dirname(source) };
+        });
+    }
+};
+
+interface Page {
+    url: string;
+    source: string;
+    frontmatter?: VFile['data']['matter'];
+}
+
 /** Use the same routes for React Router and GitHub Pages. */
-function pages() {
+function pages(): Page[] {
     const router = new Bun.FileSystemRouter({ style: 'nextjs', dir: './src', fileExtensions: ['.md', '.mdx', '.jsx'] });
     return Object.entries(router.routes)
         .filter(([url]) => url !== '/')
-        .map(([url, file]) => ({ url, source: relative(process.cwd(), file) }));
+        .map(([url, file]) => ({ url, source: path.relative(process.cwd(), file) }));
 }
 
 /** Read sidebar metadata without bundling guide content into the entry point. */
-export async function routes() {
+async function routes(): Promise<Page[]> {
     return Promise.all(
-        pages().map(async (page) => {
-            if (page.source.endsWith('.jsx')) return page;
-            const file = await readGuide(page.source);
-            return { ...page, frontmatter: file.data.matter };
+        pages().map(async ({ url, source }) => {
+            if (source.endsWith('.jsx')) {
+                return { url, source };
+            }
+            const file = await readGuide(source);
+            return { url, source, frontmatter: file.data.matter };
         })
     );
 }
-
-export default mdx;
 
 if (import.meta.main) {
     const base = '/core/';
@@ -74,3 +80,6 @@ if (import.meta.main) {
     await Bun.write(index, html);
     await Promise.all(pages().map(async ({ url }) => Bun.write(`${dir}${url}/index.html`, html)));
 }
+
+export { routes };
+export default mdx;

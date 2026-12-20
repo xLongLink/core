@@ -75,10 +75,10 @@ it.each([
     [31, 'in 31 seconds'],
     [-60, '1 minute ago'],
     [-3600, '1 hour ago'],
-    [-86400, 'yesterday'],
-    [-172800, '2 days ago'],
-    [-2592000, '1 month ago'],
-    [-31536000, '1 year ago']
+    [-86_400, 'yesterday'],
+    [-172_800, '2 days ago'],
+    [-2_592_000, '1 month ago'],
+    [-31_536_000, '1 year ago']
 ])('retains relative tier boundaries at %s seconds', (seconds, expected) => {
     expect(formatRelativeTimestamp(new Date(1_800_000_000_000 + seconds * 1000), 1_800_000_000_000)).toBe(expected);
 });
@@ -86,7 +86,7 @@ it.each([
 it('copies through the keyboard, announces success, resets feedback, and never submits the surrounding form', async () => {
     // user-event supplies the clipboard boundary; focus, Tab, Enter, and the copy operation remain real.
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    const user = userEvent.setup({ advanceTimers: async (delay) => await vi.advanceTimersByTimeAsync(delay) });
+    const user = userEvent.setup({ advanceTimers: async (delay) => vi.advanceTimersByTimeAsync(delay) });
     const submitted = vi.fn();
     const date = new Date(Date.now() - 120_000);
     const fullOptions: Intl.DateTimeFormatOptions = {
@@ -118,7 +118,7 @@ it('copies through the keyboard, announces success, resets feedback, and never s
                 expect(time?.getAttribute('aria-label')).toBe(
                     new Intl.DateTimeFormat('en', { ...fullOptions, timeZoneName: 'long' }).format(date)
                 );
-                await act(async () => await user.tab());
+                await act(async () => user.tab());
                 expect(document.activeElement).toBe(time);
 
                 expect(document.querySelector('[role="dialog"] button')).not.toBeNull();
@@ -130,12 +130,12 @@ it('copies through the keyboard, announces success, resets feedback, and never s
                 expect(time?.hasAttribute('aria-haspopup')).toBe(false);
                 expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Timestamp details');
                 expect(document.querySelector('[role="tooltip"]')).toBeNull();
-                await act(async () => await user.tab());
+                await act(async () => user.tab());
                 const copyButton = document.querySelector('[role="dialog"] button');
                 expect(document.activeElement).toBe(copyButton);
 
                 const fullDate = document.querySelector('[role="dialog"] dd span')!.textContent;
-                await act(async () => await user.keyboard('{Enter}'));
+                await act(async () => user.keyboard('{Enter}'));
 
                 await expect(navigator.clipboard.readText()).resolves.toBe(fullDate);
                 expect(copyButton?.getAttribute('aria-label')).toBe('Copied');
@@ -148,8 +148,8 @@ it('copies through the keyboard, announces success, resets feedback, and never s
                 expect(copyButton?.getAttribute('aria-label')).toBe(`Copy ${fullDate}`);
                 expect(document.querySelector('[role="status"]')?.textContent).toBe('');
 
-                await act(async () => await user.keyboard('{Escape}'));
-                await act(async () => await vi.advanceTimersByTimeAsync(0));
+                await act(async () => user.keyboard('{Escape}'));
+                await act(async () => vi.advanceTimersByTimeAsync(0));
                 expect(document.querySelector('[role="dialog"]')).toBeNull();
                 expect(document.activeElement).toBe(time);
             }
@@ -168,10 +168,10 @@ it('keeps clipboard rejection silent instead of reporting a false copy success',
 
     try {
         await withMounted(<Timestamp value={new Date().toISOString()} format="relative" />, async () => {
-            await act(async () => await user.tab());
+            await act(async () => user.tab());
             await vi.waitFor(() => expect(document.querySelector('[role="dialog"] button')).not.toBeNull());
-            await act(async () => await user.tab());
-            await act(async () => await user.keyboard('{Enter}'));
+            await act(async () => user.tab());
+            await act(async () => user.keyboard('{Enter}'));
 
             expect(write).toHaveBeenCalledOnce();
             expect(document.querySelector('[role="dialog"] button')?.getAttribute('aria-label')).toMatch(/^Copy /);
@@ -184,7 +184,7 @@ it('keeps clipboard rejection silent instead of reporting a false copy success',
 
 it('keeps hovered timestamp details open while the pointer moves onto its copy action', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    const user = userEvent.setup({ advanceTimers: async (delay) => await vi.advanceTimersByTimeAsync(delay) });
+    const user = userEvent.setup({ advanceTimers: async (delay) => vi.advanceTimersByTimeAsync(delay) });
 
     try {
         await withMounted(<Timestamp value={new Date().toISOString()} format="relative" />, async (output) => {

@@ -192,7 +192,7 @@ export function FieldLayout({
             ref={ref}
             orientation={horizontal ? 'horizontal' : 'vertical'}
             data-disabled={disabled}
-            data-invalid={!!error}
+            data-invalid={Boolean(error)}
         >
             {horizontal ? (
                 <>
