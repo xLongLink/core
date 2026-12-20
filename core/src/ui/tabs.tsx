@@ -1,5 +1,6 @@
 import { Spinner } from '../lib/spinner.js';
-import { Suspense, useCallback, useState, type ComponentProps, type ReactNode } from 'react';
+import { Suspense, useState, type ComponentProps, type ReactNode } from 'react';
+import { controlProps } from '../lib/props.js';
 import { cn } from '../utils.js';
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -37,24 +38,18 @@ export function Tabs({
         items.find((item) => item.value === defaultValue && !item.disabled)?.value ??
         items.find((item) => !item.disabled)?.value;
     const [localValue, setLocalValue] = useState(fallback);
-    const resolve = useCallback(
-        (selection: string | null | undefined) =>
-            items.find((item) => item.value === selection && !item.disabled)?.value ?? fallback,
-        [items, fallback]
-    );
+    const selected = items.find((item) => item.value === (value ?? localValue) && !item.disabled);
     return (
         <TabsRoot
-            {...props}
+            {...controlProps(props)}
             id={id}
             orientation="horizontal"
-            value={value ?? resolve(localValue) ?? null}
+            value={selected?.value ?? fallback ?? null}
             onValueChange={(value) => {
-                if (typeof value !== 'string' || value.length === 0 || value.length > 256) return;
+                if (typeof value !== 'string') return;
                 setLocalValue(value);
                 onValueChange?.(value);
             }}
-            className={undefined}
-            style={undefined}
         >
             <TabsList variant={variant} aria-label={props['aria-label']}>
                 {items.map((item) => (
@@ -91,14 +86,14 @@ function TabsRoot({ className, orientation = 'horizontal', ...props }: TabsPrimi
             data-slot="tabs"
             orientation={orientation}
             data-orientation={orientation}
-            className={cn('group/tabs flex gap-2 data-[orientation=horizontal]:flex-col', className)}
+            className={cn('group/tabs flex min-w-0 max-w-full gap-2 data-[orientation=horizontal]:flex-col', className)}
             {...props}
         />
     );
 }
 
 const tabsListVariants = cva(
-    'group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-8 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none',
+    'group/tabs-list inline-flex w-fit max-w-full items-center overflow-x-auto rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:min-h-8 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none',
     {
         variants: { variant: { default: 'bg-muted', line: 'gap-1 bg-transparent' } },
         defaultVariants: { variant: 'default' }

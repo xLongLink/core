@@ -435,12 +435,10 @@ it('keeps the first duplicate combobox option authoritative and refreshes labels
             (option) => option.textContent === 'Design'
         );
 
-        expect(designOptions.length).toBeGreaterThan(0);
-        for (const design of designOptions) {
-            expect(design.getAttribute('aria-disabled')).toBe('true');
-            await act(async () => user.click(design));
-            expect(new FormData(form).getAll('teams')).toStrictEqual(['design', 'retired']);
-        }
+        expect(designOptions).toHaveLength(1);
+        expect(designOptions[0].getAttribute('aria-disabled')).toBe('true');
+        await act(async () => user.click(designOptions[0]));
+        expect(new FormData(form).getAll('teams')).toStrictEqual(['design', 'retired']);
         await act(async () => user.keyboard('{Escape}'));
         await act(async () => user.click(refresh));
         await vi.waitFor(() =>

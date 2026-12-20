@@ -39,7 +39,7 @@ function ComboboxControl({
             {(attributes) => (
                 <ComboboxRoot<string, boolean>
                     {...control}
-                    items={options.map((option) => option.value)}
+                    items={Array.from(optionsByValue.keys())}
                     itemToStringLabel={(value) => optionsByValue.get(value)?.label ?? value}
                 >
                     {props.multiple ? (

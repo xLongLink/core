@@ -24,7 +24,7 @@ React components, drawing tools, and brand assets for LongLink applications and 
 
 ## Getting started
 
-Install Core in a React 18 or 19 project:
+Install Core in a React 19 project:
 
 ```sh
 bun add @xlonglink/core

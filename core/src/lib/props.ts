@@ -1,4 +1,4 @@
-import type { ComponentProps, ElementType, ReactNode } from 'react';
+import { createElement, type ComponentProps, type ComponentType, type ElementType, type ReactNode } from 'react';
 
 type StylingProp =
     | 'className'
@@ -17,12 +17,20 @@ export type PublicProps<Props> = Props extends unknown ? Omit<Props, StylingProp
 
 /** JavaScript callers can pass properties that TypeScript excludes. */
 export function controlProps<Props extends object>(props: Props): Props {
-    if (!('className' in props || 'style' in props || 'dangerouslySetInnerHTML' in props)) return props;
-    const clean = { ...props };
-    for (const key of ['className', 'style', 'dangerouslySetInnerHTML'] as const) {
+    let clean = props;
+    for (const key of Object.keys(props)) {
+        if (!/^(?:classNames?|styles?|components|render|dangerouslySetInnerHTML)$|(?:ClassNames?|Styles?)$/.test(key))
+            continue;
+        if (clean === props) clean = { ...props };
         Reflect.deleteProperty(clean, key);
     }
     return clean;
+}
+
+export function publicComponent<Props extends object>(Component: ComponentType<Props>) {
+    return function PublicControl(props: Props) {
+        return createElement(Component, controlProps(props));
+    };
 }
 
 export type PublicComponent<Component extends ElementType> = (

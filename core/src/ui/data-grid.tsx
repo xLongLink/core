@@ -2,7 +2,7 @@ import { Input } from './input.js';
 import { Frame } from './frame.js';
 import { Stack } from './stack.js';
 import { useMemo, useState, type ReactNode } from 'react';
-import type { PublicComponent, PublicProps } from '../lib/props.js';
+import { controlProps, publicComponent, type PublicComponent, type PublicProps } from '../lib/props.js';
 import * as dataGrid from '../lib/data-grid/data-grid.js';
 import * as gridTable from '../lib/data-grid/data-grid-table.js';
 import * as gridScroll from '../lib/data-grid/data-grid-scroll-area.js';
@@ -56,7 +56,7 @@ export function DataGrid<Features extends TableFeatures, Data extends object>(pr
     }
     if (!props.table) throw new Error('DataGrid requires data or table.');
     return (
-        <dataGrid.DataGrid {...props} className={undefined} tableClassNames={undefined}>
+        <dataGrid.DataGrid {...controlProps(props)}>
             {props.children === undefined ? <GridBody /> : props.children}
         </dataGrid.DataGrid>
     );
@@ -87,6 +87,7 @@ function RowsGrid<Data extends object>({
     isLoading,
     emptyMessage
 }: RowsProps<Data>) {
+    const [initialPageSize] = useState(pageSize);
     const [selection, setSelection] = useState<RowSelectionState>({});
     const [search, setSearch] = useState('');
     const definitions = useMemo(() => {
@@ -171,7 +172,7 @@ function RowsGrid<Data extends object>({
         getColumnCanGlobalFilter: () => true,
         enableRowSelection: Boolean(selectable),
         enableMultiRowSelection: selectable !== 'single',
-        initialState: { pagination: { pageIndex: 0, pageSize } },
+        initialState: { pagination: { pageIndex: 0, pageSize: initialPageSize } },
         state: { rowSelection: selection, globalFilter: searchable ? search.trim() : '' },
         onRowSelectionChange: (update) => {
             const next = typeof update === 'function' ? update(selection) : update;
@@ -200,21 +201,29 @@ function RowsGrid<Data extends object>({
                 emptyMessage={emptyMessage}
                 tableLayout={{ width: columns?.some((field) => field.width !== undefined) ? 'fixed' : 'auto' }}
             >
-                <GridBody pageSize={pageSize} />
+                <GridBody pageSize={initialPageSize} />
             </dataGrid.DataGrid>
         </Stack>
     );
 }
 
-export const DataGridContainer: PublicComponent<typeof dataGrid.DataGridContainer> = dataGrid.DataGridContainer;
+export const DataGridContainer: PublicComponent<typeof dataGrid.DataGridContainer> = publicComponent(
+    dataGrid.DataGridContainer
+);
 export { DataGridTable, DataGridTableRowSelect } from '../lib/data-grid/data-grid-table.js';
-export const DataGridTableRowSelectAll: PublicComponent<typeof gridTable.DataGridTableRowSelectAll> =
-    gridTable.DataGridTableRowSelectAll;
+export const DataGridTableRowSelectAll: PublicComponent<typeof gridTable.DataGridTableRowSelectAll> = publicComponent(
+    gridTable.DataGridTableRowSelectAll
+);
 
-export const DataGridColumnHeader: <Data extends object, Value>(
+export function DataGridColumnHeader<Data extends object, Value>(
     props: PublicProps<Parameters<typeof gridHeader.DataGridColumnHeader<Data, Value>>[0]>
-) => ReturnType<typeof gridHeader.DataGridColumnHeader> = gridHeader.DataGridColumnHeader;
+) {
+    return <gridHeader.DataGridColumnHeader {...controlProps(props)} />;
+}
 
-export const DataGridPagination: PublicComponent<typeof gridPagination.DataGridPagination> =
-    gridPagination.DataGridPagination;
-export const DataGridScrollArea: PublicComponent<typeof gridScroll.DataGridScrollArea> = gridScroll.DataGridScrollArea;
+export const DataGridPagination: PublicComponent<typeof gridPagination.DataGridPagination> = publicComponent(
+    gridPagination.DataGridPagination
+);
+export const DataGridScrollArea: PublicComponent<typeof gridScroll.DataGridScrollArea> = publicComponent(
+    gridScroll.DataGridScrollArea
+);

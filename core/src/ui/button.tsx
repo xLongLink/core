@@ -1,4 +1,4 @@
-import type { PublicProps } from '../lib/props.js';
+import { controlProps, type PublicProps } from '../lib/props.js';
 import type { ComponentProps } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Button as NativeButton } from '../lib/native-button.js';
@@ -19,13 +19,12 @@ export function Button({ children, onClick, ...props }: ButtonProps) {
 
     return (
         <NativeButton
-            {...props}
+            {...controlProps(props)}
             onClick={activate}
             disabled={isPending || submitting || props.disabled}
             focusableWhenDisabled={isPending || props.focusableWhenDisabled}
             aria-busy={isPending || props['aria-busy']}
             className="relative"
-            style={undefined}
         >
             <span className={isPending ? 'inline-flex items-center gap-[inherit] opacity-0' : 'contents'}>
                 {children}

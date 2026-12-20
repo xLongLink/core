@@ -133,6 +133,7 @@ export function Example() {
 | Prop | Type | Default |
 | --- | --- | --- |
 | `value` | `string` | - |
+| `aria-label` | `string` | `"Navigation"` |
 | `onValueChange` | `(value: string) => void` | - |
 | `sections` | `readonly MenuSection[]` | - |
 | `gap` | `number` | `3` |
@@ -141,6 +142,7 @@ export function Example() {
 | `sections[].title` | `string` | - |
 | `item.content` | `ReactNode` | - |
 | `item.icon` | `IconName` | - |
+| `item.id` | `string` | Unique slug derived from the label |
 | `item.label` | `string` | - |
 | `subsection.items` | `readonly MenuItem[]` | - |
 | `subsection.icon` | `IconName` | - |

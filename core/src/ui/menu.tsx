@@ -20,7 +20,7 @@ type MenuItem = {
     content?: ReactNode;
     /** Optional Lucide icon name displayed beside the label. */
     icon?: IconName;
-    /** Navigation label; its lowercase, hyphenated form identifies the item's URL fragment. */
+    id?: string;
     label: string;
 };
 
@@ -28,23 +28,45 @@ type MenuEntry =
     (MenuItem & { kind: 'item' }) | { kind: 'subsection'; label: string; icon?: IconName; items: readonly MenuItem[] };
 
 /** Derives each item's navigation fragment from its label. */
-function menuItemId(item: MenuItem): string {
-    return item.label
-        .toLowerCase()
-        .trim()
-        .replaceAll(/[^a-z0-9]+/g, '-')
-        .replaceAll(/^-|-$/g, '');
+function menuItemIds(items: MenuItem[]) {
+    const used = new Set<string>();
+    for (const { id } of items) {
+        if (id === undefined) continue;
+        if (!id.trim() || used.has(id)) throw new Error('Menu item IDs must be unique and nonempty.');
+        used.add(id);
+    }
+    const ids = new Map<MenuItem, string>();
+    for (const item of items) {
+        if (item.id) {
+            ids.set(item, item.id);
+            continue;
+        }
+        const base =
+            item.label
+                .toLowerCase()
+                .trim()
+                .replaceAll(/[^a-z0-9]+/g, '-')
+                .replaceAll(/^-|-$/g, '') || 'item';
+        let id = base;
+        let suffix = 2;
+        while (used.has(id)) id = `${base}-${suffix++}`;
+        used.add(id);
+        ids.set(item, id);
+    }
+    return ids;
 }
 
 /** Renders section navigation beside content, or above it at View widths of 768px and below. */
 export function Menu({
     sections,
+    'aria-label': label = 'Navigation',
     value,
     onValueChange,
     gap
 }: {
     /** Sections defining navigation and selected content. */
     sections: readonly MenuSection[];
+    'aria-label'?: string;
     gap?: number;
     value?: string;
     onValueChange?: (value: string) => void;
@@ -57,11 +79,12 @@ export function Menu({
     );
 
     // Preserve first-item fallback when no item matches the current fragment.
-    const activeItem = items.find((item) => menuItemId(item) === (value ?? selected)) ?? items[0];
+    const ids = menuItemIds(items);
+    const activeItem = items.find((item) => ids.get(item) === (value ?? selected)) ?? items[0];
 
     /** Renders direct and nested items with the same navigation and selection behavior. */
     function renderItem(item: MenuItem) {
-        const id = menuItemId(item);
+        const id = ids.get(item)!;
 
         // Preserve normal link semantics while routing ordinary clicks through the selection callback.
         return (
@@ -100,10 +123,7 @@ export function Menu({
             className="grid min-w-0 grid-cols-[260px_minmax(0,1fr)] items-start gap-3 max-[768px]:grid-cols-[minmax(0,1fr)]"
             style={{ gap: spacing(gap) }}
         >
-            <nav
-                className="box-border min-w-0 bg-inherit ps-2 pe-6 pb-2 font-sans max-[768px]:pe-2"
-                aria-label="Settings navigation"
-            >
+            <nav className="box-border min-w-0 bg-inherit ps-2 pe-6 pb-2 font-sans max-[768px]:pe-2" aria-label={label}>
                 {sections.map(({ entries, title, isHeaderHidden }) => (
                     <div role="group" aria-label={title} className="-mx-2 pb-1" key={title}>
                         <div

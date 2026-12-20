@@ -4,6 +4,38 @@ import userEvent from '@testing-library/user-event';
 import { Menu } from '../src/ui/menu';
 import { act, useEffect, useState, type SubmitEvent } from 'react';
 
+it('selects distinct panels for colliding labels and preserves explicit IDs', async () => {
+    const select = vi.fn();
+    const user = userEvent.setup();
+    const menu = (
+        <Menu
+            onValueChange={select}
+            sections={[
+                {
+                    title: 'Orders',
+                    entries: [
+                        { kind: 'item', label: 'Order details', content: 'Summary' },
+                        { kind: 'item', label: 'Order-details', content: 'Details' },
+                        { kind: 'item', label: '詳細', content: 'Translation' },
+                        { kind: 'item', label: 'Archived', id: 'order-details-2', content: 'Archive' }
+                    ]
+                }
+            ]}
+        />
+    );
+
+    await withMounted(menu, async (output) => {
+        const links = output.querySelectorAll('a');
+        await act(async () => user.click(links[1]));
+        expect(output.textContent).toContain('Details');
+        await act(async () => user.click(links[2]));
+        expect(output.textContent).toContain('Translation');
+        await act(async () => user.click(links[3]));
+        expect(select).toHaveBeenLastCalledWith('order-details-2');
+        expect(output.textContent).toContain('Archive');
+    });
+});
+
 it('mounts only selected content and responds to both user selection and an external fragment change', async () => {
     const loaded: string[] = [];
     const unloaded: string[] = [];

@@ -1,4 +1,4 @@
-import { controlProps, type PublicComponent, type PublicProps } from '../lib/props.js';
+import { controlProps, publicComponent, type PublicComponent, type PublicProps } from '../lib/props.js';
 import { useEffect } from 'react';
 import type { RefAttributes } from 'react';
 import * as mapcn from '../lib/maps/renderer.js';
@@ -6,8 +6,8 @@ import { Empty } from './empty.js';
 import { Button } from './button.js';
 import { ErrorBoundary, useErrorBoundary } from 'react-error-boundary';
 
-export const MapGeoJSON: PublicComponent<typeof mapcn.MapGeoJSON> = mapcn.MapGeoJSON;
-export const MapControls: PublicComponent<typeof mapcn.MapControls> = mapcn.MapControls;
+export const MapGeoJSON: PublicComponent<typeof mapcn.MapGeoJSON> = publicComponent(mapcn.MapGeoJSON);
+export const MapControls: PublicComponent<typeof mapcn.MapControls> = publicComponent(mapcn.MapControls);
 
 function MapStatus() {
     const { map, isLoaded } = mapcn.useMap();

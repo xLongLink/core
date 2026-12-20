@@ -289,7 +289,7 @@ files = ["src/lib/cascader/**/*","src/lib/code-block/**/*","src/lib/data-grid/**
 "no-console" = ["error", { allow = ["warn", "error"] }]
 no-restricted-imports = ["error", { patterns = ["**/ui/**"] }]
 
-# The callback is also used outside effects and Core supports React 18.
+# The callback is also used outside effects.
 [[lint.overrides]]
 files = ["src/ui/scrollspy.tsx"]
 
