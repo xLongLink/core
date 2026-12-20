@@ -129,6 +129,5 @@ export {
     SidebarSeparator,
     SidebarTrigger
 } from './sidebar.js';
-export { Scrollspy } from './scrollspy.js';
 export { Toggle } from './toggle.js';
 export { Toaster } from './toaster.js';
