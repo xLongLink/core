@@ -1,1 +1,11 @@
-{ "compilerOptions": { "jsx": "react-jsx" } }
+{
+    "compilerOptions": {
+        "target": "ESNext",
+        "module": "Preserve",
+        "types": ["bun"],
+        "strict": true,
+        "skipLibCheck": true,
+        "jsx": "react-jsx"
+    },
+    "include": ["*.ts"]
+}
