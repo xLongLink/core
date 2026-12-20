@@ -1,0 +1,31 @@
+---
+title: Documentation
+section: Layouts
+icon: book
+order: 10
+---
+
+Use `Documentation` for guides and reference pages. Pass the current path and the pages in reading order.
+
+```tsx
+import '@xlonglink/core/styles.css';
+import { Documentation } from '@xlonglink/core/layouts';
+
+const pages = [
+  { title: 'Setup', url: '/setup', section: 'Guide' },
+  { title: 'Orders', url: '/orders', section: 'Guide' }
+];
+
+export default function Setup() {
+  return (
+    <Documentation navigation={pages} currentPath="/setup">
+      <h1>Setup</h1>
+      <p>Choose a workspace to view your orders.</p>
+    </Documentation>
+  );
+}
+```
+
+Pass your router's link component to `link`. Use `renderHeader` to place the navigation controls in your own header.
+
+See [React setup](/docs) and [navigation](/docs/navigation) for routing and page metadata.

@@ -1,0 +1,47 @@
+---
+title: Dashboard
+section: Layouts
+icon: panels-top-left
+order: 9
+---
+
+Use `Dashboard` for application pages. It keeps the toolbar visible and opens the sidebar in a drawer on small screens.
+
+```tsx
+import '@xlonglink/core/styles.css';
+import { Dashboard } from '@xlonglink/core/layouts';
+import { Heading, SidebarMenu, SidebarMenuButton, SidebarMenuItem, Stack } from '@xlonglink/core/ui';
+import { Package } from 'lucide-react';
+
+export default function Orders() {
+  return (
+    <Dashboard
+      breadcrumb="Orders"
+      navigation={
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              render={<a href="/orders" />}
+              aria-current="page"
+              tooltip="Orders"
+              isActive
+            >
+              <Package aria-hidden />
+              <span>Orders</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      }
+    >
+      <Stack padding={4}>
+        <Heading level={1}>Orders</Heading>
+      </Stack>
+    </Dashboard>
+  );
+}
+```
+
+Pass a workspace switcher to `sidebarHeader` and a profile menu to `sidebarFooter`.
+Use `actions` for toolbar buttons. Omit all three sidebar props for a standalone page.
+
+Use `useSidebar` from `@xlonglink/core/hooks` inside a navigation component to close the mobile drawer after client-side navigation.

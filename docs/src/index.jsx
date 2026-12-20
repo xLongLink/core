@@ -1,11 +1,12 @@
-import { DocsLayout, GuideCard, GuideCards, Hero, InstallCommand, Landing } from '@xlonglink/core/docs';
+import { GuideCard, GuideCards, Hero, InstallCommand, Landing } from '@xlonglink/core/docs';
 import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
+import { Documentation } from '@xlonglink/core/layouts';
 import { amber } from '@xlonglink/core/brand';
 import { paper } from '@xlonglink/core/ink';
 
 export default function LandingPage(layout) {
     return (
-        <DocsLayout {...layout}>
+        <Documentation {...layout}>
             <div aria-hidden className="landing-glow" />
             {/* Adapted from xLongLink/vitetheme's Contours.vue (Apache-2.0). */}
             <svg className="landing-contours" viewBox="0 0 1536 900" preserveAspectRatio="none" aria-hidden fill="none">
@@ -124,6 +125,6 @@ export default function LandingPage(layout) {
                     </GuideCard>
                 </GuideCards>
             </Landing>
-        </DocsLayout>
+        </Documentation>
     );
 }

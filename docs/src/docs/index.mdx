@@ -95,10 +95,10 @@ import {
 } from 'react-router';
 import {
   CodeBlock,
-  DocsLayout,
   DocsTable
 } from '@xlonglink/core/docs';
-import '@xlonglink/core/docs/styles.css';
+import { Documentation } from '@xlonglink/core/layouts';
+import '@xlonglink/core/styles.css';
 import Introduction from './introduction.md';
 import Examples from './examples.mdx';
 import Reference from './reference.jsx';
@@ -113,13 +113,13 @@ const navigation = [
 function Layout() {
   const { pathname } = useLocation();
   return (
-    <DocsLayout
+    <Documentation
       navigation={navigation}
       currentPath={pathname}
       link={Link}
     >
       <Outlet />
-    </DocsLayout>
+    </Documentation>
   );
 }
 
@@ -148,7 +148,7 @@ export default function App() {
 
 ## Theme
 
-[Theme variables](/getting-started#customize-the-theme) · `DocsLayout` props: `actions`, `renderHeader`
+[Theme variables](/getting-started#customize-the-theme) · `Documentation` props: `actions`, `renderHeader`
 
 ## Static hosting
 

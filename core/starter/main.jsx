@@ -1,6 +1,7 @@
-import '@xlonglink/core/docs/styles.css';
+import '@xlonglink/core/styles.css';
 import { BrowserRouter, Link, useLocation } from 'react-router';
-import { CodeBlock, DocsLayout, DocsTable } from '@xlonglink/core/docs';
+import { CodeBlock, DocsTable } from '@xlonglink/core/docs';
+import { Documentation } from '@xlonglink/core/layouts';
 import { createRoot } from 'react-dom/client';
 import pages from './build' with { type: 'macro' };
 import { useEffect } from 'react';
@@ -67,9 +68,9 @@ function App() {
     }, [path, hash]);
 
     return (
-        <DocsLayout navigation={navigation} currentPath={path} link={Link}>
+        <Documentation navigation={navigation} currentPath={path} link={Link}>
             {page?.element ?? <h1>Page not found</h1>}
-        </DocsLayout>
+        </Documentation>
     );
 }
 

@@ -96,6 +96,7 @@ import { Diagram } from './diagram.js';
 
 // # Pages
 export const sidebarIcons = {
+    'arrow-left': ArrowLeft,
     badge: Badge,
     bell: Bell,
     'between-horizontal-start': BetweenHorizontalStart,

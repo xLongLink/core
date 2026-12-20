@@ -3,7 +3,7 @@ import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
 import { Grid2X2 } from 'lucide-react';
 import { Link } from 'react-router';
 
-export const frontmatter = { title: 'Layout', section: 'Views', icon: Grid2X2, order: 3, group: 'Layouts' };
+export const frontmatter = { title: 'Layout', section: 'Views', icon: Grid2X2, order: 3, group: 'Layout components' };
 
 /** Show the current view's child pages. */
 export default function Cards() {

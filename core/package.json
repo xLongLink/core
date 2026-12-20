@@ -37,6 +37,7 @@
         "./ui/tailwind.css": "./src/ui/tailwind.css",
         "./ui/*": "./dist/ui/*.js",
         "./docs": "./dist/docs/index.js",
+        "./layouts": "./dist/layouts/index.js",
         "./styles.css": "./src/ui/styles.css",
         "./docs/styles.css": "./src/docs/styles.css",
         "./brand/styles.css": "./src/brand/styles.css"

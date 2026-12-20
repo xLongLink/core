@@ -1,10 +1,10 @@
 import './style.css';
 import { BrowserRouter, Link, useLocation } from 'react-router';
 import { Button, Icon } from '@xlonglink/core/ui';
-import { CodeBlock, DocsLayout, DocsTable } from '@xlonglink/core/docs';
+import { CodeBlock, DocsTable } from '@xlonglink/core/docs';
 import { Suspense, lazy, useEffect } from 'react';
 import { ThemeProvider, useTheme } from 'next-themes';
-import { ArrowLeft } from 'lucide-react';
+import { Documentation } from '@xlonglink/core/layouts';
 import LandingPage from './src/index';
 import { Logo } from '@xlonglink/core/brand';
 import { createRoot } from 'react-dom/client';
@@ -44,7 +44,7 @@ for (const [section, items] of Object.entries(sections)) {
     const view = views.find(({ group }) => group === section);
     if (view) {
         sidebars.set(section, [
-            { url: view.url, title: `Back to ${view.title}`, icon: ArrowLeft },
+            { url: view.url, title: `Back to ${view.title}`, icon: 'arrow-left' },
             ...items.map((item) => ({ ...item, section: view.title, sectionIcon: view.icon }))
         ]);
     } else {
@@ -104,7 +104,7 @@ function App() {
     const page = pages.find(({ url }) => url === pathname);
     const content = page && <page.Content components={components} />;
     return (
-        <DocsLayout
+        <Documentation
             {...layout}
             navigation={sidebars.get(page?.section) ?? navigation}
             currentPath={pathname}
@@ -117,7 +117,7 @@ function App() {
                     {page?.source.endsWith('.jsx') ? <div className="docs-view">{content}</div> : content}
                 </ScrollToSection>
             </Suspense>
-        </DocsLayout>
+        </Documentation>
     );
 }
 
