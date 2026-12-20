@@ -41,6 +41,21 @@ React applications import `@xlonglink/core/styles.css` once and components from
 `@xlonglink/core`. Solution Views receive components and hooks from the host.
 Keep each View in one `.jsx` file without imports, CSS, or build setup.
 
+Write each page or View so a reader can see what it renders and how it behaves
+by reading that file.
+
+- Keep page-specific JSX and event handlers close to where they are used.
+- Prefer Core components and their layout props over custom CSS or utility classes.
+- Allow repeated JSX when it makes each page easier to follow.
+- Extract shared behavior when it simplifies complex logic or keeps a rule consistent.
+- Avoid registries, indirect lookups, and build transforms that hide how a page is assembled.
+
+In a React Router application, wrap a non-interactive Core `Card` in the
+router's `Link`. Keep the destination, illustration, and title together in
+the page JSX. The router handles navigation and Core handles the card's appearance.
+
+In a Solution View, compose host-provided components and hooks directly:
+
 ```jsx
 function Counter() {
   const [count, setCount] = useState(0);
