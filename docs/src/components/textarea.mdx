@@ -15,9 +15,27 @@ export const sketch = (
   </>
 );
 
+import { Field, Textarea } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Field
+      name="notes"
+      label="Notes"
+      description="Instructions for fulfilling this order."
+    >
+      <Textarea rows={4} placeholder="Add order notes" />
+    </Field>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Field, Textarea } from '@xlonglink/core';
 
 export function Example() {

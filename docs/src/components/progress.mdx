@@ -15,9 +15,31 @@ export const sketch = (
   </>
 );
 
+import { Box, Progress } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Box width="100%" maxWidth="24rem">
+      <Progress
+        value={60}
+        label="Uploading files"
+        valueText={
+          <span>
+            <strong>60</strong> / 100 files
+          </span>
+        }
+      />
+    </Box>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Box, Progress } from '@xlonglink/core';
 
 export function Example() {

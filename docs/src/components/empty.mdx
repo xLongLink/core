@@ -15,9 +15,30 @@ export const sketch = (
   </>
 );
 
+import { Button, Empty } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Empty
+      icon="folder-code"
+      title="No Projects Yet"
+      description="Create or import your first project."
+    >
+      <Button type="button">Create Project</Button>
+      <Button type="button" variant="outline">
+        Import Project
+      </Button>
+    </Empty>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Button, Empty } from '@xlonglink/core';
 
 export function Example() {

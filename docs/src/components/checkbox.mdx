@@ -15,9 +15,30 @@ export const sketch = (
   </>
 );
 
+import { useState } from 'react';
+import { Checkbox, Field } from '@xlonglink/core';
+
+export function Example() {
+  const [approved, setApproved] = useState(true);
+
+  return (
+    <Field
+      name="approved"
+      label="Approved"
+      description="Mark this order as ready for fulfillment."
+    >
+      <Checkbox value={approved} onChange={setApproved} />
+    </Field>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { useState } from 'react';
 import { Checkbox, Field } from '@xlonglink/core';
 

@@ -15,9 +15,43 @@ export const sketch = (
   </>
 );
 
+import { Button, Field, Form, Input, Stack, Text } from '@xlonglink/core';
+import { useForm } from 'react-hook-form';
+
+export function Example({ onSave = () => {} } = {}) {
+  const form = useForm({
+    defaultValues: { name: 'New order' }
+  });
+
+  return (
+    <Form form={form} onSubmit={form.handleSubmit(onSave)}>
+      <Stack gap={4}>
+        <Field
+          name="name"
+          label="Name"
+          description="The order name."
+        >
+          <Input />
+        </Field>
+        <Button type="submit">Save</Button>
+        {form.formState.isSubmitSuccessful && (
+          <Text role="status">Name saved.</Text>
+        )}
+        {form.formState.errors.root?.message && (
+          <p role="alert">{form.formState.errors.root.message}</p>
+        )}
+      </Stack>
+    </Form>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Button, Field, Form, Input, Stack, Text } from '@xlonglink/core';
 import { useForm } from 'react-hook-form';
 

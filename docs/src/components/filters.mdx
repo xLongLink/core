@@ -15,9 +15,19 @@ export const sketch = (
   </>
 );
 
+import { Filters } from '@xlonglink/core';
+
+export function Example() {
+  return <Filters fields={[{ id: 'city', label: 'City' }]} />;
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Filters } from '@xlonglink/core';
 
 export function Example() {

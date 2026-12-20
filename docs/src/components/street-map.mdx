@@ -15,9 +15,27 @@ export const sketch = (
   </>
 );
 
+import { Box, StreetMap } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Box width="100%" height={320}>
+      <StreetMap
+        center={[8.23, 46.8]}
+        zoom={5.8}
+        aria-label="Swiss service network"
+      />
+    </Box>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Box, StreetMap } from '@xlonglink/core';
 
 export function Example() {

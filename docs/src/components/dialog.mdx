@@ -15,9 +15,43 @@ export const sketch = (
   </>
 );
 
+import { useState } from 'react';
+import { Button, Dialog, Field, Input } from '@xlonglink/core';
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={setOpen}
+      title="Order details"
+      description="Review this order before continuing."
+      trigger={<Button variant="outline">Open dialog</Button>}
+      footer={
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setOpen(false)}
+        >
+          Done
+        </Button>
+      }
+    >
+      <Field name="reference" label="Reference">
+        <Input defaultValue="PO-871" />
+      </Field>
+    </Dialog>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { useState } from 'react';
 import { Button, Dialog, Field, Input } from '@xlonglink/core';
 

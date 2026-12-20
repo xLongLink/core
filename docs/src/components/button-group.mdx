@@ -15,9 +15,50 @@ export const sketch = (
   </>
 );
 
+import {
+  Button,
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+  Icon,
+  Stack
+} from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Stack
+      direction="horizontal"
+      gap={4}
+      align="center"
+      wrap="wrap"
+    >
+      <ButtonGroup aria-label="Actions">
+        <ButtonGroupText>Changes</ButtonGroupText>
+        <Button variant="outline">Save</Button>
+        <ButtonGroupSeparator />
+        <Button variant="outline">Cancel</Button>
+        <Button size="icon" aria-label="Add" variant="outline">
+          <Icon icon="plus" size="md" />
+        </Button>
+      </ButtonGroup>
+      <ButtonGroup
+        aria-label="Vertical actions"
+        orientation="vertical"
+      >
+        <Button variant="outline">Edit</Button>
+        <Button variant="outline">Duplicate</Button>
+      </ButtonGroup>
+    </Stack>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import {
   Button,
   ButtonGroup,

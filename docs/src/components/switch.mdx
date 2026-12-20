@@ -15,9 +15,30 @@ export const sketch = (
   </>
 );
 
+import { useState } from 'react';
+import { Field, Switch } from '@xlonglink/core';
+
+export function Example() {
+  const [checked, setChecked] = useState(true);
+
+  return (
+    <Field
+      name="notifications"
+      label="Email notifications"
+      description="Receive an email when an order changes."
+    >
+      <Switch value={checked} onChange={setChecked} />
+    </Field>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { useState } from 'react';
 import { Field, Switch } from '@xlonglink/core';
 

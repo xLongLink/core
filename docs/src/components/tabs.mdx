@@ -15,9 +15,36 @@ export const sketch = (
   </>
 );
 
+import { Tabs, Text } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Tabs
+      id="section"
+      defaultValue="overview"
+      items={[
+        {
+          value: 'overview',
+          label: 'Overview',
+          content: <Text>Overview content</Text>
+        },
+        {
+          value: 'activity',
+          label: 'Activity',
+          content: <Text>Activity content</Text>
+        }
+      ]}
+    />
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Tabs, Text } from '@xlonglink/core';
 
 export function Example() {

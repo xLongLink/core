@@ -15,9 +15,35 @@ export const sketch = (
   </>
 );
 
+import { Box, Grid, GridItem, Text } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Box width={320} maxWidth="100%">
+      <Grid columns={2} gap={3}>
+        <Box background="outline" padding={3} center>
+          <Text>First column</Text>
+        </Box>
+        <Box background="outline" padding={3} center>
+          <Text>Second column</Text>
+        </Box>
+        <GridItem columns="full">
+          <Box background="outline" padding={3} center>
+            <Text>Full-width content</Text>
+          </Box>
+        </GridItem>
+      </Grid>
+    </Box>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Box, Grid, GridItem, Text } from '@xlonglink/core';
 
 export function Example() {

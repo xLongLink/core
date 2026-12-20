@@ -15,9 +15,38 @@ export const sketch = (
   </>
 );
 
+import { Box, Sankey } from '@xlonglink/core';
+
+export function Example() {
+  const nodes = [
+    { name: 'Revenue' },
+    { name: 'Costs' },
+    { name: 'Profit' }
+  ];
+  const links = [
+    { source: 0, target: 1, value: 60 },
+    { source: 0, target: 2, value: 40 }
+  ];
+
+  return (
+    <Box height={280}>
+      <Sankey
+        nodes={nodes}
+        links={links}
+        tooltip
+        aria-label="Revenue allocation"
+      />
+    </Box>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Box, Sankey } from '@xlonglink/core';
 
 export function Example() {

@@ -15,9 +15,34 @@ export const sketch = (
   </>
 );
 
+import { DataGrid } from '@xlonglink/core';
+
+export const files = Array.from({ length: 32 }, (_, index) => ({
+  id: index + 1,
+  name: `Document ${index + 1}`,
+  type: index % 2 === 0 ? 'PDF' : 'CSV'
+}));
+
+export const Example = function Files() {
+  return (
+    <DataGrid
+      data={files}
+      columns={[{ key: 'name', label: 'File' }, { key: 'type' }]}
+      searchable
+      sortable
+      selectable
+      pageSize={5}
+    />
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { DataGrid } from '@xlonglink/core';
 
 export const files = Array.from({ length: 32 }, (_, index) => ({

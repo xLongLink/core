@@ -15,9 +15,33 @@ export const sketch = (
   </>
 );
 
+import { Field, Select } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Field
+      name="status"
+      label="Status"
+      description="Choose the current order status."
+    >
+      <Select
+        defaultValue="open"
+        options={[
+          { value: 'open', label: 'Open' },
+          { value: 'closed', label: 'Closed' }
+        ]}
+      />
+    </Field>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Field, Select } from '@xlonglink/core';
 
 export function Example() {

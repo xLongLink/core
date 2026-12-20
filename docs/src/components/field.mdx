@@ -15,9 +15,42 @@ export const sketch = (
   </>
 );
 
+import { Button, Field, Form, Stack, Text } from '@xlonglink/core';
+import { useForm } from 'react-hook-form';
+
+export const Example = function Quantity({ onSave = () => {} } = {}) {
+  const form = useForm({ defaultValues: { quantity: 1 } });
+
+  return (
+    <Form form={form} onSubmit={form.handleSubmit(onSave)}>
+      <Stack gap={3}>
+        <Field name="quantity" label="Quantity">
+          {({ value, onChange, ...control }) => (
+            <Button
+              {...control}
+              type="button"
+              onClick={() => onChange(value + 1)}
+            >
+              Add one ({value})
+            </Button>
+          )}
+        </Field>
+        <Button type="submit">Save</Button>
+        {form.formState.isSubmitSuccessful && (
+          <Text role="status">Quantity saved.</Text>
+        )}
+      </Stack>
+    </Form>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Button, Field, Form, Stack, Text } from '@xlonglink/core';
 import { useForm } from 'react-hook-form';
 

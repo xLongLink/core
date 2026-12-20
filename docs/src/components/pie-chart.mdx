@@ -15,9 +15,42 @@ export const sketch = (
   </>
 );
 
+import { Box, Card, ChartLegend, PieChart } from '@xlonglink/core';
+
+export function Example() {
+  const data = [
+    { month: 'Jan', requests: 120, responses: 90 },
+    { month: 'Feb', requests: 180, responses: 140 },
+    { month: 'Mar', requests: 150, responses: 130 },
+    { month: 'Apr', requests: 240, responses: 190 },
+    { month: 'May', requests: 210, responses: 170 }
+  ];
+
+  return (
+    <Box width="100%">
+      <Card footer={<ChartLegend data={data} nameKey="month" />}>
+        <Box height={280}>
+          <PieChart
+            data={data}
+            nameKey="month"
+            valueKey="requests"
+            tooltip
+            aria-label="Monthly requests"
+            legend={false}
+          />
+        </Box>
+      </Card>
+    </Box>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Box, Card, ChartLegend, PieChart } from '@xlonglink/core';
 
 export function Example() {

@@ -15,9 +15,27 @@ export const sketch = (
   </>
 );
 
+import { Box, Image } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Box width="80%">
+      <Image
+        src="skyline.svg"
+        alt="Skyline office towers"
+        ratio={16 / 9}
+      />
+    </Box>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Box, Image } from '@xlonglink/core';
 
 export function Example() {

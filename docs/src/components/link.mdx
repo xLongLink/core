@@ -15,9 +15,48 @@ export const sketch = (
   </>
 );
 
+import { useState } from 'react';
+import { Dialog, FileViewer, Link, Stack } from '@xlonglink/core';
+
+export const file = new Blob(['A sample document preview.'], {
+  type: 'text/plain'
+});
+
+export function Example() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Stack>
+      <Link href="./button">Button documentation</Link>
+      <Link
+        href="data:text/plain,A%20sample%20document."
+        download="sample-document.txt"
+      >
+        sample-document.txt
+      </Link>
+      <Link onClick={() => setIsOpen(true)} aria-haspopup="dialog">
+        Preview document
+      </Link>
+      {isOpen && (
+        <Dialog
+          title="sample-document.txt"
+          open
+          onOpenChange={setIsOpen}
+        >
+          <FileViewer file={file} title="sample-document.txt" />
+        </Dialog>
+      )}
+    </Stack>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { useState } from 'react';
 import { Dialog, FileViewer, Link, Stack } from '@xlonglink/core';
 

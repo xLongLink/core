@@ -15,9 +15,33 @@ export const sketch = (
   </>
 );
 
+import { Combobox, Field } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Field
+      name="status"
+      label="Status"
+      description="Search for an order status."
+    >
+      <Combobox
+        placeholder="Search statuses"
+        options={[
+          { value: 'open', label: 'Open' },
+          { value: 'closed', label: 'Closed' }
+        ]}
+      />
+    </Field>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Combobox, Field } from '@xlonglink/core';
 
 export function Example() {

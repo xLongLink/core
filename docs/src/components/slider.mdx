@@ -15,9 +15,27 @@ export const sketch = (
   </>
 );
 
+import { Field, Slider } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Field
+      name="progress"
+      label="Progress"
+      description="Percentage complete."
+    >
+      <Slider defaultValue={60} min={0} max={100} step={1} />
+    </Field>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Field, Slider } from '@xlonglink/core';
 
 export function Example() {

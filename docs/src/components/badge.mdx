@@ -15,9 +15,32 @@ export const sketch = (
   </>
 );
 
+import { Badge, Stack } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Stack
+      direction="horizontal"
+      wrap="wrap"
+      align="center"
+      justify="center"
+      gap={2}
+    >
+      <Badge variant="primary">primary</Badge>
+      <Badge variant="secondary">secondary</Badge>
+      <Badge variant="destructive">destructive</Badge>
+      <Badge variant="outline">outline</Badge>
+    </Stack>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Badge, Stack } from '@xlonglink/core';
 
 export function Example() {

@@ -15,9 +15,23 @@ export const sketch = (
   </>
 );
 
+import { Text } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <Text as="p" size="sm" tone="muted">
+      Normal <b>bold</b> and <i>italic</i>
+    </Text>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Text } from '@xlonglink/core';
 
 export function Example() {

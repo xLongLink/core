@@ -14,9 +14,40 @@ export const sketch = (
   </>
 );
 
+import { Box, RouteMap } from '@xlonglink/core';
+
+export function Example() {
+  /** @type {MapRoute[]} */
+  const data = [
+    {
+      id: 'delivery',
+      coordinates: [
+        [8.5417, 47.3769],
+        [8.3093, 47.0502],
+        [7.4474, 46.948]
+      ]
+    }
+  ];
+
+  return (
+    <Box width="100%" height={320}>
+      <RouteMap
+        data={data}
+        center={[8.23, 46.8]}
+        zoom={5.8}
+        aria-label="Swiss service network"
+      />
+    </Box>
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { Box, RouteMap } from '@xlonglink/core';
 
 export function Example() {

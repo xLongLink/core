@@ -15,9 +15,30 @@ export const sketch = (
   </>
 );
 
+import { ChartLegend } from '@xlonglink/core';
+
+export function Example() {
+  return (
+    <ChartLegend
+      data={[
+        { status: 'Queued', count: 18 },
+        { status: 'Processing', count: 7 },
+        { status: 'Complete', count: 42 }
+      ]}
+      nameKey="status"
+      valueKey="count"
+      orientation="vertical"
+    />
+  );
+}
+
+<Preview title={frontmatter.title}>
+  <Example />
+</Preview>
+
 ## Example
 
-```jsx live
+```jsx
 import { ChartLegend } from '@xlonglink/core';
 
 export function Example() {
