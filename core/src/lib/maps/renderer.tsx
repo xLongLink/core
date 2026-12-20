@@ -1,7 +1,6 @@
 'use client';
 
 import type * as MapLibreGL from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
 import type * as GeoJSON from 'geojson';
 import {
     createContext,
@@ -375,7 +374,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
 
     return (
         <MapContext.Provider value={contextValue}>
-            <div ref={containerRef} className={cn('relative h-full w-full', className)}>
+            <div ref={containerRef} data-slot="map" className={cn('relative h-full w-full', className)}>
                 {(!isLoaded || loading) && <DefaultLoader />}
                 {/* SSR-safe: children render only when map is loaded on client */}
                 {mapInstance && children}

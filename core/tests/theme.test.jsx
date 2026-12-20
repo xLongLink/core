@@ -7,10 +7,14 @@ import { Frame } from '../src/ui/frame';
 import { withMounted } from './render';
 
 it('updates mounted controls and surfaces when a shadcn palette changes', async () => {
-    const read = (file) => readFile(new URL(`../src/ui/${file}`, import.meta.url), 'utf8');
     // Happy DOM needs unlayered utilities to compute styles.
-    const tailwind = await compile(`${await read('tailwind.css')}\n@tailwind utilities;`, {
-        loadStylesheet: async (file) => ({ base: '', content: await read(file) })
+    const tailwind = await compile('@import "tailwindcss/theme.css"; @import "./tailwind.css"; @tailwind utilities;', {
+        async loadStylesheet(file) {
+            const url = file.startsWith('.')
+                ? new URL(`../src/ui/${file}`, import.meta.url)
+                : new URL(import.meta.resolve(file));
+            return { base: '', content: await readFile(url, 'utf8') };
+        }
     });
     await withMounted(
         <Frame>

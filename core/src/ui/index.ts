@@ -24,7 +24,7 @@ export { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableC
 export { Pagination } from './pagination.js';
 export { Timestamp } from './timestamp.js';
 export { Progress } from './progress.js';
-export { Tabs } from './tabs.js';
+export { Tabs, resolveTabValue } from './tabs.js';
 export { Empty } from './empty.js';
 export { Menu } from './menu.js';
 export { Icon } from './icon.js';

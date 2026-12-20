@@ -7,6 +7,14 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 type TabItem = { value: string; label: ReactNode; content?: ReactNode; disabled?: boolean; keepMounted?: boolean };
 
+export function resolveTabValue(items: readonly TabItem[], value?: string | null, defaultValue?: string) {
+    if (value != null && items.some((item) => item.value === value && !item.disabled)) return value;
+    if (defaultValue !== undefined && items.some((item) => item.value === defaultValue && !item.disabled)) {
+        return defaultValue;
+    }
+    return items.find((item) => !item.disabled)?.value;
+}
+
 /** Builds a native tab list and matching panels from typed items. */
 export function Tabs({
     items,
@@ -34,17 +42,14 @@ export function Tabs({
         defaultValue?: string;
         onValueChange?: (value: string) => void;
     }) {
-    const fallback =
-        items.find((item) => item.value === defaultValue && !item.disabled)?.value ??
-        items.find((item) => !item.disabled)?.value;
-    const [localValue, setLocalValue] = useState(fallback);
-    const selected = items.find((item) => item.value === (value ?? localValue) && !item.disabled);
+    const [localValue, setLocalValue] = useState(() => resolveTabValue(items, defaultValue));
+    const selected = resolveTabValue(items, value ?? localValue, defaultValue);
     return (
         <TabsRoot
             {...controlProps(props)}
             id={id}
             orientation="horizontal"
-            value={selected?.value ?? fallback ?? null}
+            value={selected ?? null}
             onValueChange={(value) => {
                 if (typeof value !== 'string') return;
                 setLocalValue(value);
