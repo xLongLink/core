@@ -45,63 +45,6 @@ all = "error"
 "bun/react-prefer-updater-function" = "error"
 "bun/zod-prefer-lazy-schema" = "error"
 
-# Flat it() suites use shared fixtures, inferred mocks, strict booleans and Bun's default timeout.
-"bun:test/consistent-test-filename" = "error"
-"bun:test/expect-expect" = "error"
-"bun:test/max-nested-describe" = "error"
-"bun:test/no-alias-methods" = "error"
-"bun:test/no-commented-out-tests" = "error"
-"bun:test/no-conditional-expect" = "error"
-"bun:test/no-conditional-tests" = "error"
-"bun:test/no-disabled-tests" = "error"
-"bun:test/no-done-callback" = "error"
-"bun:test/no-duplicate-hooks" = "error"
-"bun:test/no-export" = "error"
-"bun:test/no-focused-tests" = "error"
-"bun:test/no-identical-title" = "error"
-"bun:test/no-interpolation-in-snapshots" = "error"
-"bun:test/no-large-snapshots" = "error"
-"bun:test/no-restricted-jest-methods" = "error"
-"bun:test/no-restricted-matchers" = "error"
-"bun:test/no-standalone-expect" = "error"
-"bun:test/no-test-prefixes" = "error"
-"bun:test/no-test-return-statement" = "error"
-"bun:test/no-unneeded-async-expect-function" = "error"
-"bun:test/padding-around-after-all-blocks" = "error"
-"bun:test/padding-around-test-blocks" = "error"
-"bun:test/prefer-called-once" = "error"
-"bun:test/prefer-called-with" = "error"
-"bun:test/prefer-comparison-matcher" = "error"
-"bun:test/prefer-describe-function-title" = "error"
-"bun:test/prefer-each" = "error"
-"bun:test/prefer-equality-matcher" = "error"
-"bun:test/prefer-expect-resolves" = "error"
-"bun:test/prefer-expect-type-of" = "error"
-"bun:test/prefer-hooks-in-order" = "error"
-"bun:test/prefer-hooks-on-top" = "error"
-"bun:test/prefer-lowercase-title" = "error"
-"bun:test/prefer-mock-promise-shorthand" = "error"
-"bun:test/prefer-mock-return-shorthand" = "error"
-"bun:test/prefer-snapshot-hint" = "error"
-"bun:test/prefer-spy-on" = "error"
-"bun:test/prefer-strict-boolean-matchers" = "error"
-"bun:test/prefer-strict-equal" = "error"
-"bun:test/prefer-to-be" = "error"
-"bun:test/prefer-to-contain" = "error"
-"bun:test/prefer-to-have-been-called" = "error"
-"bun:test/prefer-to-have-been-called-times" = "error"
-"bun:test/prefer-to-have-length" = "error"
-"bun:test/prefer-todo" = "error"
-"bun:test/require-hook" = "error"
-"bun:test/require-to-throw-message" = "error"
-"bun:test/valid-describe-callback" = "error"
-"bun:test/valid-expect" = "error"
-"bun:test/valid-expect-in-promise" = "error"
-"bun:test/valid-title" = "error"
-"bun:test/warn-todo" = "error"
-"bun:test/consistent-test-it" = ["error", { fn = "it" }]
-"bun:test/max-expects" = ["error", { max = 30 }]
-
 # Bun supports ES modules, top-level await and node: imports. CSS imports run for side effects.
 "import/no-nodejs-modules" = "off"
 "import/no-unassigned-import" = "off"
@@ -159,13 +102,12 @@ all = "error"
 "react-perf/jsx-no-jsx-as-prop" = "off"
 "jsx-a11y/prefer-tag-over-role" = "off"
 
-# The build CLI loads project plugins in order and writes output relative to the project.
+# The build CLI writes output relative to the project.
 [[lint.overrides]]
 files = ["build.ts"]
 
 [lint.overrides.rules]
 "no-console" = "off"
-"no-await-in-loop" = "off"
 "bun/no-cwd-dependent-path" = "off"
 "bun/no-side-effects-on-import" = "off"
 
@@ -175,11 +117,3 @@ files = ["main.jsx"]
 
 [lint.overrides.rules]
 "bun/no-side-effects-on-import" = "off"
-
-# Route changes must retrigger scrolling even when the fragment is unchanged.
-[[lint.overrides]]
-files = ["pages.jsx"]
-
-[lint.overrides.rules]
-"react/exhaustive-effect-dependencies" = "off"
-"unicorn/prefer-query-selector" = "off"

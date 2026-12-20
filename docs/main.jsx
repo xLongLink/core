@@ -1,26 +1,56 @@
 import { ThemeProvider, useTheme } from 'next-themes';
 import { MDXProvider } from '@mdx-js/react';
-import { BrowserRouter, Link } from 'react-router';
+import { BrowserRouter, Link, useLocation } from 'react-router';
+import { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowLeft } from 'lucide-react';
-import { DocsLayout } from '@xlonglink/core/docs';
+import { CodeBlock, DocsLayout, DocsTable, Preview } from '@xlonglink/core/docs';
 import { Button, Icon } from '@xlonglink/core/ui';
-import { components, createNavigation, useGuideLocation } from './pages.jsx';
-import { pages } from './build.ts' with { type: 'macro' };
+import { routes } from './build.ts' with { type: 'macro' };
 import { Logo } from '@xlonglink/core/brand';
 import { LandingPage } from './src/index.jsx';
 import './style.css';
 
-const routes = createNavigation(pages(), import.meta.glob('./src/**/*.{md,mdx}'), {
-    ...import.meta.glob('./src/**/*.{md,mdx}', { eager: true, query: '?nav' }),
-    ...import.meta.glob('./src/**/*.jsx', { eager: true })
-});
-const { Views: views, ...sections } = Object.groupBy(routes, (page) => page.section);
-const navigation = [];
-for (const [section, items] of Object.entries(sections)) {
-    if (!views.some((view) => view.group === section)) navigation.push(...items);
-}
+const guides = import.meta.glob('./src/**/*.{md,mdx}');
+const files = import.meta.glob('./src/**/*.jsx', { eager: true });
+const pages = routes()
+    .map(({ url, source, frontmatter }) => {
+        const path = `./${source}`;
+        const view = files[path];
+        const Content = view?.default ?? lazy(guides[path]);
+        const folder = source.match(/^src\/([^/]+)\//)?.[1] ?? 'Guide';
+        return {
+            url,
+            source,
+            section: folder.charAt(0).toUpperCase() + folder.slice(1),
+            ...(view?.frontmatter ?? frontmatter),
+            element: view ? (
+                <div className="docs-view">
+                    <Content />
+                </div>
+            ) : (
+                <Content />
+            )
+        };
+    })
+    .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.url.localeCompare(b.url));
+const { Views: views, ...sections } = Object.groupBy(pages, (page) => page.section);
+const navigation = Object.entries(sections)
+    .filter(([section]) => !views.some((view) => view.group === section))
+    .flatMap(([, items]) => items);
 navigation.push(...views);
+
+function GuideLink({ href, ...props }) {
+    return href?.startsWith('/') && !href.startsWith('//') ? (
+        <Link to={href} {...props} />
+    ) : (
+        <a href={href} {...props}>
+            {props.children}
+        </a>
+    );
+}
+
+const components = { a: GuideLink, pre: CodeBlock, table: DocsTable, Preview };
 
 const layout = {
     home: { href: '/', title: 'LongLink Core' },
@@ -40,11 +70,38 @@ function ThemeToggle() {
     );
 }
 
-function App() {
-    const pathname = useGuideLocation().pathname.toLowerCase();
-    if (pathname === '/') return <LandingPage {...layout} />;
+/** Wait for lazy guide headings before scrolling to a fragment. */
+function ScrollToSection() {
+    const location = useLocation();
+    useEffect(() => {
+        if (!location.hash) {
+            window.scrollTo(0, 0);
+            return;
+        }
+        let id = location.hash.slice(1);
+        try {
+            id = decodeURIComponent(id);
+        } catch {
+            // Keep malformed fragments as literal IDs.
+        }
+        document.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView();
+    }, [location]);
+    return null;
+}
 
-    const page = routes.find(({ url }) => url === pathname);
+function App() {
+    const location = useLocation();
+    const pathname = location.pathname.toLowerCase().replace(/\/index\.html$|\.html$|\/+$/, '') || '/';
+    if (pathname === '/') {
+        return (
+            <>
+                <LandingPage {...layout} />
+                <ScrollToSection />
+            </>
+        );
+    }
+
+    const page = pages.find(({ url }) => url === pathname);
     const view = page && views.find(({ group }) => group === page.section);
     const sidebar = view
         ? [
@@ -61,7 +118,11 @@ function App() {
             updated={page?.updated}
             edit={page && `${layout.github}/edit/main/docs/${page.source}`}
         >
-            {page?.element ?? <h1>Page not found</h1>}
+            <Suspense key={pathname} fallback={<span role="status">Loading guide…</span>}>
+                <h1>{page?.title ?? 'Page not found'}</h1>
+                {page?.element}
+                <ScrollToSection />
+            </Suspense>
         </DocsLayout>
     );
 }
