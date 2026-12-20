@@ -8,31 +8,36 @@ export function createNavigation(pages, guides, metadata) {
         .map(({ source, url }) => {
             const path = `./${source}`;
             const { frontmatter, default: Page } = metadata[path];
-            const Content = Page ?? lazy(guides[path]);
             const folder = source.match(/^src\/([^/]+)\//)?.[1] ?? 'Guide';
             const title = url.split('/').pop().replaceAll('-', ' ') || 'Home';
             return {
                 source,
                 url,
-                element: (
-                    <Suspense fallback={<span role="status">Loading guide…</span>}>
-                        {frontmatter?.title && <h1>{frontmatter.title}</h1>}
-                        {source.endsWith('.jsx') ? (
-                            <div className="docs-view">
-                                <Content />
-                            </div>
-                        ) : (
-                            <Content />
-                        )}
-                        <SectionLink />
-                    </Suspense>
-                ),
+                element: guideElement(frontmatter?.title, Page, guides[path]),
                 title: title.charAt(0).toUpperCase() + title.slice(1),
                 section: folder.charAt(0).toUpperCase() + folder.slice(1),
                 ...frontmatter
             };
         })
         .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.url.localeCompare(b.url));
+}
+
+/** Create lazy components once when the routes are built. */
+function guideElement(title, Page, load) {
+    const Content = Page ?? lazy(load);
+    return (
+        <Suspense fallback={<span role="status">Loading guide…</span>}>
+            {title && <h1>{title}</h1>}
+            {Page ? (
+                <div className="docs-view">
+                    <Content />
+                </div>
+            ) : (
+                <Content />
+            )}
+            <SectionLink />
+        </Suspense>
+    );
 }
 
 /** Keep internal guide links under the router's base path. */

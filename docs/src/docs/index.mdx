@@ -18,13 +18,26 @@ bun run --cwd my-docs build
 
 Entry: `my-docs/src/index.md` · Output: `my-docs/dist/`
 
+The starter includes an MDX plugin. Register any additional plugins in
+`bunfig.toml` alongside it:
+
+```toml
+[serve.static]
+plugins = ["./plugin.ts"]
+```
+
+Bun reads this list during development. The starter's `build.ts` reads the
+same list for production.
+
 ## Add docs to an existing app
 
 ```sh
 bun add @xlonglink/core react-router
 ```
 
-### Markdown and MDX with Bun
+### Markdown and MDX in an existing Bun app
+
+If your app already compiles Markdown and MDX, skip to [Connect React Router](#connect-react-router).
 
 ```sh
 bun add -d @mdx-js/mdx remark-gfm

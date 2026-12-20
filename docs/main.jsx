@@ -18,22 +18,17 @@ const routes = createNavigation(pages(), import.meta.glob('./src/**/*.{md,mdx}')
 });
 const github = 'https://github.com/xLongLink/core';
 const base = new URL(document.baseURI).pathname;
-const groups = Map.groupBy(routes, (page) => page.section);
-const views = groups.get('Views');
-const categories = views.filter((view) => view.group);
+const { Views: views, ...sections } = Object.groupBy(routes, (page) => page.section);
 const sidebars = new Map();
-for (const { group, title, icon, url } of categories) {
+for (const { group, title, icon, url } of views) {
+    if (!group) continue;
     sidebars.set(group, [
         { url, title: `Back to ${title}`, icon: ArrowLeft },
-        ...groups.get(group).map((page) => ({ ...page, section: title, sectionIcon: icon }))
+        ...sections[group].map((page) => ({ ...page, section: title, sectionIcon: icon }))
     ]);
+    delete sections[group];
 }
-const navigation = [
-    ...Array.from(groups)
-        .filter(([section]) => section !== 'Views' && !sidebars.has(section))
-        .flatMap(([, pages]) => pages),
-    ...views
-];
+const navigation = [...Object.values(sections).flat(), ...views];
 
 /** Keep live examples isolated from guide typography and rendering errors. */
 function Preview({ title, children }) {
