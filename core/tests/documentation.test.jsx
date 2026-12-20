@@ -1,6 +1,6 @@
 import { act, useState } from 'react';
 import { expect, it } from 'bun:test';
-import { DocsLayout } from '../src/docs/components';
+import { DocsLayout } from '../src/docs';
 import { withMounted } from './render';
 
 it('tracks routed children and adjacent pages across navigation', async () => {

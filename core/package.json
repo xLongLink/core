@@ -28,15 +28,15 @@
         "src/docs/styles.css"
     ],
     "exports": {
-        "./ui": "./dist/ui.js",
-        "./hooks": "./dist/hooks.js",
+        "./ui": "./dist/ui/index.js",
+        "./hooks": "./dist/hooks/index.js",
         "./assets/*": "./assets/*",
-        "./brand": "./dist/brand/components.js",
-        "./drawing": "./dist/drawing/components.js",
+        "./brand": "./dist/brand/index.js",
+        "./brand/drawing": "./dist/brand/drawing/index.js",
         "./ink": "./dist/brand/ink.js",
         "./ui/tailwind.css": "./src/ui/tailwind.css",
         "./ui/*": "./dist/ui/*.js",
-        "./docs": "./dist/docs/components.js",
+        "./docs": "./dist/docs/index.js",
         "./styles.css": "./src/ui/styles.css",
         "./docs/styles.css": "./src/docs/styles.css",
         "./brand/styles.css": "./src/brand/styles.css"

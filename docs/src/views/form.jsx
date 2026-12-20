@@ -1,9 +1,5 @@
-import { Hatch, Sketch, Stroke } from '@xlonglink/core/drawing';
-import { Card } from '@xlonglink/core/ui/card';
-import { Grid } from '@xlonglink/core/ui/grid';
-import { Icon } from '@xlonglink/core/ui/icon';
-import { Stack } from '@xlonglink/core/ui/stack';
-import { Text } from '@xlonglink/core/ui/text';
+import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
+import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
 import { ListChecks } from 'lucide-react';
 import { Link } from 'react-router';
 

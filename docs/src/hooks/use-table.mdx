@@ -4,11 +4,13 @@ section: Hooks
 icon: settings
 ---
 
+`useTable` uses Core’s `dataGridFeatures` by default. Pass `features` to override them.
+
 ## Example
 
 ```jsx
 import { useState } from 'react';
-import { dataGridFeatures, useTable } from '@xlonglink/core/hooks';
+import { useTable } from '@xlonglink/core/hooks';
 import { DataGrid } from '@xlonglink/core/ui';
 
 const columns = [{ accessorKey: 'name', header: 'File' }];
@@ -19,7 +21,6 @@ export default function Files({ data }) {
     pageSize: 5
   });
   const table = useTable({
-    features: dataGridFeatures,
     data,
     columns,
     state: { pagination },

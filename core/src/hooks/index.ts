@@ -1,4 +1,5 @@
-export { useConfirm, type ConfirmationOptions } from './hooks/use-confirm.js';
+export { useConfirm, type ConfirmationOptions } from './use-confirm.js';
+export { useSidebar } from './use-sidebar.js';
 export {
     useTable,
     dataGridFeatures,
@@ -7,4 +8,4 @@ export {
     type CellContext,
     type RowSelectionState,
     type SortingState
-} from './hooks/use-table.js';
+} from './use-table.js';

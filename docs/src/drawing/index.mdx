@@ -10,7 +10,7 @@ import {
   draw,
   hatchOpacity,
   strokeWidth
-} from '@xlonglink/core/drawing';
+} from '@xlonglink/core/brand/drawing';
 import { chalk } from '@xlonglink/core/brand';
 
 const { outline, shading } = draw('M20 20h160v60H20z', 'hatch');
@@ -26,7 +26,7 @@ ctx.restore();
 ```
 
 ```js
-import { draw } from '@xlonglink/core/drawing';
+import { draw } from '@xlonglink/core/brand/drawing';
 import { arrow, underline } from '@xlonglink/core/ink';
 
 const paths = [arrow, underline].map((path) => draw(path).outline);

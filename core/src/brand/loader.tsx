@@ -1,5 +1,5 @@
 import { useId, type ComponentPropsWithoutRef } from 'react';
-import { pencilPaths } from '../drawing/paths.js';
+import { pencilPaths } from './drawing/paths.js';
 import { ink, logoPath, logoPaths } from './constants.js';
 
 // # Timing (seconds)
@@ -15,71 +15,37 @@ function random(seed: number) {
     return value - Math.floor(value);
 }
 
-const slope = Math.atan2(-2, 1);
-const loadSteps = [
-    { x: 31, y: 219, angle: 0, length: 191, start: 0.1, duration: 0.41, turns: [0, 0.53, 0.8, 1] },
-    { x: 207, y: 187, angle: Math.PI, length: 124, start: 0.57, duration: 0.22, turns: [0, 0.48, 1] },
-    { x: 161, y: 67, angle: slope + Math.PI, length: 115, start: 0.84, duration: 0.08, turns: [0, 1] },
-    { x: 55, y: 204, angle: slope, length: 195, start: 0.94, duration: 0.12, turns: [0, 1] }
-].map(({ x, y, angle, length, start, duration, turns }, i) => {
-    const width = 24 / (turns.length - 1);
-    const passes = turns.slice(1).map((end, pass) => ({
-        start: turns[pass],
-        end,
-        lines: Array.from({ length: width + 4 }, (_, j) => {
-            const seed = x + 43 * pass + j;
-            const height = -14 + pass * width + j + random(seed);
-            return {
-                seed,
-                height,
-                offset: (random(seed + 27) - 0.5) * 16 + height * 0.55,
-                dy: random(seed + 61) * 3 - 1.5,
-                opacity: 0.42 + random(seed + 5) * 0.4
-            };
-        })
-    }));
-    return { x, y, angle, length, start, duration, passes, path: logoPaths[logoPaths.length - 1 - i] };
-});
+function createIntro() {
+    const slope = Math.atan2(-2, 1);
+    const loadSteps = [
+        { x: 31, y: 219, angle: 0, length: 191, start: 0.1, duration: 0.41, turns: [0, 0.53, 0.8, 1] },
+        { x: 207, y: 187, angle: Math.PI, length: 124, start: 0.57, duration: 0.22, turns: [0, 0.48, 1] },
+        { x: 161, y: 67, angle: slope + Math.PI, length: 115, start: 0.84, duration: 0.08, turns: [0, 1] },
+        { x: 55, y: 204, angle: slope, length: 195, start: 0.94, duration: 0.12, turns: [0, 1] }
+    ].map(({ x, y, angle, length, start, duration, turns }, i) => {
+        const width = 24 / (turns.length - 1);
+        const passes = turns.slice(1).map((end, pass) => ({
+            start: turns[pass],
+            end,
+            lines: Array.from({ length: width + 4 }, (_, j) => {
+                const seed = x + 43 * pass + j;
+                const height = -14 + pass * width + j + random(seed);
+                return {
+                    seed,
+                    height,
+                    offset: (random(seed + 27) - 0.5) * 16 + height * 0.55,
+                    dy: random(seed + 61) * 3 - 1.5,
+                    opacity: 0.42 + random(seed + 5) * 0.4
+                };
+            })
+        }));
+        return { x, y, angle, length, start, duration, passes, path: logoPaths[logoPaths.length - 1 - i] };
+    });
 
-const last = loadSteps[loadSteps.length - 1];
-const solidAt = last.start + last.duration;
+    const last = loadSteps[loadSteps.length - 1];
+    const solidAt = last.start + last.duration;
 
-// # Outro geometry
-const guides = [
-    [88, 114, 77, -154],
-    [169, 108, 77, 154],
-    [128, 198, 310, 0],
-    [128, 228, 310, 0]
-] as const;
-
-const assembly = logoPaths.map((path, i) => ({
-    path,
-    start: lock - 0.48 - i * 0.1,
-    duration: 0.48,
-    dx: i < 2 ? -32 : 96,
-    dy: i < 2 ? 64 : 0
-}));
-
-// # Keyframes
-function percent(time: number, duration: number) {
-    return `${(100 * time) / duration}%`;
-}
-
-function animation(name: string, duration: number, start: number, end: number, from: string, to: string) {
-    return `.ll-${name} { animation: ll-${name} ${duration}s ${ease} infinite; }
-        @keyframes ll-${name} {
-            0%, ${percent(start, duration)} { ${from} }
-            ${percent(end, duration)}, 100% { ${to} }
-        }`;
-}
-
-// # Styles
-function loaderStyles(rules: string) {
-    return `@media (prefers-color-scheme: dark) { svg:root { color: ${ink} } }
-        @media (prefers-reduced-motion: no-preference) { ${rules} }`;
-}
-
-const introStyles = loaderStyles(`
+    const introStyles = loaderStyles(`
     ${animation('mark', intro, intro - 0.14, intro, 'opacity:1', 'opacity:0')}
     ${animation('outline', intro, solidAt, solidAt + 0.08, 'opacity:.34', 'opacity:0')}
     ${animation('solid', intro, solidAt, solidAt + 0.08, 'opacity:0', 'opacity:1')}
@@ -99,7 +65,35 @@ const introStyles = loaderStyles(`
         .join('\n')}
 `);
 
-const outroStyles = loaderStyles(`
+    return { loadSteps, introStyles, paths: pencilPaths() };
+}
+
+function percent(time: number, duration: number) {
+    return `${(100 * time) / duration}%`;
+}
+
+function animation(name: string, duration: number, start: number, end: number, from: string, to: string) {
+    return `.ll-${name} { animation: ll-${name} ${duration}s ${ease} infinite; }
+        @keyframes ll-${name} {
+            0%, ${percent(start, duration)} { ${from} }
+            ${percent(end, duration)}, 100% { ${to} }
+        }`;
+}
+
+function loaderStyles(rules: string) {
+    return `@media (prefers-color-scheme: dark) { svg:root { color: ${ink} } }
+        @media (prefers-reduced-motion: no-preference) { ${rules} }`;
+}
+
+const guides = [
+    [88, 114, 77, -154],
+    [169, 108, 77, 154],
+    [128, 198, 310, 0],
+    [128, 228, 310, 0]
+] as const;
+
+function createOutroStyles() {
+    return loaderStyles(`
     .ll-logo-guide {
         animation: ll-logo-guide ${outro}s ${ease} infinite;
         transform-box: fill-box;
@@ -110,25 +104,28 @@ const outroStyles = loaderStyles(`
         ${percent(guide.appear, outro)}, ${percent(guide.holdUntil, outro)} { opacity:.44; transform:scale(1); }
         ${percent(guide.disappear, outro)}, 100% { opacity:0; transform:scale(0); }
     }
-    ${assembly
-        .map(({ start, duration, dx, dy }, i) =>
+    ${logoPaths
+        .map((_, i) =>
             animation(
                 `enter-${i}`,
                 outro,
-                start,
-                start + duration,
-                `opacity:0; transform:translate(${dx}px,${dy}px)`,
+                lock - 0.48 - i * 0.1,
+                lock - i * 0.1,
+                `opacity:0; transform:translate(${i < 2 ? -32 : 96}px,${i < 2 ? 64 : 0}px)`,
                 'opacity:1; transform:none'
             )
         )
         .join('\n')}
 `);
+}
 
-// # Intro
-const paths = pencilPaths();
+let introGeometry: ReturnType<typeof createIntro> | undefined;
+let outroStyles: string | undefined;
 
 function Intro() {
     const id = useId();
+    introGeometry ??= createIntro();
+    const { paths, loadSteps, introStyles } = introGeometry;
     const pieces = loadSteps.map(({ x, y, angle, length, passes, path }, i) => {
         const piece = `${id}-piece-${i}`;
         return (
@@ -181,7 +178,7 @@ function Intro() {
 function Outro() {
     return (
         <>
-            <style>{outroStyles}</style>
+            <style>{(outroStyles ??= createOutroStyles())}</style>
             <g fill="none" stroke="currentColor" strokeWidth={0.9}>
                 {guides.map(([x, y, dx, dy]) => (
                     <path
@@ -193,7 +190,7 @@ function Outro() {
                     />
                 ))}
             </g>
-            {assembly.map(({ path }, i) => (
+            {logoPaths.map((path, i) => (
                 <path key={path} className={`ll-enter-${i}`} d={path} />
             ))}
         </>

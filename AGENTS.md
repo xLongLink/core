@@ -17,7 +17,7 @@ Solution Views compose components, provide data, and handle business logic.
 
 - Put each component in `core/src/ui/<name>.tsx`. Keep its props, styles,
   local helpers, and related parts together, such as `Stack` and `StackItem`.
-- Export the same component from `core/src/ui.ts` and `@xlonglink/core/ui/<name>`.
+- Export the same component from `core/src/ui/index.ts` and `@xlonglink/core/ui/<name>`.
   Import siblings directly inside Core to avoid cycles.
 - Keep shared UI hooks in `hooks/` and private helpers in `lib/`.
   Keep large engines such as grid virtualization private.

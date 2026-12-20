@@ -17,7 +17,7 @@ import {
   Frame,
   Input
 } from '@xlonglink/core/ui';
-import { dataGridFeatures, useTable } from '@xlonglink/core/hooks';
+import { useTable } from '@xlonglink/core/hooks';
 
 export const files = [
   { name: 'purchase-order-871.pdf', type: 'PDF' },
@@ -49,7 +49,6 @@ export function Example() {
     { accessorKey: 'type', header: 'Type' }
   ];
   const table = useTable({
-    features: dataGridFeatures,
     data,
     columns,
     getRowId: (file) => file.name,
@@ -123,7 +122,7 @@ import {
   Frame,
   Input
 } from '@xlonglink/core/ui';
-import { dataGridFeatures, useTable } from '@xlonglink/core/hooks';
+import { useTable } from '@xlonglink/core/hooks';
 
 export const files = [
   { name: 'purchase-order-871.pdf', type: 'PDF' },
@@ -155,7 +154,6 @@ export function Example() {
     { accessorKey: 'type', header: 'Type' }
   ];
   const table = useTable({
-    features: dataGridFeatures,
     data,
     columns,
     getRowId: (file) => file.name,

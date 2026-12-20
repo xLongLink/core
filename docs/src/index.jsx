@@ -1,7 +1,7 @@
 import { DocsLayout, GuideCard, GuideCards, Hero, InstallCommand, Landing } from '@xlonglink/core/docs';
 import { amber } from '@xlonglink/core/brand';
 import { paper } from '@xlonglink/core/ink';
-import { Hatch, Sketch, Stroke } from '@xlonglink/core/drawing';
+import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
 
 export function LandingPage(layout) {
     return (

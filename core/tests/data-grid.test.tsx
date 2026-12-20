@@ -111,7 +111,6 @@ it('paginates an externally controlled table without requiring child primitives'
     function Orders() {
         const [pagination, setPagination] = useState({ pageSize: 10, pageIndex: 0 });
         const table = useTable({
-            features: dataGridFeatures,
             data: [{ name: pagination.pageIndex ? 'Second' : 'First' }],
             columns: [{ accessorKey: 'name', header: 'Name' }],
             state: { pagination },
@@ -139,7 +138,6 @@ it('uses server totals for pagination while preserving displayed rows and their 
     function Shipments() {
         const [total, setTotal] = useState(25);
         const table = useTable({
-            features: dataGridFeatures,
             data: [
                 { id: 'north', name: 'North', price: 10 },
                 { id: 'draft', name: 'Draft', price: 2 }
@@ -199,7 +197,6 @@ it('updates pagination and select-all availability from the filtered row model',
     function Shipments() {
         const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
         const table = useTable({
-            features: dataGridFeatures,
             data: [
                 { id: 'north', name: 'North', price: 10 },
                 { id: 'south', name: 'South', price: 2 }

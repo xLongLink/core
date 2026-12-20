@@ -59,7 +59,8 @@ define its `:root` and `.dark` variables after the Core stylesheet.
 - Move root imports to `@xlonglink/core/ui` for components and `@xlonglink/core/hooks`
   for `useConfirm`, `useTable`, `dataGridFeatures`, and related types.
 - Replace `@xlonglink/core/react` with `@xlonglink/core/brand` for `Logo`, `Loader`,
-  and `Wordmark`. Import drawing components from `@xlonglink/core/drawing`.
+  and `Wordmark`. Import drawing components and utilities from `@xlonglink/core/brand/drawing`.
+- Import `useSidebar` from `@xlonglink/core/hooks`. `useTable` now defaults to `dataGridFeatures`.
 - Import UI styles from `@xlonglink/core/styles.css`. Documentation sites use
   `@xlonglink/core/docs/styles.css` instead.
 - Supply data and callbacks from your application. Core works without a router or query client.

@@ -16,7 +16,7 @@ if (command !== 'init' || !directory || directory.startsWith('-') || extra.lengt
 const target = resolve(directory);
 const root = resolve(import.meta.dir, '..');
 const starter = resolve(root, 'starter');
-if (!(await Bun.file(resolve(root, 'dist/docs/components.js')).exists())) {
+if (!(await Bun.file(resolve(root, 'dist/docs/index.js')).exists())) {
     console.error('Build Core before running the local CLI.');
     process.exit(1);
 }
@@ -34,7 +34,7 @@ writeFileSync(resolve(target, '.gitignore'), 'node_modules/\ndist/\n', { flag: '
 const core = await Bun.file(resolve(root, 'package.json')).json();
 const project = await Bun.file(resolve(starter, 'package.json')).json();
 project.packageManager = core.packageManager;
-project.dependencies[core.name] = (await Bun.file(resolve(root, 'src/docs/components.tsx')).exists())
+project.dependencies[core.name] = (await Bun.file(resolve(root, 'src/docs/index.tsx')).exists())
     ? `link:${root}`
     : core.version;
 writeFileSync(resolve(target, 'package.json'), `${JSON.stringify(project, null, 4)}\n`, { flag: 'wx' });
