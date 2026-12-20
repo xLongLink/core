@@ -5,7 +5,7 @@ section: Actions
 ---
 
 import { useState } from 'react';
-import { Button, Dropdown } from '@xlonglink/core/ui';
+import { Box, Button, Dropdown } from '@xlonglink/core/ui';
 
 export const Example = function DisplayOptions() {
   const [numbers, setNumbers] = useState(true);
@@ -51,9 +51,9 @@ export const Example = function DisplayOptions() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Dropdown preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

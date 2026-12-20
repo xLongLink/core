@@ -4,7 +4,7 @@ icon: timer
 section: Display
 ---
 
-import { Timestamp } from '@xlonglink/core/ui';
+import { Box, Timestamp } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -12,9 +12,9 @@ export function Example() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Timestamp preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

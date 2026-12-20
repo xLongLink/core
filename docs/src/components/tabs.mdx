@@ -4,7 +4,7 @@ icon: gallery-horizontal-end
 section: Layouts
 ---
 
-import { Tabs, Text } from '@xlonglink/core/ui';
+import { Box, Tabs, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -27,9 +27,9 @@ export function Example() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Tabs preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

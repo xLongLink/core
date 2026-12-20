@@ -4,7 +4,7 @@ icon: text-align-start
 section: Forms
 ---
 
-import { Field, Textarea } from '@xlonglink/core/ui';
+import { Box, Field, Textarea } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -18,9 +18,9 @@ export function Example() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Textarea preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

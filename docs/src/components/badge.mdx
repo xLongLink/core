@@ -4,7 +4,7 @@ icon: badge
 section: Display
 ---
 
-import { Badge, Stack } from '@xlonglink/core/ui';
+import { Badge, Box, Stack } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -23,9 +23,9 @@ export function Example() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Badge preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

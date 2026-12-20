@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MDXProvider } from '@mdx-js/react';
 import { BrowserRouter, Link, useLocation } from 'react-router';
-import { CodeBlock, DocsLayout, DocsTable, Preview } from '@xlonglink/core/docs';
+import { CodeBlock, DocsLayout, DocsTable } from '@xlonglink/core/docs';
 import '@xlonglink/core/docs/styles.css';
 import { pages } from './build.ts' with { type: 'macro' };
 
+const components = { a: GuideLink, pre: CodeBlock, table: DocsTable };
 const files = import.meta.glob('./src/**/*.{md,mdx,jsx}', { eager: true });
 const navigation = pages()
     .filter(({ source }) => files[`./${source}`].default)
@@ -26,7 +26,7 @@ const navigation = pages()
                             <Content />
                         </div>
                     ) : (
-                        <Content />
+                        <Content components={components} />
                     )}
                 </>
             )
@@ -43,8 +43,6 @@ function GuideLink({ href, ...props }) {
         </a>
     );
 }
-
-const components = { a: GuideLink, pre: CodeBlock, table: DocsTable, Preview };
 
 function App() {
     const { pathname, hash } = useLocation();
@@ -73,8 +71,6 @@ function App() {
 
 createRoot(document.querySelector('#root')).render(
     <BrowserRouter basename={new URL(document.baseURI).pathname}>
-        <MDXProvider components={components}>
-            <App />
-        </MDXProvider>
+        <App />
     </BrowserRouter>
 );

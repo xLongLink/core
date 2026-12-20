@@ -34,15 +34,14 @@ export function Install() {
 
 ## Interactive previews
 
-The starter makes `Preview` available in MDX. Import `@xlonglink/core/styles.css`
-once in `main.jsx` for Core components and preview spacing.
+Import `@xlonglink/core/styles.css` once in `main.jsx`. Use an outlined `Box` around the example.
 
 ```mdx
-import { Button } from '@xlonglink/core/ui';
+import { Box, Button } from '@xlonglink/core/ui';
 
-<Preview title="Button">
+<Box background="outline" padding={6} center>
   <Button onClick={() => window.print()}>Print</Button>
-</Preview>
+</Box>
 ```
 
 ## Tables

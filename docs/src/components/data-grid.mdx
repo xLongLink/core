@@ -4,7 +4,7 @@ icon: columns-3
 section: Display
 ---
 
-import { DataGrid } from '@xlonglink/core/ui';
+import { Box, DataGrid } from '@xlonglink/core/ui';
 
 export const files = Array.from({ length: 32 }, (_, index) => ({
   id: index + 1,
@@ -25,9 +25,9 @@ export const Example = function Files() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="DataGrid preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

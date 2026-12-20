@@ -4,7 +4,7 @@ icon: text-cursor-input
 section: Forms
 ---
 
-import { Button, Field, Form, Input, Stack, Text } from '@xlonglink/core/ui';
+import { Box, Button, Field, Form, Input, Stack, Text } from '@xlonglink/core/ui';
 import { useForm } from 'react-hook-form';
 
 export function Example({ onSave = () => {} } = {}) {
@@ -34,9 +34,9 @@ export function Example({ onSave = () => {} } = {}) {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Input preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

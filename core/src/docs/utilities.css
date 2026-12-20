@@ -12,6 +12,6 @@
     --font-weight-medium: 500;
 }
 
-@scope (.documentation, .docs-controls) to (.docs-header, .docs-view) {
+@scope (.documentation, .docs-controls) to (.docs-header, .docs-view, article > [data-slot='box']) {
     @tailwind utilities source(none);
 }

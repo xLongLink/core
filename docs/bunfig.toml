@@ -6,7 +6,7 @@ tabWidth = 4
 trailingComma = "none"
 
 [serve.static]
-plugins = ["./plugin.ts", "bun-plugin-tailwind"]
+plugins = ["./build.ts", "bun-plugin-tailwind"]
 
 [lint]
 typeAware = true
@@ -102,18 +102,16 @@ all = "error"
 "react-perf/jsx-no-jsx-as-prop" = "off"
 "jsx-a11y/prefer-tag-over-role" = "off"
 
-# The build CLI writes output relative to the project.
+# The preview server prints its local URL.
 [[lint.overrides]]
 files = ["build.ts"]
 
 [lint.overrides.rules]
 "no-console" = "off"
-"bun/no-cwd-dependent-path" = "off"
-"bun/no-side-effects-on-import" = "off"
 
-# The browser entry point mounts the React root.
+# Entry points run at the top level.
 [[lint.overrides]]
-files = ["main.jsx"]
+files = ["build.ts", "main.jsx"]
 
 [lint.overrides.rules]
 "bun/no-side-effects-on-import" = "off"

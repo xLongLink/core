@@ -4,7 +4,7 @@ icon: user-round
 section: Display
 ---
 
-import { Avatar, AvatarGroup, Stack } from '@xlonglink/core/ui';
+import { Avatar, AvatarGroup, Box, Stack } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -35,9 +35,9 @@ export function Example() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Avatar preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

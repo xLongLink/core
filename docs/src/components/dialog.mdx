@@ -5,7 +5,7 @@ section: Layouts
 ---
 
 import { useState } from 'react';
-import { Button, Dialog, Field, Input } from '@xlonglink/core/ui';
+import { Box, Button, Dialog, Field, Input } from '@xlonglink/core/ui';
 
 export function Example() {
   const [open, setOpen] = useState(false);
@@ -34,9 +34,9 @@ export function Example() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Dialog preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

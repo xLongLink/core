@@ -4,7 +4,7 @@ icon: panel-left
 section: Layouts
 ---
 
-import { Menu, Stack, Text } from '@xlonglink/core/ui';
+import { Box, Menu, Stack, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -62,9 +62,9 @@ export function Example() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Menu preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

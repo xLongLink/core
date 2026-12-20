@@ -1,16 +1,16 @@
 import { ThemeProvider, useTheme } from 'next-themes';
-import { MDXProvider } from '@mdx-js/react';
 import { BrowserRouter, Link, useLocation } from 'react-router';
 import { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowLeft } from 'lucide-react';
-import { CodeBlock, DocsLayout, DocsTable, Preview } from '@xlonglink/core/docs';
+import { CodeBlock, DocsLayout, DocsTable } from '@xlonglink/core/docs';
 import { Button, Icon } from '@xlonglink/core/ui';
 import { routes } from './build.ts' with { type: 'macro' };
 import { Logo } from '@xlonglink/core/brand';
 import { LandingPage } from './src/index.jsx';
 import './style.css';
 
+const components = { a: GuideLink, pre: CodeBlock, table: DocsTable };
 const guides = import.meta.glob('./src/**/*.{md,mdx}');
 const files = import.meta.glob('./src/**/*.jsx', { eager: true });
 const pages = routes()
@@ -29,7 +29,7 @@ const pages = routes()
                     <Content />
                 </div>
             ) : (
-                <Content />
+                <Content components={components} />
             )
         };
     })
@@ -49,8 +49,6 @@ function GuideLink({ href, ...props }) {
         </a>
     );
 }
-
-const components = { a: GuideLink, pre: CodeBlock, table: DocsTable, Preview };
 
 const layout = {
     home: { href: '/', title: 'LongLink Core' },
@@ -129,10 +127,8 @@ function App() {
 
 createRoot(document.querySelector('#root')).render(
     <BrowserRouter basename={new URL(document.baseURI).pathname}>
-        <MDXProvider components={components}>
-            <ThemeProvider attribute="class" storageKey="ll-theme">
-                <App />
-            </ThemeProvider>
-        </MDXProvider>
+        <ThemeProvider attribute="class" storageKey="ll-theme">
+            <App />
+        </ThemeProvider>
     </BrowserRouter>
 );

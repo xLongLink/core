@@ -5,6 +5,7 @@ section: Actions
 ---
 
 import {
+  Box,
   Button,
   ButtonGroup,
   ButtonGroupSeparator,
@@ -41,9 +42,9 @@ export function Example() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="ButtonGroup preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

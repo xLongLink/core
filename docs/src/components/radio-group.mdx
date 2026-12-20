@@ -4,7 +4,7 @@ icon: circle-dot
 section: Forms
 ---
 
-import { Field, RadioGroup } from '@xlonglink/core/ui';
+import { Box, Field, RadioGroup } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -24,9 +24,9 @@ export function Example() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="RadioGroup preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

@@ -4,7 +4,7 @@ icon: chevrons-up-down
 section: Forms
 ---
 
-import { Field, Select } from '@xlonglink/core/ui';
+import { Box, Field, Select } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
@@ -24,9 +24,9 @@ export function Example() {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Select preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

@@ -4,7 +4,7 @@ icon: text-select
 section: Forms
 ---
 
-import { Button, Field, Form, Stack, Text } from '@xlonglink/core/ui';
+import { Box, Button, Field, Form, Stack, Text } from '@xlonglink/core/ui';
 import { useForm } from 'react-hook-form';
 
 export const Example = function Quantity({ onSave = () => {} } = {}) {
@@ -33,9 +33,9 @@ export const Example = function Quantity({ onSave = () => {} } = {}) {
   );
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Field preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 

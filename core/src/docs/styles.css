@@ -28,13 +28,13 @@
             --primary: var(--longlink-solution);
         }
     }
-    .documentation .docs-view {
+    .documentation :is(.docs-view, article > [data-slot='box']) {
         color: var(--foreground);
         font-size: 1rem;
         line-height: 1.5;
         overflow-wrap: normal;
     }
-    @scope (.documentation, .docs-controls) to (.docs-header, .docs-view) {
+    @scope (.documentation, .docs-controls) to (.docs-header, .docs-view, article > [data-slot='box']) {
         :scope,
         * {
             box-sizing: border-box;

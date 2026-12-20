@@ -23,11 +23,7 @@ const plugin: BunPlugin = {
             const file = new VFile({ path, value: await Bun.file(path).text() });
             matter(file, { strip: true });
             const frontmatter = `export const frontmatter = ${JSON.stringify(file.data.matter)};\n`;
-            const code = await compile(file, {
-                providerImportSource: '@mdx-js/react',
-                remarkPlugins: [gfm],
-                rehypePlugins: [slug, [shiki, highlight]]
-            });
+            const code = await compile(file, { remarkPlugins: [gfm], rehypePlugins: [slug, [shiki, highlight]] });
             return { contents: frontmatter + String(code), loader: 'js', resolveDir: dirname(path) };
         });
     }

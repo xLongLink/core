@@ -4,15 +4,15 @@ icon: filter
 section: Forms
 ---
 
-import { Filters } from '@xlonglink/core/ui';
+import { Box, Filters } from '@xlonglink/core/ui';
 
 export function Example() {
   return <Filters fields={[{ id: 'city', label: 'City' }]} />;
 }
 
-<Preview title={frontmatter.title}>
+<Box role="region" aria-label="Filters preview" background="outline" padding={6} overflow="auto" center>
   <Example />
-</Preview>
+</Box>
 
 ## Example
 
