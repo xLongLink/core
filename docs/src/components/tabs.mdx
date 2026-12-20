@@ -60,6 +60,8 @@ export function Example() {
 
 ## Properties
 
+Import `resolveTabValue` from `@xlonglink/core/ui` to validate a saved selection. `resolveTabValue(items, value, defaultValue)` returns the first enabled match for `value`, then `defaultValue`, then the first enabled tab. It returns `undefined` when no tabs are enabled.
+
 | Prop | Type | Default |
 | --- | --- | --- |
 | `id` | `string` | - |

@@ -1,3 +1,4 @@
+@import 'maplibre-gl/dist/maplibre-gl.css' layer(base);
 @import './code-block.css';
 @source "../../dist/ui/*.js";
 @source "../../dist/lib/**/*.js";
@@ -87,5 +88,26 @@
 
     body {
         @apply bg-background font-sans text-foreground antialiased;
+    }
+
+    [data-slot='map'] {
+        .maplibregl-popup-content {
+            @apply bg-transparent! shadow-none! p-0! rounded-none!;
+        }
+        .maplibregl-popup-tip {
+            @apply hidden!;
+        }
+        .maplibregl-ctrl-attrib {
+            @apply bg-background! text-muted-foreground! border-border! rounded-md! border! shadow-sm!;
+        }
+        .maplibregl-ctrl-attrib a {
+            @apply text-muted-foreground!;
+        }
+        .maplibregl-ctrl-attrib a:hover {
+            @apply text-foreground!;
+        }
+        .maplibregl-ctrl-attrib-button {
+            @apply bg-transparent! dark:invert;
+        }
     }
 }
