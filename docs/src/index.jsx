@@ -1,9 +1,9 @@
 import { DocsLayout, GuideCard, GuideCards, Hero, InstallCommand, Landing } from '@xlonglink/core/docs';
+import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
 import { amber } from '@xlonglink/core/brand';
 import { paper } from '@xlonglink/core/ink';
-import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
 
-export function LandingPage(layout) {
+export default function LandingPage(layout) {
     return (
         <DocsLayout {...layout}>
             <div aria-hidden className="landing-glow" />

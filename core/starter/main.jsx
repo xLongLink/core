@@ -1,16 +1,18 @@
-import { useEffect } from 'react';
-import { createRoot } from 'react-dom/client';
+import '@xlonglink/core/docs/styles.css';
 import { BrowserRouter, Link, useLocation } from 'react-router';
 import { CodeBlock, DocsLayout, DocsTable } from '@xlonglink/core/docs';
-import '@xlonglink/core/docs/styles.css';
-import { pages } from './build.ts' with { type: 'macro' };
+import { createRoot } from 'react-dom/client';
+import pages from './build' with { type: 'macro' };
+import { useEffect } from 'react';
 
-function GuideLink({ href, ...props }) {
+function GuideLink({ href, children, ...props }) {
     return href?.startsWith('/') && !href.startsWith('//') ? (
-        <Link to={href} {...props} />
+        <Link to={href} {...props}>
+            {children}
+        </Link>
     ) : (
         <a href={href} {...props}>
-            {props.children}
+            {children}
         </a>
     );
 }

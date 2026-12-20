@@ -1,20 +1,22 @@
-import { ThemeProvider, useTheme } from 'next-themes';
-import { BrowserRouter, Link, useLocation } from 'react-router';
-import { Suspense, lazy, useEffect } from 'react';
-import { createRoot } from 'react-dom/client';
-import { ArrowLeft } from 'lucide-react';
-import { CodeBlock, DocsLayout, DocsTable } from '@xlonglink/core/docs';
-import { Button, Icon } from '@xlonglink/core/ui';
-import { Logo } from '@xlonglink/core/brand';
-import { LandingPage } from './src/index.jsx';
 import './style.css';
+import { BrowserRouter, Link, useLocation } from 'react-router';
+import { Button, Icon } from '@xlonglink/core/ui';
+import { CodeBlock, DocsLayout, DocsTable } from '@xlonglink/core/docs';
+import { Suspense, lazy, useEffect } from 'react';
+import { ThemeProvider, useTheme } from 'next-themes';
+import { ArrowLeft } from 'lucide-react';
+import LandingPage from './src/index';
+import { Logo } from '@xlonglink/core/brand';
+import { createRoot } from 'react-dom/client';
 
-function GuideLink({ href, ...props }) {
+function GuideLink({ href, children, ...props }) {
     return href?.startsWith('/') && !href.startsWith('//') ? (
-        <Link to={href} {...props} />
+        <Link to={href} {...props}>
+            {children}
+        </Link>
     ) : (
         <a href={href} {...props}>
-            {props.children}
+            {children}
         </a>
     );
 }

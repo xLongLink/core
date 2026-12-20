@@ -1,8 +1,8 @@
-import { paper } from '@xlonglink/core/ink';
-import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
 import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
-import { PanelsTopLeft } from 'lucide-react';
+import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
 import { Link } from 'react-router';
+import { PanelsTopLeft } from 'lucide-react';
+import { paper } from '@xlonglink/core/ink';
 
 export const frontmatter = { title: 'Introduction', section: 'Views', icon: PanelsTopLeft, order: 1 };
 

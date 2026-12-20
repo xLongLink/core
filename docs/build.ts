@@ -1,12 +1,12 @@
+import type { BunPlugin } from 'bun';
+import { VFile } from 'vfile';
 import { compile } from '@mdx-js/mdx';
-import { rm } from 'node:fs/promises';
+import gfm from 'remark-gfm';
+import { matter } from 'vfile-matter';
 import path from 'node:path';
+import { rm } from 'node:fs/promises';
 import shiki from '@shikijs/rehype';
 import slug from 'rehype-slug';
-import gfm from 'remark-gfm';
-import { VFile } from 'vfile';
-import { matter } from 'vfile-matter';
-import type { BunPlugin } from 'bun';
 
 const highlight = {
     themes: { light: 'github-light', dark: 'github-dark' },
@@ -52,8 +52,7 @@ if (import.meta.main) {
         minify: true,
         plugins: [mdx]
     });
-    const index = Bun.file(`${dir}/index.html`);
-    const template = await index.text();
+    const template = await Bun.file(`${dir}/index.html`).text();
     const html = template.replace('<base href="/"', `<base href="${base}"`);
     const pages = Object.keys(import.meta.glob('./src/**/*.{md,mdx,jsx}'));
     await Promise.all(

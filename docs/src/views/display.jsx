@@ -1,7 +1,7 @@
-import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
 import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
-import { Monitor } from 'lucide-react';
+import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
 import { Link } from 'react-router';
+import { Monitor } from 'lucide-react';
 
 export const frontmatter = { title: 'Display', section: 'Views', icon: Monitor, order: 5, group: 'Display' };
 

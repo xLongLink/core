@@ -17,19 +17,12 @@ all = "error"
 [lint.rules]
 "bun/format" = "error"
 
-# Bun supports ES modules, top-level await and node: imports. CSS imports run for side effects.
 "import/no-nodejs-modules" = ["error", { allow = ["bun", "node:fs/promises", "node:path"] }]
 "import/no-unassigned-import" = ["error", { allow = ["**/*.css"] }]
-"import/extensions" = ["error", "ignorePackages"]
 "node/no-top-level-await" = "off"
-
-# Keep related exports together with their definitions and allow both named and default exports.
 "import/no-named-export" = "off"
 "import/no-default-export" = "off"
-"import/prefer-default-export" = "off"
-"sort-imports" = ["error", { ignoreDeclarationSort = true }]
 
-# Use modern syntax, early returns and source order for readable object literals.
 "one-var" = ["error", "never"]
 "sort-keys" = "off"
 "func-style" = ["error", "declaration", { allowArrowFunctions = true }]
@@ -43,7 +36,6 @@ all = "error"
 "max-lines-per-function" = "off"
 "typescript/prefer-readonly-parameter-types" = "off"
 
-# Automatic JSX runtime, colocated components, inline props and literal UI text.
 "react/react-in-jsx-scope" = "off"
 "react/only-export-components" = "off"
 "react/no-multi-comp" = ["error", { ignoreStateless = true }]

@@ -1,8 +1,8 @@
-import { rm } from 'node:fs/promises';
-import path from 'node:path';
-import { parseArgs } from 'node:util';
-import config from './bunfig.toml';
 import type { BunPlugin } from 'bun';
+import config from './bunfig.toml';
+import { parseArgs } from 'node:util';
+import path from 'node:path';
+import { rm } from 'node:fs/promises';
 
 /** Use the same routes for React Router and GitHub Pages. */
 function pages(): { url: string; source: string }[] {
@@ -50,4 +50,4 @@ if (import.meta.main) {
     await build(base);
 }
 
-export { pages };
+export default pages;
