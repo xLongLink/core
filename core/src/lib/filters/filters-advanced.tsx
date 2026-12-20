@@ -1498,21 +1498,20 @@ export function FiltersAdvancedPanel<V, O>({
             return;
         }
 
-        if (event.key === 'ArrowDown') return focusRow(1);
-        if (event.key === 'ArrowUp') return focusRow(-1);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            focusRow(event.key === 'ArrowDown' ? 1 : -1);
+            return;
+        }
         if (editing) return;
 
-        if (event.key === forward) return focus(cells[cellIndex + 1]);
-        if (event.key === backward) return focus(cells[cellIndex - 1]);
-        if (event.key === 'Home') {
-            return focus(event.ctrlKey ? ownCells(rows[0])[0] : cells[0]);
-        }
-        if (event.key === 'End') {
+        if (event.key === forward) focus(cells[cellIndex + 1]);
+        else if (event.key === backward) focus(cells[cellIndex - 1]);
+        else if (event.key === 'Home') {
+            focus(event.ctrlKey ? ownCells(rows[0])[0] : cells[0]);
+        } else if (event.key === 'End') {
             const scope = event.ctrlKey ? ownCells(rows[rows.length - 1]) : cells;
-            return focus(scope[scope.length - 1]);
-        }
-
-        if (event.key === 'Backspace' || event.key === 'Delete') {
+            focus(scope[scope.length - 1]);
+        } else if (event.key === 'Backspace' || event.key === 'Delete') {
             if (locked) return;
             event.preventDefault();
             actions.removeNode(nodeId);

@@ -3,12 +3,14 @@ import { MapCanvas } from '../lib/maps/canvas.js';
 import { coordinateError, routeError } from '../lib/maps/data.js';
 import type { MapOptions, MapMarker, MapRoute, MapArc } from '../lib/maps/types.js';
 
+const emptyLayer = [] as const;
+
 /** Displays one street map with optional location, route, cluster, and connection layers. */
 export function StreetMap({
-    locations = [],
-    routes = [],
-    clusters = [],
-    connections = [],
+    locations = emptyLayer,
+    routes = emptyLayer,
+    clusters = emptyLayer,
+    connections = emptyLayer,
     onSelectLocation,
     ...props
 }: MapOptions & {

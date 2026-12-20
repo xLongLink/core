@@ -101,7 +101,7 @@ const CodeBlockActionsContext = createContext<{
 
 /* Next still server-renders "use client" files, and a bare useLayoutEffect
    logs on every SSR pass. Same alias the event calendar ships. */
-const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function useInternalConfig(part: string): CodeBlockConfigValue {
     const context = useContext(CodeBlockConfigContext);
@@ -1125,10 +1125,10 @@ function CodeBlock({
                     }
 
                     actionsOwnerRef.current = owner;
-                } else if (actionsOwnerRef.current !== owner) {
-                    return;
-                } else {
+                } else if (actionsOwnerRef.current === owner) {
                     actionsOwnerRef.current = null;
+                } else {
+                    return;
                 }
 
                 setLineActions(() => render);

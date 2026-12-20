@@ -151,7 +151,7 @@ function suppressTrailingClick(event: MouseEvent) {
 
 /** The carry is a compositing layer: a subpixel translate blurs its text. */
 function snapToPixel(value: number): number {
-    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
     return Math.round(value * dpr) / dpr;
 }
 

@@ -529,7 +529,7 @@ type FileTypeProps = Omit<PublicProps<ComponentProps<'span'>>, 'children'> & {
 function FileType({ type, variant = 'outline', size = 'md', label, glyph, icon, ...props }: FileTypeProps) {
     const resolved = resolveFileType(type);
     // `null` hides the label like "", where `??` would fall back to it.
-    const text = label !== undefined ? label : resolved.label;
+    const text = label === undefined ? resolved.label : label;
     const hasText = text !== undefined && text !== null && text !== '';
     // The name spells out a key its label shortens (DOCKERFILE, not DOCK).
     const spelled = resolved.label ? resolved.type.toUpperCase() : undefined;

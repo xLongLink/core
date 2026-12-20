@@ -207,8 +207,11 @@ export function FiltersBuilder<V, O>({ trigger, className }: FiltersBuilderProps
         <Popover
             open={open}
             onOpenChange={(next) => {
-                if (!next) actions.closeDraft();
-                else actions.openCreate();
+                if (next) {
+                    actions.openCreate();
+                } else {
+                    actions.closeDraft();
+                }
             }}
         >
             <PopoverTrigger

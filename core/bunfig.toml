@@ -15,15 +15,11 @@ typeAware = true
 all = "error"
 
 [lint.rules]
-# Bun supports ES modules, top-level await and node: imports. CSS imports run for side effects.
-"import/no-nodejs-modules" = "off"
-"import/no-unassigned-import" = "off"
-"node/no-top-level-await" = "off"
-"node/no-sync" = "off"
+# The initializer and tests use Bun and Node APIs.
+"import/no-nodejs-modules" = ["error", { allow = ["bun:test", "node:fs/promises", "node:path"] }]
 
-# Keep related exports together with their definitions and allow both named and default exports.
+# Keep named exports with their definitions.
 "import/no-named-export" = "off"
-"import/no-default-export" = "off"
 "import/prefer-default-export" = "off"
 "import/group-exports" = "off"
 "import/exports-last" = "off"
@@ -31,15 +27,15 @@ all = "error"
 "sort-imports" = "off"
 
 # Use modern syntax, early returns and source order for readable object literals.
-"one-var" = "off"
+"one-var" = ["error", "never"]
 "curly" = "off"
 "sort-keys" = "off"
-"func-style" = "off"
+"func-style" = ["error", "declaration", { allowArrowFunctions = true }]
 "no-ternary" = "off"
 "no-magic-numbers" = "off"
 "typescript/no-magic-numbers" = "off"
 "id-length" = "off"
-"typescript/no-use-before-define" = "off"
+"typescript/no-use-before-define" = ["error", { functions = false, variables = false, ignoreTypeReferences = true }]
 "oxc/no-async-await" = "off"
 "oxc/no-optional-chaining" = "off"
 "oxc/no-rest-spread-properties" = "off"
@@ -59,10 +55,10 @@ all = "error"
 # Automatic JSX runtime, colocated components, inline props and literal UI text.
 "react/react-in-jsx-scope" = "off"
 "react/only-export-components" = "off"
-"react/no-multi-comp" = "off"
+"react/no-multi-comp" = ["error", { ignoreStateless = true }]
 "react/jsx-props-no-spreading" = "off"
 "react/jsx-no-literals" = "off"
-"react/jsx-max-depth" = "off"
+"react/jsx-max-depth" = ["error", { max = 10 }]
 "react-perf/jsx-no-new-array-as-prop" = "off"
 "react-perf/jsx-no-new-function-as-prop" = "off"
 "react-perf/jsx-no-new-object-as-prop" = "off"
@@ -80,14 +76,12 @@ all = "error"
 "no-nested-ternary" = "off"
 "no-continue" = "off"
 "no-eq-null" = "off"
-"no-negated-condition" = "off"
-"no-void" = "off"
+"no-void" = ["error", { allowAsStatement = true }]
 "no-bitwise" = ["error", { allow = ["&"] }]
 "no-underscore-dangle" = ["error", { allow = ["_isSelectingCells", "__iconData"] }]
 "capitalized-comments" = "off"
 "unicorn/no-nested-ternary" = "off"
 "unicorn/prefer-global-this" = "off"
-"unicorn/no-negated-condition" = "off"
 "unicorn/consistent-function-scoping" = "off"
 "unicorn/prefer-spread" = "off"
 "unicorn/prefer-at" = "off"
@@ -97,19 +91,17 @@ all = "error"
 "unicorn/no-array-callback-reference" = "off"
 "unicorn/no-immediate-mutation" = "off"
 "unicorn/prefer-number-coercion" = "off"
-"unicorn/prefer-logical-operator-over-ternary" = "off"
 "eqeqeq" = ["error", "always", { null = "ignore" }]
 
 # Large UI engines colocate rendering, event handling and keyboard navigation.
 "max-statements" = "off"
 "complexity" = "off"
 "max-lines" = "off"
-"typescript/max-params" = "off"
-"unicorn/max-nested-calls" = "off"
+"typescript/max-params" = ["error", { max = 6 }]
 
 # Allow public interfaces, inferred generic arguments, DOM assertions and nullable refs.
 "typescript/consistent-type-definitions" = "off"
-"typescript/explicit-member-accessibility" = "off"
+"typescript/explicit-member-accessibility" = ["error", { accessibility = "no-public" }]
 "typescript/no-unsafe-type-assertion" = "off"
 "typescript/no-non-null-assertion" = "off"
 "typescript/non-nullable-type-assertion-style" = "off"
@@ -120,7 +112,7 @@ all = "error"
 "typescript/consistent-return" = "off"
 "typescript/no-shadow" = "off"
 "typescript/method-signature-style" = "off"
-"typescript/no-confusing-void-expression" = "off"
+"typescript/no-confusing-void-expression" = ["error", { ignoreArrowShorthand = true, ignoreVoidReturningFunctions = true }]
 "typescript/strict-void-return" = "off"
 "typescript/class-methods-use-this" = "off"
 
@@ -133,7 +125,7 @@ all = "error"
 "no-await-in-loop" = "off"
 
 # Components expose semantic props and use the standard Hooks dependency check instead of experimental compiler hints.
-"react/jsx-filename-extension" = "off"
+"react/jsx-filename-extension" = ["error", { extensions = [".jsx", ".tsx"] }]
 "react/forbid-component-props" = "off"
 "react/jsx-handler-names" = "off"
 "react/todo" = "off"
@@ -142,7 +134,6 @@ all = "error"
 "react/no-react-children" = "off"
 "react/no-clone-element" = "off"
 "react/hook-use-state" = "off"
-"react/no-object-type-as-default-prop" = "off"
 
 # Named memo and forwardRef callbacks preserve React display names.
 "prefer-arrow-callback" = ["error", { allowNamedFunctions = true }]
@@ -153,16 +144,18 @@ all = "error"
 files = ["bin/core.js"]
 
 [lint.overrides.rules]
-"no-console" = "off"
+"node/no-top-level-await" = "off"
+"no-console" = ["error", { allow = ["log", "error"] }]
 
 # Asset declarations describe default imports without making this file a module.
 [[lint.overrides]]
 files = ["src/assets.d.ts"]
 
 [lint.overrides.rules]
+"import/no-default-export" = "off"
 "import/unambiguous" = "off"
 
-# Tests use isolated mocks, setup callbacks and environment fixtures.
+# Tests use isolated mocks and setup callbacks.
 [[lint.overrides]]
 files = ["tests/**/*"]
 
@@ -170,8 +163,6 @@ files = ["tests/**/*"]
 "typescript/require-await" = "off"
 "require-await" = "off"
 "typescript/no-empty-function" = "off"
-"node/no-process-env" = "off"
-"no-console" = "off"
 
 # Imperative engines synchronize refs and state with external controls. Keep dependencies one-way.
 [[lint.overrides]]

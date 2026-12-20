@@ -11,15 +11,15 @@ function pages(): { url: string; source: string }[] {
 }
 
 async function loadPlugins(): Promise<BunPlugin[]> {
-    const plugins: BunPlugin[] = [];
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Bun imports local TOML as any.
     const { serve } = config as { serve: { static: { plugins: string[] } } };
-    for (const name of serve.static.plugins) {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Bun validates configured plugins at build time.
-        const plugin = (await import(name)) as { default: BunPlugin };
-        plugins.push(plugin.default);
-    }
-    return plugins;
+    return Promise.all(
+        serve.static.plugins.map(async (name) => {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Bun validates configured plugins at build time.
+            const plugin = (await import(name)) as { default: BunPlugin };
+            return plugin.default;
+        })
+    );
 }
 
 async function build(base: string): Promise<void> {
@@ -34,12 +34,10 @@ async function build(base: string): Promise<void> {
     });
     const template = await Bun.file('dist/index.html').text();
     const html = template.replace('<base href="/"', `<base href="${base}"`);
-    await Bun.write('dist/index.html', html);
-    for (const { url } of pages()) {
-        if (url !== '/') {
-            await Bun.write(`dist${url}/index.html`, html);
-        }
-    }
+    const paths = pages()
+        .filter(({ url }) => url !== '/')
+        .map(({ url }) => `dist${url}/index.html`);
+    await Promise.all(['dist/index.html', ...paths].map(async (file) => Bun.write(file, html)));
 }
 
 if (import.meta.main) {

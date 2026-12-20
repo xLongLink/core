@@ -926,12 +926,11 @@ export function FiltersRow({ trigger, showClear, className }: FiltersRowProps) {
             actions.moveNode(ruleId, event.key === forward ? 1 : -1);
             return;
         }
-        if (event.key === forward) return focusAt(current + 1);
-        if (event.key === backward) return focusAt(current - 1);
-        if (event.key === 'Home') return focusAt(0);
-        if (event.key === 'End') return focusAt(all.length - 1);
-
-        if (event.key === 'Backspace' || event.key === 'Delete') {
+        if (event.key === forward) focusAt(current + 1);
+        else if (event.key === backward) focusAt(current - 1);
+        else if (event.key === 'Home') focusAt(0);
+        else if (event.key === 'End') focusAt(all.length - 1);
+        else if (event.key === 'Backspace' || event.key === 'Delete') {
             if (locked) return;
             event.preventDefault();
             actions.removeNode(ruleId);

@@ -1750,7 +1750,7 @@ function Cascader<T>({
             if (cascade) {
                 const nextValues = new Set(nextNodes.map((node) => node.value));
                 const removed = selectedValues.find((entry) => !nextValues.has(entry));
-                const toggled = added ?? (removed != null ? resolveNode(removed) : null);
+                const toggled = added ?? (removed == null ? null : resolveNode(removed));
                 if (toggled) commit(toggled);
                 return;
             }
@@ -1981,10 +1981,10 @@ function Cascader<T>({
                  spreads: an explicit `undefined` on a controlled prop reads as
                  "deleted" rather than "not supplied". */
                             name={name}
-                            {...(form != null ? { form } : null)}
-                            {...(id != null ? { id } : null)}
-                            {...(required != null ? { required } : null)}
-                            {...(readOnly != null ? { readOnly } : null)}
+                            {...(form == null ? null : { form })}
+                            {...(id == null ? null : { id })}
+                            {...(required == null ? null : { required })}
+                            {...(readOnly == null ? null : { readOnly })}
                             {...(inputRef ? { inputRef } : null)}
                             inline={inline}
                             /* Stops Base UI rendering its composite list, which is what makes
@@ -2208,7 +2208,7 @@ function CascaderChips({ className, children, placeholder, strategy = 'all', ...
                             showPath={ambiguous.has(node.value)}
                             /* Only a condensed chip needs the remover; the default shape
                  keeps Base UI's positional removal. */
-                            {...(strategy !== 'all' ? { onRemove: () => removeClosure(node) } : null)}
+                            {...(strategy === 'all' ? null : { onRemove: () => removeClosure(node) })}
                         />
                     ))
                 ))}
@@ -2388,17 +2388,17 @@ function CascaderContent({
     return (
         // Conditional spreads throughout: `mergeProps` iterates own keys, so an
         // explicit `undefined` reads as "deleted" rather than "not supplied".
-        <ComboboxPrimitive.Portal {...(container !== undefined ? { container } : null)}>
+        <ComboboxPrimitive.Portal {...(container === undefined ? null : { container })}>
             <ComboboxPrimitive.Positioner
                 side={side}
                 sideOffset={sideOffset}
                 align={align}
                 alignOffset={alignOffset}
                 anchor={anchor}
-                {...(collisionBoundary !== undefined ? { collisionBoundary } : null)}
-                {...(collisionPadding !== undefined ? { collisionPadding } : null)}
-                {...(sticky !== undefined ? { sticky } : null)}
-                {...(positionMethod !== undefined ? { positionMethod } : null)}
+                {...(collisionBoundary === undefined ? null : { collisionBoundary })}
+                {...(collisionPadding === undefined ? null : { collisionPadding })}
+                {...(sticky === undefined ? null : { sticky })}
+                {...(positionMethod === undefined ? null : { positionMethod })}
                 className="isolate z-50"
             >
                 <ComboboxPrimitive.Popup
@@ -2505,12 +2505,12 @@ function CascaderList({ className, style, maxHeight: maxHeightProp, ...props }: 
         <div
             data-slot="cascader-list-shell"
             style={
-                resolved != null
-                    ? ({
+                resolved == null
+                    ? style
+                    : ({
                           ...style,
                           '--cascader-max-height': typeof resolved === 'number' ? `${resolved}px` : resolved
                       } as React.CSSProperties)
-                    : style
             }
             className={cn('relative flex max-h-full min-h-0', CASCADER_LIST_PAD_CLASS)}
         >

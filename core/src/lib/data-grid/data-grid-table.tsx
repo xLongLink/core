@@ -948,7 +948,7 @@ function DataGridTableBase({ children }: { children: ReactNode }) {
                         }
                     />
                 ))}
-                {!hasRightPinnedColumns ? <DataGridTableFillCol /> : null}
+                {hasRightPinnedColumns ? null : <DataGridTableFillCol />}
             </colgroup>
             {children}
         </table>
@@ -1107,10 +1107,12 @@ function DataGridTableHeadRow({ children }: { children: ReactNode; rowId: string
     );
 }
 
+const emptyHeaders: never[] = [];
+
 function DataGridTableHeadRowCell<TData extends object>({
     children,
     header,
-    coveredHeaders = [],
+    coveredHeaders = emptyHeaders,
     dndRef,
     dndStyle
 }: {
@@ -1215,7 +1217,7 @@ function DataGridTableHeadRowCell<TData extends object>({
                 ...(props.tableLayout?.columnsResizable && {
                     width: getDataGridHeadCellSizeVar(header, coveredHeaders)
                 }),
-                ...(dndStyle ? dndStyle : null)
+                ...dndStyle
             }}
             data-pinned={isPinned || undefined}
             data-outer-pinned-col={isFirstStartPinned ? 'start' : isLastEndPinned ? 'end' : undefined}
@@ -1507,9 +1509,9 @@ function DataGridTableResizeIndicator({ viewportNodeRef }: { viewportNodeRef: Re
         // instead of mirroring it. End-pinned columns resize mirrored (see the
         // session), so the multiplier matches theirs.
         const directionMultiplier =
-            (table.options.columnResizeDirection === 'rtl') !== (resizingHeader.column.getIsPinned() === 'end')
-                ? -1
-                : 1;
+            (table.options.columnResizeDirection === 'rtl') === (resizingHeader.column.getIsPinned() === 'end')
+                ? 1
+                : -1;
         const deltaOffset = (columnResizing?.deltaOffset ?? 0) * directionMultiplier;
 
         const viewportRoot =
@@ -1542,9 +1544,9 @@ function DataGridTableResizeIndicator({ viewportNodeRef }: { viewportNodeRef: Re
         if (headerCellElement && viewportRoot) {
             const anchorRect = headerCellElement.getBoundingClientRect();
             const edgeClientX =
-                (table.options.columnResizeDirection === 'rtl') !== (resizingHeader.column.getIsPinned() === 'end')
-                    ? anchorRect.left
-                    : anchorRect.right;
+                (table.options.columnResizeDirection === 'rtl') === (resizingHeader.column.getIsPinned() === 'end')
+                    ? anchorRect.right
+                    : anchorRect.left;
             indicatorLeft = edgeClientX - viewportRoot.getBoundingClientRect().left;
         } else if (typeof columnResizing?.startOffset === 'number' && viewportElement) {
             indicatorLeft = columnResizing.startOffset - viewportElement.getBoundingClientRect().left;
@@ -1771,7 +1773,7 @@ function DataGridTableBodyRow<TData extends object>({
                 assignRef(rowRef, node);
                 assignRef(dndRef, node);
             }}
-            style={{ ...(dndStyle ? dndStyle : null) }}
+            style={dndStyle}
             data-state={table.options.enableRowSelection && row.getIsSelected() ? 'selected' : undefined}
             data-index={dataIndex}
             data-row-id={row.id}
@@ -1924,13 +1926,13 @@ function DataGridTableBodyRowCell<TData extends object>({
                 // the ::before selection chrome on pinned cells.
                 ...(cellSelectionOn ? { contain: undefined } : null),
                 ...(props.tableLayout?.columnsResizable && { width: `calc(var(--col-${column.id}-size) * 1px)` }),
-                ...(dndStyle ? dndStyle : null)
+                ...dndStyle
             }}
             data-pinned={isPinned || undefined}
             data-last-col={isLastStartPinned ? 'start' : isFirstEndPinned ? 'end' : undefined}
             data-cell-status={props.getCellStatus?.(row.original, column.id)}
             data-column-index={columnIndex}
-            {...(selection ? selection : null)}
+            {...selection}
             onMouseDown={
                 selection
                     ? (event) => {
@@ -2514,7 +2516,7 @@ function DataGridTableHeader<_TData extends object>() {
                                 {[...headerGroup.startHeaders, ...headerGroup.centerHeaders].map(renderHeadCell)}
                                 {hasRightPinnedColumns ? fillHeadCell : null}
                                 {headerGroup.endHeaders.map(renderHeadCell)}
-                                {!hasRightPinnedColumns ? fillHeadCell : null}
+                                {hasRightPinnedColumns ? null : fillHeadCell}
                             </DataGridTableHeadRow>
                         );
                     })}
@@ -2570,7 +2572,7 @@ function DataGridTable<_TData extends object>({
                                     {[...headerGroup.startHeaders, ...headerGroup.centerHeaders].map(renderHeadCell)}
                                     {hasRightPinnedColumns ? fillHeadCell : null}
                                     {headerGroup.endHeaders.map(renderHeadCell)}
-                                    {!hasRightPinnedColumns ? fillHeadCell : null}
+                                    {hasRightPinnedColumns ? null : fillHeadCell}
                                 </DataGridTableHeadRow>
                             );
                         })}

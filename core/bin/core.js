@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { cpSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { cp, mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const [command, directory = 'docs', ...extra] = Bun.argv.slice(2);
@@ -21,27 +21,32 @@ if (!(await Bun.file(path.resolve(root, 'dist/docs/index.js')).exists())) {
     process.exit(1);
 }
 
-mkdirSync(target, { recursive: true });
-if (readdirSync(target).length > 0) {
+await mkdir(target, { recursive: true });
+const entries = await readdir(target);
+if (entries.length > 0) {
     console.error(`Directory is not empty: ${target}`);
     process.exit(1);
 }
 
-for (const file of ['index.html', 'main.jsx', 'build.ts', 'plugin.ts', 'bunfig.toml', 'tsconfig.json', 'src']) {
-    cpSync(path.resolve(starter, file), path.resolve(target, file), {
-        recursive: true,
-        force: false,
-        errorOnExist: true
-    });
-}
-writeFileSync(path.resolve(target, '.gitignore'), 'node_modules/\ndist/\n', { flag: 'wx' });
+const files = ['index.html', 'main.jsx', 'build.ts', 'plugin.ts', 'bunfig.toml', 'tsconfig.json', 'src'];
+await Promise.all(
+    files.map((file) =>
+        cp(path.resolve(starter, file), path.resolve(target, file), {
+            recursive: true,
+            force: false,
+            errorOnExist: true
+        })
+    )
+);
+await writeFile(path.resolve(target, '.gitignore'), 'node_modules/\ndist/\n', { flag: 'wx' });
 const core = await Bun.file(path.resolve(root, 'package.json')).json();
 const project = await Bun.file(path.resolve(starter, 'package.json')).json();
 project.packageManager = core.packageManager;
 project.dependencies[core.name] = (await Bun.file(path.resolve(root, 'src/docs/index.tsx')).exists())
     ? `link:${root}`
     : core.version;
-writeFileSync(path.resolve(target, 'package.json'), `${JSON.stringify(project, null, 4)}\n`, { flag: 'wx' });
-const install = Bun.spawnSync([process.execPath, 'install'], { cwd: target, stdio: ['inherit', 'inherit', 'inherit'] });
-if (install.exitCode !== 0) process.exit(install.exitCode || 1);
+await writeFile(path.resolve(target, 'package.json'), `${JSON.stringify(project, null, 4)}\n`, { flag: 'wx' });
+const install = Bun.spawn([process.execPath, 'install'], { cwd: target, stdio: ['inherit', 'inherit', 'inherit'] });
+const exitCode = await install.exited;
+if (exitCode !== 0) process.exit(exitCode);
 console.log(`Created ${target}\nRun bun run dev in that directory.`);

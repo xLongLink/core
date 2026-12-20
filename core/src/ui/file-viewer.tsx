@@ -24,10 +24,10 @@ export function FileViewer({
         <div className="flex size-full min-h-0 min-w-0 items-center justify-center" aria-label={title}>
             {data ? (
                 <FilePreview body={data} title={title} fit={fit} />
-            ) : error != null ? (
-                <span role="status">{error instanceof Error ? error.message : 'File preview failed'}</span>
-            ) : (
+            ) : error == null ? (
                 <Spinner role="progressbar" aria-label={`Loading ${title}`} />
+            ) : (
+                <span role="status">{error instanceof Error ? error.message : 'File preview failed'}</span>
             )}
         </div>
     );

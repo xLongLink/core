@@ -250,12 +250,12 @@ function DataGridScrollArea({ children, className, orientation = 'both', ...prop
 
         let frame = 0;
 
-        const scheduleSync = () => {
+        const scheduleScrollbarUpdate = () => {
             cancelAnimationFrame(frame);
             frame = window.requestAnimationFrame(syncCustomVerticalScrollbar);
         };
 
-        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(scheduleSync);
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(scheduleScrollbarUpdate);
         const observed = new Set<HTMLElement>();
 
         const observeElement = (element: HTMLElement | null) => {
@@ -285,8 +285,8 @@ function DataGridScrollArea({ children, className, orientation = 'both', ...prop
         observeElement(viewport);
         const resolvedOnMount = resolveObservedElements();
 
-        scheduleSync();
-        viewport.addEventListener('scroll', scheduleSync, { passive: true });
+        scheduleScrollbarUpdate();
+        viewport.addEventListener('scroll', scheduleScrollbarUpdate, { passive: true });
 
         // A table that mounts after this effect (empty state swapped for data)
         // would otherwise never be observed and the custom scrollbar would
@@ -297,7 +297,7 @@ function DataGridScrollArea({ children, className, orientation = 'both', ...prop
                 if (resolveObservedElements()) {
                     mutationObserver?.disconnect();
                     mutationObserver = null;
-                    scheduleSync();
+                    scheduleScrollbarUpdate();
                 }
             });
             mutationObserver.observe(container, { childList: true, subtree: true });
@@ -307,7 +307,7 @@ function DataGridScrollArea({ children, className, orientation = 'both', ...prop
             cancelAnimationFrame(frame);
             observer?.disconnect();
             mutationObserver?.disconnect();
-            viewport.removeEventListener('scroll', scheduleSync);
+            viewport.removeEventListener('scroll', scheduleScrollbarUpdate);
             clearDragState();
         };
     }, [clearDragState, resetMetrics, syncCustomVerticalScrollbar, usesCustomVerticalScrollbar]);

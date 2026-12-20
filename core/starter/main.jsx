@@ -61,7 +61,7 @@ function App() {
         } catch {
             // Keep malformed fragments as literal IDs.
         }
-        document.getElementById(id)?.scrollIntoView();
+        document.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView();
     }, [path, hash]);
 
     return (

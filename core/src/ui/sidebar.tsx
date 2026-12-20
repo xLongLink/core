@@ -385,10 +385,11 @@ function SidebarMenuButton({
     tooltip?: string | PublicProps<React.ComponentProps<typeof TooltipContent>>;
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
     const { isMobile, state } = useSidebar();
+    const className = cn(sidebarMenuButtonVariants({ variant, size }));
     const comp = useRender({
         defaultTagName: 'button',
-        props: mergeProps<'button'>({ className: cn(sidebarMenuButtonVariants({ variant, size })) }, props),
-        render: !tooltip ? render : <TooltipTrigger render={render} />,
+        props: mergeProps<'button'>({ className }, props),
+        render: tooltip ? <TooltipTrigger render={render} /> : render,
         state: { slot: 'sidebar-menu-button', sidebar: 'menu-button', size, active: isActive }
     });
 

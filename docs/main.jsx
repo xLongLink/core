@@ -1,6 +1,6 @@
 import { ThemeProvider, useTheme } from 'next-themes';
 import { BrowserRouter, Link, useLocation } from 'react-router';
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowLeft } from 'lucide-react';
 import { CodeBlock, DocsLayout, DocsTable } from '@xlonglink/core/docs';

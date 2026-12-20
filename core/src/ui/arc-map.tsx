@@ -7,7 +7,7 @@ import { coordinateError } from '../lib/maps/data.js';
 export function ArcMap({ data, onSelect, curvature = 0.2, ...props }: MapOptions & Omit<ArcLayerProps, 'interactive'>) {
     const error =
         coordinateError(data.flatMap((arc) => [arc.from, arc.to])) ??
-        (!Number.isFinite(curvature) ? 'Arc curvature must be finite.' : undefined);
+        (Number.isFinite(curvature) ? undefined : 'Arc curvature must be finite.');
 
     return (
         <MapCanvas {...props} empty={data.length === 0} error={error}>

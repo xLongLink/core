@@ -159,7 +159,9 @@ export function useFilterOptions<V, O>(
 
     useEffect(() => {
         if (!enabled || !isAsync) return;
-        const timer = setTimeout(() => void run(query, undefined, false), debounceMs);
+        const timer = setTimeout(() => {
+            void run(query, undefined, false);
+        }, debounceMs);
         return () => clearTimeout(timer);
     }, [enabled, isAsync, query, debounceMs, run]);
 
@@ -709,7 +711,7 @@ export function FilterMenu({
     const [snapshotKey] = useState(() => liveKey);
     // `pinSelected` re-checked here, not just through `liveKey`: `snapshotKey` is
     // frozen at MOUNT, so a menu that lost the prop would keep partitioning.
-    const pinnedKey = !pinSelected ? '' : sortSelected === 'snapshot' ? snapshotKey : liveKey;
+    const pinnedKey = pinSelected ? (sortSelected === 'snapshot' ? snapshotKey : liveKey) : '';
 
     // Uncontrolled unless the caller owns the query, as an option service does.
     const [ownQuery, setOwnQuery] = useState('');

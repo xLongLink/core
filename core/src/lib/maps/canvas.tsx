@@ -2,12 +2,14 @@ import { controlProps } from '../props.js';
 import { Map } from '../../ui/map.js';
 import type { ReactNode } from 'react';
 import { coordinateError } from './data.js';
-import type { MapOptions } from './types.js';
+import type { MapCoordinate, MapOptions } from './types.js';
 import * as mapcn from './renderer.js';
+
+const defaultCenter: MapCoordinate = [0, 20];
 
 /** Owns map sizing, provider policy, accessible naming, and region-local recovery. */
 export function MapCanvas({
-    center = [0, 20],
+    center = defaultCenter,
     zoom = 2,
     controls = true,
     interactive = true,
