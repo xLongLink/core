@@ -289,13 +289,6 @@ files = ["src/lib/cascader/**/*","src/lib/code-block/**/*","src/lib/data-grid/**
 "no-console" = ["error", { allow = ["warn", "error"] }]
 no-restricted-imports = ["error", { patterns = ["**/ui/**"] }]
 
-# The callback is also used outside effects.
-[[lint.overrides]]
-files = ["src/ui/scrollspy.tsx"]
-
-[lint.overrides.rules]
-"bun/react-no-latest-value-ref" = "off"
-
 # Render callbacks share local selection state and are invoked directly, never mounted as components.
 [[lint.overrides]]
 files = ["src/lib/cascader/cascader-footer.tsx","src/lib/data-grid/data-grid-column-header.tsx","src/lib/data-grid/data-grid-table.tsx","src/ui/menu.tsx"]
@@ -312,7 +305,7 @@ files = ["src/lib/code-block.tsx", "src/lib/code-block/code-block.tsx", "src/lib
 
 # These handlers delegate to child controls or stop bubbling; the wrappers are not buttons.
 [[lint.overrides]]
-files = ["src/ui/scrollspy.tsx", "src/ui/data-grid.tsx", "src/lib/input-group.tsx", "src/lib/code-block/code-block.tsx"]
+files = ["src/ui/data-grid.tsx", "src/lib/input-group.tsx", "src/lib/code-block/code-block.tsx"]
 
 [lint.overrides.rules]
 "jsx-a11y/click-events-have-key-events" = "off"
