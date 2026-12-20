@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
-import { CodeBlock, DocsTable } from '@xlonglink/core/docs';
+import { CodeBlock, DocsTable, Preview } from '@xlonglink/core/docs';
 
 export function createNavigation(pages, guides, metadata) {
     return pages
@@ -49,7 +49,7 @@ function GuideLink({ href, ...props }) {
     );
 }
 
-export const components = { a: GuideLink, pre: CodeBlock, table: DocsTable };
+export const components = { a: GuideLink, pre: CodeBlock, table: DocsTable, Preview };
 
 /** Scroll only once the requested guide's headings have mounted. */
 function SectionLink() {

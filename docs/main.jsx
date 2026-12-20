@@ -1,11 +1,11 @@
 import { ThemeProvider, useTheme } from 'next-themes';
-import { ErrorBoundary } from 'react-error-boundary';
 import { MDXProvider } from '@mdx-js/react';
-import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router';
+import { BrowserRouter, Link } from 'react-router';
 import { createRoot } from 'react-dom/client';
-import { ArrowLeft, Moon, Sun } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { DocsLayout } from '@xlonglink/core/docs';
-import { Box } from '@xlonglink/core/ui/box';
+import { Button } from '@xlonglink/core/ui/button';
+import { Icon } from '@xlonglink/core/ui/icon';
 import { components, createNavigation, useGuideLocation } from 'docs-starter/pages.jsx';
 import { pages } from 'docs-starter/build.ts' with { type: 'macro' };
 import { Logo } from '@xlonglink/core/react';
@@ -16,80 +16,60 @@ const routes = createNavigation(pages(), import.meta.glob('./src/**/*.{md,mdx}')
     ...import.meta.glob('./src/**/*.{md,mdx}', { eager: true, query: '?nav' }),
     ...import.meta.glob('./src/**/*.jsx', { eager: true })
 });
-const github = 'https://github.com/xLongLink/core';
-const base = new URL(document.baseURI).pathname;
 const { Views: views, ...sections } = Object.groupBy(routes, (page) => page.section);
-const sidebars = new Map();
-for (const { group, title, icon, url } of views) {
-    if (!group) continue;
-    sidebars.set(group, [
-        { url, title: `Back to ${title}`, icon: ArrowLeft },
-        ...sections[group].map((page) => ({ ...page, section: title, sectionIcon: icon }))
-    ]);
-    delete sections[group];
+const navigation = [];
+for (const [section, pages] of Object.entries(sections)) {
+    if (!views.some((view) => view.group === section)) navigation.push(...pages);
 }
-const navigation = [...Object.values(sections).flat(), ...views];
+navigation.push(...views);
 
-/** Keep live examples isolated from guide typography and rendering errors. */
-function Preview({ title, children }) {
-    return (
-        <div className="docs-view sketch-frame">
-            <Box role="region" aria-label={`${title} preview`} padding={8} minHeight={160} overflow="auto" center>
-                <ErrorBoundary fallback={<p role="alert">Unable to render example.</p>}>{children}</ErrorBoundary>
-            </Box>
-        </div>
-    );
-}
+const layout = {
+    home: { href: '/', title: 'LongLink Core' },
+    logo: <Logo size={28} aria-hidden />,
+    github: 'https://github.com/xLongLink/core',
+    actions: <ThemeToggle />,
+    link: Link
+};
 
-/** Share the site header between the landing page and guides. */
-function App() {
-    const location = useGuideLocation();
-    const { pathname } = location;
-    const guide = routes.find((item) => item.url === pathname);
+function ThemeToggle() {
     const { resolvedTheme, setTheme } = useTheme();
     const next = resolvedTheme === 'dark' ? 'light' : 'dark';
-    const actions = (
-        <button type="button" aria-label={`Switch to ${next} theme`} onClick={() => setTheme(next)}>
-            {next === 'dark' ? <Moon /> : <Sun />}
-        </button>
-    );
-    const layout = {
-        home: { href: '/', title: 'LongLink Core' },
-        logo: <Logo size={28} aria-hidden />,
-        github,
-        actions,
-        link: Link
-    };
     return (
-        <Routes location={location}>
-            <Route path="/" element={<LandingPage {...layout} />} />
-            <Route
-                element={
-                    <DocsLayout
-                        {...layout}
-                        navigation={sidebars.get(guide?.section) ?? navigation}
-                        currentPath={pathname}
-                        updated={guide?.updated}
-                        edit={guide && `${github}/edit/main/docs/${guide.source}`}
-                    >
-                        <ErrorBoundary key={pathname} fallback={<p role="alert">Unable to load guide.</p>}>
-                            <Outlet />
-                        </ErrorBoundary>
-                    </DocsLayout>
-                }
-            >
-                {routes.map(({ url, element }) => (
-                    <Route key={url} path={url} element={element} />
-                ))}
-                <Route path="*" element={<h1>Page not found</h1>} />
-            </Route>
-        </Routes>
+        <Button variant="ghost" size="icon" aria-label={`Switch to ${next} theme`} onClick={() => setTheme(next)}>
+            <Icon icon={next === 'dark' ? 'moon' : 'sun'} size="sm" />
+        </Button>
+    );
+}
+
+function App() {
+    const pathname = useGuideLocation().pathname.toLowerCase();
+    if (pathname === '/') return <LandingPage {...layout} />;
+
+    const page = routes.find(({ url }) => url === pathname);
+    const view = page && views.find(({ group }) => group === page.section);
+    const sidebar = view
+        ? [
+              { url: view.url, title: `Back to ${view.title}`, icon: ArrowLeft },
+              ...sections[view.group].map((item) => ({ ...item, section: view.title, sectionIcon: view.icon }))
+          ]
+        : navigation;
+
+    return (
+        <DocsLayout
+            {...layout}
+            navigation={sidebar}
+            currentPath={pathname}
+            updated={page?.updated}
+            edit={page && `${layout.github}/edit/main/docs/${page.source}`}
+        >
+            {page?.element ?? <h1>Page not found</h1>}
+        </DocsLayout>
     );
 }
 
 createRoot(document.getElementById('root')).render(
-    <BrowserRouter basename={base}>
-        <MDXProvider components={{ ...components, Preview }}>
+    <BrowserRouter basename={new URL(document.baseURI).pathname}>
+        <MDXProvider components={components}>
             <ThemeProvider attribute="class" storageKey="ll-theme">
                 <App />
             </ThemeProvider>

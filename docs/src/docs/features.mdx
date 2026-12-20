@@ -32,6 +32,19 @@ export function Install() {
 }
 ```
 
+## Interactive previews
+
+The starter makes `Preview` available in MDX. Import `@xlonglink/core/styles.css`
+once in `main.jsx` for Core components and preview spacing.
+
+```mdx
+import { Button } from '@xlonglink/core';
+
+<Preview title="Button">
+  <Button onClick={() => window.print()}>Print</Button>
+</Preview>
+```
+
 ## Tables
 
 | Account | Debit | Credit |

@@ -15,7 +15,7 @@ import {
     BetweenHorizontalStart,
     Bell,
     BookOpen,
-    Box,
+    Box as BoxIcon,
     ChartArea,
     ChartBar,
     ChartLine,
@@ -93,6 +93,7 @@ import { GitHubIcon } from './github.js';
 import { cn } from '../utils.js';
 import { CodeBlock as CodeExample } from '../lib/code-block.js';
 import { Diagram } from './diagram.js';
+import { Box } from '../ui/box.js';
 
 // # Pages
 export const sidebarIcons = {
@@ -100,7 +101,7 @@ export const sidebarIcons = {
     bell: Bell,
     'between-horizontal-start': BetweenHorizontalStart,
     book: BookOpen,
-    box: Box,
+    box: BoxIcon,
     'chart-area': ChartArea,
     'chart-bar': ChartBar,
     'chart-line': ChartLine,
@@ -233,6 +234,16 @@ export function GuideCards({ children, className }: LandingProps) {
 }
 
 // # Content blocks
+export function Preview({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <div className="docs-view sketch-frame">
+            <Box role="region" aria-label={`${title} preview`} padding={8} minHeight={160} overflow="auto" center>
+                {children}
+            </Box>
+        </div>
+    );
+}
+
 export function DocsTable(props: ComponentProps<'table'>) {
     return (
         <div className="table-scroll overflow-x-auto my-6 -mx-1 p-1">
