@@ -15,35 +15,7 @@ typeAware = true
 all = "error"
 
 [lint.rules]
-"bun/axios-no-unbounded-requests" = "error"
-"bun/consistent-directive-prefix" = "error"
-"bun/fast-check-no-unseeded-random" = "error"
 "bun/format" = "error"
-"bun/jsx-no-forbidden-nesting" = "error"
-"bun/no-array-just-to-count" = "error"
-"bun/no-cast-to-brand" = "error"
-"bun/no-console-window-flash" = "error"
-"bun/no-cwd-dependent-path" = "error"
-"bun/no-eager-dynamic-import" = "error"
-"bun/no-eager-native-addon" = "error"
-"bun/no-env-at-module-scope" = "error"
-"bun/no-literal-temp-dir" = "error"
-"bun/no-negative-repeat-count" = "error"
-"bun/no-redundant-catch-type" = "error"
-"bun/no-restricted-text" = "error"
-"bun/no-side-effects-on-import" = "error"
-"bun/no-unhandled-emitter-errors" = "error"
-"bun/no-unportable-commands" = "error"
-"bun/no-useless-spread-fallback" = "error"
-"bun/prefer-builtin-sleep" = "error"
-"bun/prefer-local-module" = "error"
-"bun/prefer-timeout-signal" = "error"
-"bun/prefer-url-for-sibling-files" = "error"
-"bun/react-no-latest-value-ref" = "error"
-"bun/react-no-local-render-helpers" = "error"
-"bun/react-no-namespace-hooks" = "error"
-"bun/react-prefer-updater-function" = "error"
-"bun/zod-prefer-lazy-schema" = "error"
 
 # Bun supports ES modules, top-level await and node: imports. CSS imports run for side effects.
 "import/no-nodejs-modules" = "off"
@@ -57,7 +29,6 @@ all = "error"
 "import/no-named-export" = "off"
 "import/no-default-export" = "off"
 "import/prefer-default-export" = "off"
-"import/group-exports" = "off"
 "import/exports-last" = "off"
 "import/max-dependencies" = "off"
 "sort-imports" = "off"
@@ -69,7 +40,6 @@ all = "error"
 "func-style" = "off"
 "no-ternary" = "off"
 "no-magic-numbers" = "off"
-"typescript/no-magic-numbers" = "off"
 "id-length" = "off"
 "no-use-before-define" = "off"
 "typescript/no-use-before-define" = "off"
@@ -83,11 +53,10 @@ all = "error"
 "require-unicode-regexp" = "off"
 "max-lines-per-function" = "off"
 
-# Infer return types and allow ordinary truthiness checks.
+# Infer return types.
 "typescript/explicit-function-return-type" = "off"
 "typescript/explicit-module-boundary-types" = "off"
 "typescript/prefer-readonly-parameter-types" = "off"
-"typescript/strict-boolean-expressions" = "off"
 
 # Automatic JSX runtime, colocated components, inline props and literal UI text.
 "react/react-in-jsx-scope" = "off"
@@ -101,10 +70,3 @@ all = "error"
 "react-perf/jsx-no-new-object-as-prop" = "off"
 "react-perf/jsx-no-jsx-as-prop" = "off"
 "jsx-a11y/prefer-tag-over-role" = "off"
-
-# Entry points run at the top level.
-[[lint.overrides]]
-files = ["build.ts", "main.jsx"]
-
-[lint.overrides.rules]
-"bun/no-side-effects-on-import" = "off"
