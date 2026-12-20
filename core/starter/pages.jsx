@@ -7,13 +7,12 @@ export function createNavigation(pages, guides, metadata) {
         .filter(({ source }) => !source.endsWith('.jsx') || metadata[`./${source}`].default)
         .map(({ source, url }) => {
             const path = `./${source}`;
-            const { frontmatter, default: Page, ...exports } = metadata[path];
+            const { frontmatter, default: Page } = metadata[path];
             const Content = Page ?? lazy(guides[path]);
             const folder = source.match(/^src\/([^/]+)\//)?.[1] ?? 'Guide';
             const title = url.split('/').pop().replaceAll('-', ' ') || 'Home';
             return {
                 source,
-                ...exports,
                 url,
                 element: (
                     <Suspense fallback={<span role="status">Loading guide…</span>}>

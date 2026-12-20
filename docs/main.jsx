@@ -78,7 +78,7 @@ function App() {
                         edit={guide && `${github}/edit/main/docs/${guide.source}`}
                     >
                         <ErrorBoundary key={pathname} fallback={<p role="alert">Unable to load guide.</p>}>
-                            <Outlet context={guide?.group ? groups.get(guide.group) : categories} />
+                            <Outlet />
                         </ErrorBoundary>
                     </DocsLayout>
                 }

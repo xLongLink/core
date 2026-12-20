@@ -13,41 +13,35 @@ const highlight = {
     addLanguageClass: true
 };
 
-export function mdx(options: { navigation?: (source: string) => string } = {}): BunPlugin {
-    return {
-        name: 'mdx',
-        setup(build) {
-            build.onResolve({ filter: /^react(-dom)?(\/.*)?$/ }, ({ path }) => ({
-                path: Bun.resolveSync(path, process.cwd())
-            }));
-            build.onResolve({ filter: /\.mdx?\?nav$/ }, ({ path, importer }) => ({
-                path: resolve(dirname(importer), path.slice(0, -4)),
-                namespace: 'navigation'
-            }));
-            build.onLoad({ filter: /\.mdx?$/, namespace: 'navigation' }, load);
-            build.onLoad({ filter: /\.mdx?$/ }, load);
+const plugin: BunPlugin = {
+    name: 'mdx',
+    setup(build) {
+        build.onResolve({ filter: /^react(-dom)?(\/.*)?$/ }, ({ path }) => ({
+            path: Bun.resolveSync(path, process.cwd())
+        }));
+        build.onResolve({ filter: /\.mdx?\?nav$/ }, ({ path, importer }) => ({
+            path: resolve(dirname(importer), path.slice(0, -4)),
+            namespace: 'navigation'
+        }));
+        build.onLoad({ filter: /\.mdx?$/, namespace: 'navigation' }, load);
+        build.onLoad({ filter: /\.mdx?$/ }, load);
 
-            async function load({ path, namespace }: { path: string; namespace: string }) {
-                const file = new VFile({ path, value: await Bun.file(path).text() });
-                matter(file, { strip: true });
-                const source = String(file);
-                const frontmatter = `export const frontmatter = ${JSON.stringify(file.data.matter)};\n\n`;
-                if (namespace === 'navigation') {
-                    const exports = options.navigation?.(source) ?? '';
-                    return { contents: frontmatter + exports, loader: 'jsx' as const, resolveDir: dirname(path) };
-                }
-                file.value = frontmatter + source;
-                const code = await compile(file, {
-                    providerImportSource: '@mdx-js/react',
-                    remarkPlugins: [gfm],
-                    rehypePlugins: [slug, [shiki, highlight]]
-                });
-                return { contents: String(code), loader: 'js' as const, resolveDir: dirname(path) };
+        async function load({ path, namespace }: { path: string; namespace: string }) {
+            const file = new VFile({ path, value: await Bun.file(path).text() });
+            matter(file, { strip: true });
+            const frontmatter = `export const frontmatter = ${JSON.stringify(file.data.matter)};\n\n`;
+            if (namespace === 'navigation') {
+                return { contents: frontmatter, loader: 'js' as const };
             }
+            file.value = frontmatter + String(file);
+            const code = await compile(file, {
+                providerImportSource: '@mdx-js/react',
+                remarkPlugins: [gfm],
+                rehypePlugins: [slug, [shiki, highlight]]
+            });
+            return { contents: String(code), loader: 'js' as const, resolveDir: dirname(path) };
         }
-    };
-}
+    }
+};
 
-const plugin = mdx();
 export default plugin;
-export const plugins = [plugin];

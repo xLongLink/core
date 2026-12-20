@@ -18,7 +18,12 @@ if (import.meta.main) {
     if (!/^\/(?:[\w-]+\/)*$/.test(base)) throw new Error('Expected a base path such as /core/');
 
     if (Bun.argv[2] === 'build') {
-        const { plugins } = await import(resolve('plugin.ts'));
+        const config = Bun.TOML.parse(await Bun.file('bunfig.toml').text());
+        const plugins = [];
+        for (const name of config.serve.static.plugins) {
+            const plugin = await import(Bun.resolveSync(name, process.cwd()));
+            plugins.push(plugin.default);
+        }
         rmSync('dist', { force: true, recursive: true });
         if (existsSync('public')) cpSync('public', 'dist', { recursive: true });
         await Bun.build({
