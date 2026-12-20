@@ -3,7 +3,7 @@ import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
 import { Webhook } from 'lucide-react';
 import { Link } from 'react-router';
 
-export const frontmatter = { title: 'Hooks', icon: Webhook, order: 2, group: 'Hooks' };
+export const frontmatter = { title: 'Hooks', section: 'Views', icon: Webhook, order: 2, group: 'Hooks' };
 
 /** Show the current view's child pages. */
 export default function Cards() {

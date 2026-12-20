@@ -3,7 +3,7 @@ import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
 import { Map } from 'lucide-react';
 import { Link } from 'react-router';
 
-export const frontmatter = { title: 'Maps', icon: Map, order: 8, group: 'Maps' };
+export const frontmatter = { title: 'Maps', section: 'Views', icon: Map, order: 8, group: 'Maps' };
 
 /** Show the current view's child pages. */
 export default function Cards() {

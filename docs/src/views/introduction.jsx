@@ -4,7 +4,7 @@ import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
 import { PanelsTopLeft } from 'lucide-react';
 import { Link } from 'react-router';
 
-export const frontmatter = { title: 'Introduction', icon: PanelsTopLeft, order: 1 };
+export const frontmatter = { title: 'Introduction', section: 'Views', icon: PanelsTopLeft, order: 1 };
 
 /** Show the current view's child pages. */
 export default function Cards() {

@@ -14,10 +14,14 @@ const highlight = {
     addLanguageClass: true
 };
 
-async function readGuide(source: string): Promise<VFile> {
+async function loadGuide({ path: source, namespace }: Bun.OnLoadArgs): Promise<Bun.OnLoadResult> {
     const file = new VFile({ path: source, value: await Bun.file(source).text() });
     matter(file, { strip: true });
-    return file;
+    if (namespace === 'frontmatter') {
+        return { contents: JSON.stringify(file.data.matter), loader: 'json' };
+    }
+    const code = await compile(file, { remarkPlugins: [gfm], rehypePlugins: [slug, [shiki, highlight]] });
+    return { contents: String(code), loader: 'js', resolveDir: path.dirname(source) };
 }
 
 const mdx: BunPlugin = {
@@ -27,40 +31,14 @@ const mdx: BunPlugin = {
         build.onResolve({ filter: /^react(?:-dom)?(?:\/.*)?$/u }, async ({ path: specifier }) => ({
             path: await Bun.resolve(specifier, process.cwd())
         }));
-        build.onLoad({ filter: /\.mdx?$/u }, async ({ path: source }) => {
-            const file = await readGuide(source);
-            const code = await compile(file, { remarkPlugins: [gfm], rehypePlugins: [slug, [shiki, highlight]] });
-            return { contents: String(code), loader: 'js', resolveDir: path.dirname(source) };
-        });
+        build.onResolve({ filter: /\.mdx?\?frontmatter$/u }, ({ path: source, importer }) => ({
+            path: path.resolve(path.dirname(importer), source.replace('?frontmatter', '')),
+            namespace: 'frontmatter'
+        }));
+        build.onLoad({ filter: /\.mdx?$/u, namespace: 'frontmatter' }, loadGuide);
+        build.onLoad({ filter: /\.mdx?$/u }, loadGuide);
     }
 };
-
-interface Page {
-    url: string;
-    source: string;
-    frontmatter?: VFile['data']['matter'];
-}
-
-/** Use the same routes for React Router and GitHub Pages. */
-function pages(): Page[] {
-    const router = new Bun.FileSystemRouter({ style: 'nextjs', dir: './src', fileExtensions: ['.md', '.mdx', '.jsx'] });
-    return Object.entries(router.routes)
-        .filter(([url]) => url !== '/')
-        .map(([url, file]) => ({ url, source: path.relative(process.cwd(), file) }));
-}
-
-/** Read sidebar metadata without bundling guide content into the entry point. */
-async function routes(): Promise<Page[]> {
-    return Promise.all(
-        pages().map(async ({ url, source }) => {
-            if (source.endsWith('.jsx')) {
-                return { url, source };
-            }
-            const file = await readGuide(source);
-            return { url, source, frontmatter: file.data.matter };
-        })
-    );
-}
 
 if (import.meta.main) {
     const base = '/core/';
@@ -77,9 +55,13 @@ if (import.meta.main) {
     const index = Bun.file(`${dir}/index.html`);
     const template = await index.text();
     const html = template.replace('<base href="/"', `<base href="${base}"`);
-    await Bun.write(index, html);
-    await Promise.all(pages().map(async ({ url }) => Bun.write(`${dir}${url}/index.html`, html)));
+    const pages = Object.keys(import.meta.glob('./src/**/*.{md,mdx,jsx}'));
+    await Promise.all(
+        pages.map(async (file) => {
+            const url = file.replace('./src', '').replace(/(?:\/index)?\.(?:mdx?|jsx)$/u, '');
+            await Bun.write(`${dir}${url}/index.html`, html);
+        })
+    );
 }
 
-export { routes };
 export default mdx;

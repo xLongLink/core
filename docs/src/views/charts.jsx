@@ -3,7 +3,7 @@ import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
 import { ChartColumn } from 'lucide-react';
 import { Link } from 'react-router';
 
-export const frontmatter = { title: 'Charts', icon: ChartColumn, order: 7, group: 'Charts' };
+export const frontmatter = { title: 'Charts', section: 'Views', icon: ChartColumn, order: 7, group: 'Charts' };
 
 /** Show the current view's child pages. */
 export default function Cards() {

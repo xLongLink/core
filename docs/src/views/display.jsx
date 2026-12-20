@@ -3,7 +3,7 @@ import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
 import { Monitor } from 'lucide-react';
 import { Link } from 'react-router';
 
-export const frontmatter = { title: 'Display', icon: Monitor, order: 5, group: 'Display' };
+export const frontmatter = { title: 'Display', section: 'Views', icon: Monitor, order: 5, group: 'Display' };
 
 /** Show the current view's child pages. */
 export default function Cards() {

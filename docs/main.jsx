@@ -5,7 +5,6 @@ import { createRoot } from 'react-dom/client';
 import { ArrowLeft } from 'lucide-react';
 import { CodeBlock, DocsLayout, DocsTable } from '@xlonglink/core/docs';
 import { Button, Icon } from '@xlonglink/core/ui';
-import { routes } from './build.ts' with { type: 'macro' };
 import { Logo } from '@xlonglink/core/brand';
 import { LandingPage } from './src/index.jsx';
 import './style.css';
@@ -21,35 +20,35 @@ function GuideLink({ href, ...props }) {
 }
 
 const components = { a: GuideLink, pre: CodeBlock, table: DocsTable };
-const guides = import.meta.glob('./src/**/*.{md,mdx}');
-const files = import.meta.glob('./src/**/*.jsx', { eager: true });
-const pages = routes()
-    .map(({ url, source, frontmatter }) => {
-        const path = `./${source}`;
-        const view = files[path];
-        const Content = view?.default ?? lazy(guides[path]);
-        const folder = source.match(/^src\/(?<folder>[^/]+)\//u)?.groups.folder ?? 'Guide';
-        return {
-            url,
-            source,
-            section: folder.charAt(0).toUpperCase() + folder.slice(1),
-            ...(view?.frontmatter ?? frontmatter),
-            element: view ? (
-                <div className="docs-view">
-                    <Content />
-                </div>
-            ) : (
-                <Content components={components} />
-            )
-        };
-    })
+const files = import.meta.glob(['./src/**/*.{md,mdx,jsx}', '!./src/index.jsx']);
+const metadata = {
+    ...import.meta.glob('./src/**/*.{md,mdx}', { eager: true, query: '?frontmatter', import: 'default' }),
+    ...import.meta.glob(['./src/**/*.jsx', '!./src/index.jsx'], { eager: true, import: 'frontmatter' })
+};
+const pages = Object.entries(files)
+    .map(([path, load]) => ({
+        ...metadata[path],
+        source: path.replace('./', ''),
+        url: path.replace('./src', '').replace(/(?:\/index)?\.(?:mdx?|jsx)$/u, ''),
+        Content: lazy(load)
+    }))
     .toSorted(
         (left, right) => (left.order ?? Infinity) - (right.order ?? Infinity) || left.url.localeCompare(right.url)
     );
 const { Views: views, ...sections } = Object.groupBy(pages, (page) => page.section);
-const navigation = Object.entries(sections)
-    .filter(([section]) => !views.some((view) => view.group === section))
-    .flatMap(([, items]) => items);
+const navigation = [];
+const sidebars = new Map();
+for (const [section, items] of Object.entries(sections)) {
+    const view = views.find(({ group }) => group === section);
+    if (view) {
+        sidebars.set(section, [
+            { url: view.url, title: `Back to ${view.title}`, icon: ArrowLeft },
+            ...items.map((item) => ({ ...item, section: view.title, sectionIcon: view.icon }))
+        ]);
+    } else {
+        navigation.push(...items);
+    }
+}
 navigation.push(...views);
 
 function ThemeToggle() {
@@ -70,8 +69,8 @@ const layout = {
     link: Link
 };
 
-/** Wait for lazy guide headings before scrolling to a fragment. */
-function ScrollToSection() {
+/** Scroll after lazy content has mounted. */
+function ScrollToSection({ children }) {
     const location = useLocation();
     useEffect(() => {
         if (!location.hash) {
@@ -86,7 +85,7 @@ function ScrollToSection() {
         }
         document.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView();
     }, [location]);
-    return null;
+    return children;
 }
 
 function App() {
@@ -94,34 +93,27 @@ function App() {
     const pathname = location.pathname.toLowerCase().replace(/\/index\.html$|\.html$|\/+$/u, '') || '/';
     if (pathname === '/') {
         return (
-            <>
+            <ScrollToSection>
                 <LandingPage {...layout} />
-                <ScrollToSection />
-            </>
+            </ScrollToSection>
         );
     }
 
     const page = pages.find(({ url }) => url === pathname);
-    const view = page && views.find(({ group }) => group === page.section);
-    const sidebar = view
-        ? [
-              { url: view.url, title: `Back to ${view.title}`, icon: ArrowLeft },
-              ...sections[view.group].map((item) => ({ ...item, section: view.title, sectionIcon: view.icon }))
-          ]
-        : navigation;
-
+    const content = page && <page.Content components={components} />;
     return (
         <DocsLayout
             {...layout}
-            navigation={sidebar}
+            navigation={sidebars.get(page?.section) ?? navigation}
             currentPath={pathname}
             updated={page?.updated}
             edit={page && `${layout.github}/edit/main/docs/${page.source}`}
         >
-            <Suspense key={pathname} fallback={<output>Loading guide…</output>}>
-                <h1>{page?.title ?? 'Page not found'}</h1>
-                {page?.element}
-                <ScrollToSection />
+            <Suspense fallback={<output>Loading guide…</output>}>
+                <ScrollToSection>
+                    <h1>{page?.title ?? 'Page not found'}</h1>
+                    {page?.source.endsWith('.jsx') ? <div className="docs-view">{content}</div> : content}
+                </ScrollToSection>
             </Suspense>
         </DocsLayout>
     );

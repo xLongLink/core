@@ -3,7 +3,7 @@ import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
 import { Grid2X2 } from 'lucide-react';
 import { Link } from 'react-router';
 
-export const frontmatter = { title: 'Layout', icon: Grid2X2, order: 3, group: 'Layouts' };
+export const frontmatter = { title: 'Layout', section: 'Views', icon: Grid2X2, order: 3, group: 'Layouts' };
 
 /** Show the current view's child pages. */
 export default function Cards() {

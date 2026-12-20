@@ -3,7 +3,7 @@ import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
 import { ListChecks } from 'lucide-react';
 import { Link } from 'react-router';
 
-export const frontmatter = { title: 'Form', icon: ListChecks, order: 6, group: 'Forms' };
+export const frontmatter = { title: 'Form', section: 'Views', icon: ListChecks, order: 6, group: 'Forms' };
 
 /** Show the current view's child pages. */
 export default function Cards() {

@@ -3,7 +3,7 @@ import { Card, Grid, Icon, Stack, Text } from '@xlonglink/core/ui';
 import { MousePointerClick } from 'lucide-react';
 import { Link } from 'react-router';
 
-export const frontmatter = { title: 'Action', icon: MousePointerClick, order: 4, group: 'Actions' };
+export const frontmatter = { title: 'Action', section: 'Views', icon: MousePointerClick, order: 4, group: 'Actions' };
 
 /** Show the current view's child pages. */
 export default function Cards() {
