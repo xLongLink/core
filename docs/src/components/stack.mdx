@@ -8,8 +8,8 @@ import { Box, Stack, Item, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
-    <Box width={320} maxWidth="100%">
-      <Stack direction="horizontal" align="center" gap={3}>
+    <Stack container="3xl">
+      <Stack direction="horizontal" adaptive>
         <Box background="outline">
           <Stack padding={3}>
             <Text>Label</Text>
@@ -23,7 +23,7 @@ export function Example() {
           </Box>
         </Item>
       </Stack>
-    </Box>
+    </Stack>
   );
 }
 
@@ -38,8 +38,8 @@ import { Box, Stack, Item, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
-    <Box width={320} maxWidth="100%">
-      <Stack direction="horizontal" align="center" gap={3}>
+    <Stack container="3xl">
+      <Stack direction="horizontal" adaptive>
         <Box background="outline">
           <Stack padding={3}>
             <Text>Label</Text>
@@ -53,7 +53,7 @@ export function Example() {
           </Box>
         </Item>
       </Stack>
-    </Box>
+    </Stack>
   );
 }
 ```
@@ -62,11 +62,17 @@ export function Example() {
 
 ### Stack
 
+Use `container` to center a page and adjust its padding to the available width. Explicit padding overrides the defaults.
+Add `adaptive` to a horizontal stack to arrange its children vertically below 28rem.
+
 | Prop | Type | Default |
 | --- | --- | --- |
 | `children` | `ReactNode` | - |
 | `gap` | `number` | `3` |
-| `padding` | `number` | `0` |
+| `as` | `"div" \| "main" \| "section" \| "aside" \| "figure" \| "footer" \| "header" \| "nav" \| "ul" \| "dl"` | `"div"` |
+| `container` | `"xs"` through `"7xl"` or `"full"` | - |
+| `adaptive` | `boolean` | `false` |
+| `padding` | `number` | Automatic for containers, otherwise `0` |
 | `paddingInline` | `number` | - |
 | `paddingBlock` | `number` | - |
 | `background` | `"muted"` | - |

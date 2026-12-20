@@ -22,7 +22,7 @@ interface HeadingProps extends Omit<PublicProps<ComponentPropsWithoutRef<'h2'>>,
 }
 
 /** Preserves native heading semantics independently of optional typography sizing. */
-export function Heading({ level = 2, size = level, align, trim, ...props }: HeadingProps) {
+export function Heading({ level = 2, size, align, trim, ...props }: HeadingProps) {
     const Component = headings[level];
 
     return (
@@ -30,8 +30,11 @@ export function Heading({ level = 2, size = level, align, trim, ...props }: Head
             data-slot="heading"
             {...controlProps(props)}
             className={cn(
-                'font-semibold tracking-tight',
-                headingClasses[size],
+                'font-semibold tracking-tight wrap-anywhere',
+                headingClasses[size ?? level],
+                !size && level === 1 && 'max-sm:text-3xl @max-xl:text-3xl',
+                !size && level === 2 && 'max-sm:text-2xl @max-xl:text-2xl',
+                !size && level === 3 && 'max-sm:text-xl @max-xl:text-xl',
                 trim && '[text-box-trim:trim-both] [text-box-edge:cap_alphabetic]',
                 align && { start: 'text-start', center: 'text-center', end: 'text-end' }[align]
             )}

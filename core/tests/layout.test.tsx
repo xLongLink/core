@@ -4,6 +4,40 @@ import { it, expect } from 'bun:test';
 import { Tabs } from '../src/ui/tabs';
 import { Stack } from '../src/ui/stack';
 import { Item } from '../src/ui/item';
+import { Grid } from '../src/ui/grid';
+
+it('keeps a focused draft when an adaptive layout expands', async () => {
+    function Example() {
+        const [wide, setWide] = useState(false);
+        return (
+            <Stack as="main" container={wide ? '5xl' : 'xs'}>
+                <Grid columns={wide ? 3 : 1}>
+                    <Stack direction="horizontal" adaptive>
+                        <input aria-label="Company" />
+                        <button type="button" disabled={wide} onClick={() => setWide(true)}>
+                            Expand
+                        </button>
+                    </Stack>
+                </Grid>
+            </Stack>
+        );
+    }
+
+    await withMounted(<Example />, async (output) => {
+        const input = output.querySelector('input');
+        const button = output.querySelector('button');
+        if (!input || !button) throw new Error('Missing draft controls');
+        input.focus();
+        input.value = 'Acme';
+
+        await act(async () => button.click());
+
+        expect(button.disabled).toBe(true);
+        expect(document.activeElement).toBe(input);
+        expect(output.querySelector('main input')).toBe(input);
+        expect(input.value).toBe('Acme');
+    });
+});
 
 it('falls back when the selected tab becomes disabled and restores it when re-enabled', async () => {
     function Example() {

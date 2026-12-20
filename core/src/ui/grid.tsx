@@ -17,7 +17,7 @@ export function Grid({
     children,
     ...props
 }: PublicProps<ComponentPropsWithoutRef<'div'>> & {
-    /** Number of equal-width columns. */
+    /** Maximum columns, or explicit counts by viewport breakpoint. */
     columns?: GridColumns;
     gap?: number;
     padding?: number;
@@ -26,21 +26,21 @@ export function Grid({
     align?: 'start' | 'center' | 'end' | 'stretch';
     justify?: 'start' | 'center' | 'end' | 'stretch';
 }) {
-    const tracks = typeof columns === 'number' ? { md: columns } : columns;
+    const tracks = typeof columns === 'object' ? columns : undefined;
 
-    // Preserve numeric layouts' mobile breakpoint while explicit counts use the theme breakpoints.
-    return (
+    const grid = (
         <div
             data-slot="grid"
             {...controlProps(props)}
             className={cn(
                 'grid min-w-0 grid-cols-[repeat(var(--grid-count),minmax(0,1fr))] gap-3 [&>[data-slot=item]]:grid [&>[data-slot=item]]:grid-cols-1',
-                typeof columns === 'object'
+                tracks
                     ? '[--grid-count:var(--grid-base)] sm:[--grid-count:var(--grid-sm)] md:[--grid-count:var(--grid-md)] lg:[--grid-count:var(--grid-lg)] xl:[--grid-count:var(--grid-xl)]'
-                    : '[--grid-count:1] [@media(width>768px)]:[--grid-count:var(--grid-md)]'
+                    : '[--grid-count:1] @lg:[--grid-count:min(2,var(--grid-max))] @3xl:[--grid-count:min(3,var(--grid-max))] @4xl:[--grid-count:var(--grid-max)]'
             )}
             style={
                 {
+                    '--grid-max': typeof columns === 'number' ? Math.max(1, Math.floor(columns)) : 1,
                     '--grid-base': Math.max(1, tracks?.base ?? 1),
                     '--grid-sm': tracks?.sm ? Math.max(1, tracks.sm) : 'var(--grid-base)',
                     '--grid-md': tracks?.md ? Math.max(1, tracks.md) : 'var(--grid-sm)',
@@ -57,4 +57,6 @@ export function Grid({
             {children}
         </div>
     );
+
+    return typeof columns === 'number' ? <div className="@container w-full min-w-0">{grid}</div> : grid;
 }

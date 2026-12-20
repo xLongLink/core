@@ -32,7 +32,7 @@ export function Box({
     paddingBlock?: number;
     align?: 'start' | 'center' | 'end' | 'stretch';
     justify?: 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
-    overflow?: 'visible' | 'hidden' | 'auto' | 'scroll';
+    overflow?: 'visible' | 'hidden' | 'clip' | 'auto' | 'scroll';
     center?: boolean;
     background?: 'none' | 'muted' | 'primary' | 'secondary' | 'outline';
 }) {

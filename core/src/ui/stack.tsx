@@ -3,8 +3,25 @@ import { cn } from '../utils.js';
 import { spacing } from '../lib/spacing.js';
 import { createElement, type HTMLAttributes, type ReactElement } from 'react';
 
+const widths = {
+    xs: 'max-w-xs',
+    sm: 'max-w-sm',
+    md: 'max-w-md',
+    lg: 'max-w-lg',
+    xl: 'max-w-xl',
+    '2xl': 'max-w-2xl',
+    '3xl': 'max-w-3xl',
+    '4xl': 'max-w-4xl',
+    '5xl': 'max-w-5xl',
+    '6xl': 'max-w-6xl',
+    '7xl': 'max-w-7xl',
+    full: 'max-w-full'
+};
+
 type StackProps = PublicProps<HTMLAttributes<HTMLElement>> & {
-    as?: 'div' | 'main' | 'section' | 'aside' | 'figure' | 'footer';
+    as?: 'div' | 'main' | 'section' | 'aside' | 'figure' | 'footer' | 'header' | 'nav' | 'ul' | 'dl';
+    container?: keyof typeof widths;
+    adaptive?: boolean;
     direction?: 'horizontal' | 'vertical';
     justify?: 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
     align?: 'start' | 'center' | 'end' | 'stretch';
@@ -19,6 +36,8 @@ type StackProps = PublicProps<HTMLAttributes<HTMLElement>> & {
 /** Arranges content with a three-step default gap and explicit layout controls. */
 export function Stack({
     as: Component = 'div',
+    container,
+    adaptive = false,
     direction = 'vertical',
     justify,
     align,
@@ -31,14 +50,16 @@ export function Stack({
     children,
     ...props
 }: StackProps): ReactElement {
-    return createElement(
+    const collapse = adaptive && direction === 'horizontal';
+    const stack = createElement(
         Component,
         {
             'data-slot': 'stack',
             ...props,
             className: cn(
                 'flex min-h-0 min-w-0 gap-3',
-                direction === 'horizontal' ? 'flex-row' : 'flex-col',
+                direction === 'vertical' ? 'flex-col' : collapse ? 'flex-col @md:flex-row' : 'flex-row',
+                container && 'px-4 py-6 @2xl:px-6 @2xl:py-8 @5xl:py-12',
                 justify &&
                     {
                         start: 'justify-start',
@@ -61,4 +82,8 @@ export function Stack({
         },
         children
     );
+
+    if (!container && !collapse) return stack;
+
+    return <div className={cn('@container w-full min-w-0', container && ['mx-auto', widths[container]])}>{stack}</div>;
 }

@@ -8,7 +8,7 @@ import { Box, Grid, Item, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
-    <Box width={320} maxWidth="100%">
+    <Box width="100%">
       <Grid columns={2} gap={3}>
         <Box background="outline" padding={3} center>
           <Text>First column</Text>
@@ -37,7 +37,7 @@ import { Box, Grid, Item, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
-    <Box width={320} maxWidth="100%">
+    <Box width="100%">
       <Grid columns={2} gap={3}>
         <Box background="outline" padding={3} center>
           <Text>First column</Text>
@@ -73,7 +73,9 @@ export function Example() {
 
 ### Item
 
-Spans are limited to the current column count. Numeric grids collapse to one column through 768px. Use `columns={{ base: 2 }}` to keep two columns on small screens.
+Numeric `columns` sets the maximum. The grid uses one column below 32rem, up to two at 32rem, up to three at 48rem, and the requested count at 56rem. These widths refer to the grid’s container. Item spans follow the current count.
+
+Use `columns={{ base: 2 }}` to keep two columns at every width. Breakpoint objects use the viewport.
 
 | Prop | Type | Default |
 | --- | --- | --- |
