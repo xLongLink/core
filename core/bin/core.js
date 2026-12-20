@@ -27,14 +27,12 @@ if (readdirSync(target).length) {
     process.exit(1);
 }
 
-for (const file of ['index.html', 'main.jsx', 'pages.jsx', 'build.ts', 'plugin.ts', 'src']) {
+for (const file of ['index.html', 'main.jsx', 'build.ts', 'plugin.ts', 'bunfig.toml', 'tsconfig.json', 'src']) {
     cpSync(resolve(starter, file), resolve(target, file), { recursive: true, force: false, errorOnExist: true });
 }
 writeFileSync(resolve(target, '.gitignore'), 'node_modules/\ndist/\n', { flag: 'wx' });
-writeFileSync(resolve(target, 'bunfig.toml'), '[serve.static]\nplugins = ["./plugin.ts"]\n', { flag: 'wx' });
 const core = await Bun.file(resolve(root, 'package.json')).json();
 const project = await Bun.file(resolve(starter, 'package.json')).json();
-project.name = 'docs';
 project.packageManager = core.packageManager;
 project.dependencies[core.name] = (await Bun.file(resolve(root, 'src/docs/components.tsx')).exists())
     ? `link:${root}`

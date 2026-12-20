@@ -1,0 +1,13 @@
+[fmt]
+objectWrap = "collapse"
+printWidth = 120
+singleQuote = true
+tabWidth = 4
+trailingComma = "none"
+
+[serve.static]
+plugins = ["./plugin.ts"]
+
+[lint.rules]
+"react/rules-of-hooks" = "error"
+"react/exhaustive-deps" = "warn"

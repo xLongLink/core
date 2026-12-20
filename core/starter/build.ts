@@ -1,6 +1,7 @@
-import { cpSync, existsSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { relative } from 'node:path';
 import { parseArgs } from 'node:util';
+import config from './bunfig.toml';
 
 /** Use the same routes for React Router and GitHub Pages. */
 export function pages() {
@@ -17,14 +18,12 @@ if (import.meta.main) {
     if (!/^\/(?:[\w-]+\/)*$/.test(base)) throw new Error('Expected a base path such as /core/');
 
     if (Bun.argv[2] === 'build') {
-        const config = Bun.TOML.parse(await Bun.file('bunfig.toml').text());
         const plugins = [];
         for (const name of config.serve.static.plugins) {
-            const plugin = await import(Bun.resolveSync(name, process.cwd()));
+            const plugin = await import(name);
             plugins.push(plugin.default);
         }
         rmSync('dist', { force: true, recursive: true });
-        if (existsSync('public')) cpSync('public', 'dist', { recursive: true });
         await Bun.build({
             entrypoints: ['./index.html'],
             outdir: 'dist',
