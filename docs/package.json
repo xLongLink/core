@@ -22,10 +22,8 @@
         "@mdx-js/mdx": "^3.1.1",
         "@shikijs/rehype": "^4.6.1",
         "@types/bun": "1.5.0",
-        "bun-plugin-tailwind": "^0.1.2",
         "rehype-slug": "^6.0.0",
         "remark-gfm": "^4.0.1",
-        "tailwindcss": "^4.3.5",
         "vfile": "^6.0.3",
         "vfile-matter": "^5.0.1"
     }

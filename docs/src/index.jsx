@@ -6,24 +6,9 @@ import { Hatch, Sketch, Stroke } from '@xlonglink/core/brand/drawing';
 export function LandingPage(layout) {
     return (
         <DocsLayout {...layout}>
-            <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 -z-1"
-                style={{
-                    backgroundImage: `radial-gradient(ellipse at 75% 30%, color-mix(in srgb, var(--primary) 15%, transparent), transparent 50%),
-                    radial-gradient(ellipse at 8% 80%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 45%)`
-                }}
-            />
+            <div aria-hidden className="landing-glow" />
             {/* Adapted from xLongLink/vitetheme's Contours.vue (Apache-2.0). */}
-            <svg
-                className="pointer-events-none absolute inset-0 -z-1 size-full stroke-(--primary)
-                    [mask-image:radial-gradient(ellipse_34%_28%_at_30%_30%,#0001,black)]
-                    max-[641px]:opacity-45"
-                viewBox="0 0 1536 900"
-                preserveAspectRatio="none"
-                aria-hidden
-                fill="none"
-            >
+            <svg className="landing-contours" viewBox="0 0 1536 900" preserveAspectRatio="none" aria-hidden fill="none">
                 <path
                     opacity=".22"
                     d="M-20 364C320 689 570 645 875 341S1170 53 1560 244
@@ -55,10 +40,7 @@ export function LandingPage(layout) {
             <Landing>
                 <Hero>
                     <h1>
-                        LongLink{' '}
-                        <span className="align-top font-(family-name:--longlink-handwriting) text-[1.18em] leading-[.9] font-bold tracking-tight">
-                            Core
-                        </span>
+                        LongLink <span className="landing-name">Core</span>
                     </h1>
                     <InstallCommand>bun add @xlonglink/core</InstallCommand>
                 </Hero>

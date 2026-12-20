@@ -1,7 +1,6 @@
 import { compile } from '@mdx-js/mdx';
 import { rm } from 'node:fs/promises';
 import { dirname, relative } from 'node:path';
-import { parseArgs } from 'node:util';
 import shiki from '@shikijs/rehype';
 import slug from 'rehype-slug';
 import gfm from 'remark-gfm';
@@ -18,6 +17,7 @@ const highlight = {
 const mdx: BunPlugin = {
     name: 'mdx',
     setup(build) {
+        // Linked Core and the docs must share one React instance.
         build.onResolve({ filter: /^react(-dom)?(\/.*)?$/ }, ({ path }) => ({
             path: Bun.resolveSync(path, process.cwd())
         }));
@@ -56,8 +56,9 @@ export async function routes() {
 
 export default mdx;
 
-async function buildSite(dir: string, base: string) {
-    const { default: tailwind } = await import('bun-plugin-tailwind');
+if (import.meta.main) {
+    const base = '/core/';
+    const dir = Bun.fileURLToPath(new URL('dist', import.meta.url));
     await rm(dir, { force: true, recursive: true });
     await Bun.build({
         entrypoints: ['./index.html'],
@@ -65,19 +66,11 @@ async function buildSite(dir: string, base: string) {
         publicPath: base,
         splitting: true,
         minify: true,
-        plugins: [mdx, tailwind]
+        plugins: [mdx]
     });
     const index = Bun.file(`${dir}/index.html`);
     const template = await index.text();
     const html = template.replace('<base href="/"', `<base href="${base}"`);
     await Bun.write(index, html);
     await Promise.all(pages().map(async ({ url }) => Bun.write(`${dir}${url}/index.html`, html)));
-}
-
-if (import.meta.main) {
-    const { values } = parseArgs({ options: { base: { type: 'string', default: '/' } } });
-    const base = values.base.replace(/\/?$/, '/');
-    if (!/^\/(?:[\w-]+\/)*$/.test(base)) throw new Error('Expected a base path such as /core/');
-
-    await buildSite(Bun.fileURLToPath(new URL('dist', import.meta.url)), base);
 }

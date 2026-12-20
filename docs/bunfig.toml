@@ -6,7 +6,7 @@ tabWidth = 4
 trailingComma = "none"
 
 [serve.static]
-plugins = ["./build.ts", "bun-plugin-tailwind"]
+plugins = ["./build.ts"]
 
 [lint]
 typeAware = true
