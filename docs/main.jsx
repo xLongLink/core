@@ -3,8 +3,7 @@ import { Logo } from '@xlonglink/core/brand';
 import { docsComponents, useGuidePath } from '@xlonglink/core/docs';
 import { Documentation } from '@xlonglink/core/layouts';
 import { Router, ScrollToSection } from '@xlonglink/core/router';
-import { Button, Icon } from '@xlonglink/core/ui';
-import { ThemeProvider, useTheme } from 'next-themes';
+import { ThemeProvider, ThemeToggle } from '@xlonglink/core/ui';
 import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -41,16 +40,6 @@ for (const [section, items] of Object.entries(sections)) {
     }
 }
 navigation.push(...views);
-
-function ThemeToggle() {
-    const { resolvedTheme, setTheme } = useTheme();
-    const next = resolvedTheme === 'dark' ? 'light' : 'dark';
-    return (
-        <Button variant="ghost" size="icon" aria-label={`Switch to ${next} theme`} onClick={() => setTheme(next)}>
-            <Icon icon={next === 'dark' ? 'moon' : 'sun'} size="sm" />
-        </Button>
-    );
-}
 
 const layout = {
     home: { href: '/', title: 'LongLink Core' },
@@ -91,7 +80,7 @@ function App() {
 
 createRoot(document.querySelector('#root')).render(
     <Router>
-        <ThemeProvider attribute="class" storageKey="ll-theme">
+        <ThemeProvider>
             <App />
         </ThemeProvider>
     </Router>

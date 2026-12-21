@@ -91,6 +91,7 @@ or creates a browser router. `Documentation` reads the active path automatically
 import { docsComponents, useGuidePath } from '@xlonglink/core/docs';
 import { Documentation } from '@xlonglink/core/layouts';
 import { Router, ScrollToSection } from '@xlonglink/core/router';
+import { ThemeProvider, ThemeToggle } from '@xlonglink/core/ui';
 import '@xlonglink/core/styles.css';
 import Introduction from './introduction.md';
 import Examples from './examples.mdx';
@@ -106,7 +107,7 @@ function Guide() {
   const path = useGuidePath();
   const Content = navigation.find(page => page.url === path)?.Content;
   return (
-    <Documentation navigation={navigation}>
+    <Documentation navigation={navigation} actions={<ThemeToggle />}>
       <ScrollToSection />
       {Content ? <Content components={docsComponents} /> : <h1>Page not found</h1>}
     </Documentation>
@@ -116,7 +117,9 @@ function Guide() {
 export default function App() {
   return (
     <Router>
-      <Guide />
+      <ThemeProvider>
+        <Guide />
+      </ThemeProvider>
     </Router>
   );
 }
@@ -130,7 +133,8 @@ Omit it if your app already handles scrolling.
 
 ## Theme
 
-[Theme variables](/getting-started#customize-the-theme) · `Documentation` props: `actions`, `renderHeader`
+The starter places `ThemeToggle` in the header's `actions` slot.
+Use one `ThemeProvider` for the site so pages share the same [theme preference](/getting-started#customize-the-theme).
 
 ## Static hosting
 

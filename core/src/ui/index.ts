@@ -16,6 +16,7 @@ export { Badge, type BadgeProps } from './badge.js';
 export { FileType } from './file-type.js';
 export { Card } from './card.js';
 export { ConfirmationProvider } from './confirmation.js';
+export { ThemeProvider, ThemeToggle } from './theme.js';
 export { Button } from './button.js';
 export { ButtonGroup, ButtonGroupText, ButtonGroupSeparator } from './button-group.js';
 export { Dropdown, type DropdownItem } from './dropdown.js';

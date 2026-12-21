@@ -2,6 +2,7 @@ import '@xlonglink/core/styles.css';
 import { docsComponents, useGuidePath } from '@xlonglink/core/docs';
 import { Documentation } from '@xlonglink/core/layouts';
 import { Router, ScrollToSection } from '@xlonglink/core/router';
+import { ThemeProvider, ThemeToggle } from '@xlonglink/core/ui';
 import { createRoot } from 'react-dom/client';
 
 import pages from './build' with { type: 'macro' };
@@ -41,7 +42,7 @@ function App() {
     const page = navigation.find(({ url }) => url === path);
 
     return (
-        <Documentation navigation={navigation}>
+        <Documentation navigation={navigation} actions={<ThemeToggle />}>
             <ScrollToSection />
             {page?.element ?? <h1>Page not found</h1>}
         </Documentation>
@@ -50,6 +51,8 @@ function App() {
 
 createRoot(document.querySelector('#root')).render(
     <Router>
-        <App />
+        <ThemeProvider>
+            <App />
+        </ThemeProvider>
     </Router>
 );

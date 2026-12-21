@@ -80,6 +80,28 @@ export function OrderFilter() {
 
 ## Customize the theme
 
+Wrap your app in `ThemeProvider` and place `ThemeToggle` in the header.
+Core follows the system theme until the user chooses light or dark.
+The choice persists across visits and syncs across tabs.
+
+```jsx
+import { ThemeProvider, ThemeToggle } from '@xlonglink/core/ui';
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <header>
+        <ThemeToggle />
+      </header>
+    </ThemeProvider>
+  );
+}
+```
+
+Inside the provider, `useTheme` from `@xlonglink/core/hooks` returns `theme`, `resolvedTheme`, and `setTheme`.
+`resolvedTheme` is `undefined` until the component mounts, then `light` or `dark`.
+Call `setTheme('system')` to follow the system again.
+
 Override [shadcn/ui theme tokens](https://ui.shadcn.com/docs/theming) in your CSS after the Core stylesheet.
 
 ```css
