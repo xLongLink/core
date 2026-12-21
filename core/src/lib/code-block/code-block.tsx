@@ -16,6 +16,7 @@ import {
 } from 'react';
 
 import { cn } from '../../utils.js';
+import { CodeCopy, type CodeCopyProps } from '../code-copy.js';
 import { Button } from '../native-button.js';
 import {
     highlightCode,
@@ -1667,46 +1668,12 @@ function CodeBlockLanguage({ className, children, ...props }: ComponentProps<'sp
 /*                                  Copy button                                */
 /* -------------------------------------------------------------------------- */
 
-function CopyIcon({ copied }: { copied: boolean }) {
-    return copied ? (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-        >
-            <path d="M20 6 9 17l-5-5" />
-        </svg>
-    ) : (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-        >
-            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-        </svg>
-    );
-}
-
-export type CodeBlockCopyButtonProps = {
+export type CodeBlockCopyButtonProps = CodeCopyProps & {
     value?: string;
-    timeout?: number;
-    onCopy?: (value: string) => void;
-    onCopyError?: (error: unknown) => void;
-    /** Accessible names, for localisation. */
-    labels?: { copy?: string; copied?: string };
     /** `pinned` floats over the surface; `inline` sits in a header. */
     position?: 'auto' | 'pinned' | 'inline';
     alwaysVisible?: boolean;
-} & Omit<ComponentProps<typeof Button>, 'value' | 'onCopy'>;
+};
 
 /**
  * Copy button. Inline inside a header, pinned over the surface anywhere else.
@@ -1716,21 +1683,14 @@ export type CodeBlockCopyButtonProps = {
  */
 function CodeBlockCopyButton({
     value,
-    timeout = 2000,
-    onCopy,
-    onCopyError,
-    labels,
     position = 'auto',
     alwaysVisible = false,
     className,
-    variant = 'ghost',
     size,
-    children,
     ...props
 }: CodeBlockCopyButtonProps) {
     const inHeader = useContext(CodeBlockHeaderContext);
-    const [copied, setCopied] = useState(false);
-    const [copyFailed, setCopyFailed] = useState(false);
+    const codeDocument = useContext(CodeBlockDocumentContext);
 
     const resolvedPosition = position === 'auto' ? (inHeader ? 'inline' : 'pinned') : position;
 
@@ -1739,64 +1699,16 @@ function CodeBlockCopyButton({
      shadcn button, so this stays style-aware instead of pinning a pixel size. */
     const resolvedSize = size ?? (resolvedPosition === 'inline' ? 'icon-sm' : 'icon');
 
-    useEffect(() => {
-        if (!copied || timeout === 0) return;
-        const id = window.setTimeout(() => setCopied(false), timeout);
-
-        return () => window.clearTimeout(id);
-    }, [copied, timeout]);
-
-    useEffect(() => {
-        if (!copyFailed) return;
-        const id = window.setTimeout(() => setCopyFailed(false), 2000);
-
-        return () => window.clearTimeout(id);
-    }, [copyFailed]);
-
-    const codeDocument = useContext(CodeBlockDocumentContext);
-
-    const handleClick = useCallback(async () => {
-        /* Server-highlighted blocks pass `lines` and no `code`, so the document
-       text is the fallback; without it this rendered a labelled control that
-       did nothing on the exact path the docs advertise. */
+    function getText() {
         const fallback = codeDocument?.code || codeDocument?.lines.map((line) => line.text).join('\n');
-
-        const payload = stripNotationComments(value ?? fallback ?? '');
-
-        if (!payload) return;
-
-        // Clipboard denial must not claim success, and retry clears the previous failure.
-        try {
-            await navigator.clipboard.writeText(payload);
-            setCopyFailed(false);
-            setCopied(true);
-            onCopy?.(payload);
-        } catch (error) {
-            setCopied(false);
-            setCopyFailed(true);
-            onCopyError?.(error);
-        }
-    }, [value, codeDocument, onCopy, onCopyError]);
+        return stripNotationComments(value ?? fallback ?? '');
+    }
 
     return (
-        <Button
-            type="button"
-            data-slot="code-block-copy"
-            data-copied={copied || undefined}
-            data-copy-failed={copyFailed || undefined}
+        <CodeCopy
+            getText={getText}
             data-position={resolvedPosition}
-            aria-label={
-                copyFailed
-                    ? 'Failed to copy value to clipboard.'
-                    : copied
-                      ? (labels?.copied ?? 'Copied')
-                      : (labels?.copy ?? 'Copy code')
-            }
-            variant={variant}
             size={resolvedSize}
-            onClick={() => {
-                void handleClick();
-            }}
             className={cn(
                 'shrink-0 [&_svg]:size-3.5',
                 resolvedPosition === 'pinned' &&
@@ -1810,12 +1722,7 @@ function CodeBlockCopyButton({
                 className
             )}
             {...props}
-        >
-            {children ?? <CopyIcon copied={copied} />}
-            <span className="sr-only" role={copyFailed ? 'alert' : 'status'}>
-                {copyFailed ? 'Failed to copy value to clipboard.' : copied ? (labels?.copied ?? 'Copied') : ''}
-            </span>
-        </Button>
+        />
     );
 }
 

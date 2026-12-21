@@ -1,7 +1,7 @@
-import { Check, Clipboard, X } from 'lucide-react';
 import { type ComponentProps, Fragment, useEffect, useRef, useState } from 'react';
 
 import { cn } from '../utils.js';
+import { CodeCopy } from './code-copy.js';
 
 type Line = { tokens: { content: string; color?: string; colorDark?: string }[] };
 type SourceProps = {
@@ -69,25 +69,6 @@ export function CodeBlock({
     ...props
 }: CodeBlockProps) {
     const block = useRef<HTMLPreElement>(null);
-    const [status, setStatus] = useState('Copy');
-    const reset = useRef<number | undefined>(undefined);
-    useEffect(() => () => window.clearTimeout(reset.current), []);
-    async function copy() {
-        const element = block.current;
-        if (!element) return;
-        let result: string;
-        try {
-            await navigator.clipboard.writeText(code ?? element.textContent ?? '');
-            result = 'Copied';
-        } catch {
-            result = 'Copy failed';
-        }
-        if (block.current !== element) return;
-        setStatus(result);
-        window.clearTimeout(reset.current);
-        reset.current = window.setTimeout(() => setStatus('Copy'), 2000);
-    }
-    const Icon = status === 'Copied' ? Check : status === 'Copy failed' ? X : Clipboard;
     return (
         <div
             className={cn('code-block', framed && 'sketch-frame', frameClassName)}
@@ -95,9 +76,7 @@ export function CodeBlock({
             data-wrap={wrap || undefined}
         >
             {language && <span>{language}</span>}
-            <button type="button" onClick={copy} aria-label={status} title={status}>
-                <Icon size={16} />
-            </button>
+            <CodeCopy getText={() => code ?? block.current?.textContent ?? ''} />
             <pre {...props} ref={block}>
                 {code === undefined ? (
                     children

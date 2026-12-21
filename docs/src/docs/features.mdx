@@ -7,6 +7,8 @@ order: 8
 
 ## Code blocks
 
+Use Markdown fences for static examples. Each fence includes a copy button.
+
 ```js
 function isBalanced(debit, credit) {
   return debit === credit;
@@ -21,15 +23,13 @@ function isBalanced(debit, credit) {
 ```
 ````
 
-```jsx
-import { CodeBlock } from '@xlonglink/core/docs';
+For generated commands or logs, use `CodeBlock` from the UI package. `copyable` copies the original string, including whitespace and comments.
 
-export function Install() {
-  return (
-    <CodeBlock>
-      <code>bun add @xlonglink/core</code>
-    </CodeBlock>
-  );
+```jsx
+import { CodeBlock } from '@xlonglink/core/ui';
+
+export function Install({ packageName }) {
+  return <CodeBlock code={`bun add ${packageName}`} language="bash" copyable />;
 }
 ```
 

@@ -9,7 +9,20 @@ import {
     CodeBlockHeader,
     CodeBlockTitle
 } from '../src/lib/code-block/code-block';
+import * as ui from '../src/ui/code-block';
 import { actAsync, withMounted } from './render';
+
+it('copies raw log lines including notation comments, blank lines and trailing whitespace', async () => {
+    const code = 'started // [!code ++]\n\nfinished  \n';
+    await withMounted(<ui.CodeBlock code={code} copyable showLineNumbers wrap />, async (output) => {
+        const copy = output.querySelector<HTMLButtonElement>('[aria-label="Copy code"]');
+        if (!copy) throw new Error('Expected log copy control');
+
+        await actAsync(() => copy.click());
+
+        await expect(navigator.clipboard.readText()).resolves.toBe(code);
+    });
+});
 
 it('copies source including final newlines independently of the bounded surface and line numbers', async () => {
     // Presentation controls must not enter the clipboard payload.

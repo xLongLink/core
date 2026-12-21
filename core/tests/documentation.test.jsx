@@ -11,6 +11,17 @@ import { Router } from '../src/router';
 import { Link } from '../src/ui/link';
 import { actAsync, withMounted } from './render';
 
+it('copies only the code from a Markdown fence', async () => {
+    const { default: Guide } = await evaluate('```bash\nbun install\nbun run build\n```', runtime);
+    await withMounted(<Guide components={docsComponents} />, async (root) => {
+        const copy = root.querySelector('[aria-label="Copy code"]');
+
+        await actAsync(() => copy.click());
+
+        await expect(navigator.clipboard.readText()).resolves.toBe('bun install\nbun run build\n');
+    });
+});
+
 it('switches from a titled fence to a tab with prose and code without consuming inline colons', async () => {
     const source = `::::tabs
 
