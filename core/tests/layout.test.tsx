@@ -32,7 +32,7 @@ it('keeps a focused draft when an adaptive layout expands', async () => {
     function Example() {
         const [wide, setWide] = useState(false);
         return (
-            <Stack as="main" container={wide ? '5xl' : 'xs'}>
+            <Stack as="main" fill container={wide ? 'full' : 1056}>
                 <Grid columns={wide ? 3 : 1}>
                     <Stack direction="horizontal" adaptive>
                         <input aria-label="Company" />
@@ -51,10 +51,13 @@ it('keeps a focused draft when an adaptive layout expands', async () => {
         if (!input || !button) throw new Error('Missing draft controls');
         input.focus();
         input.value = 'Acme';
+        const container = output.querySelector('main')?.parentElement;
+        expect(container?.style.maxWidth).toBe('1056px');
 
         await actAsync(() => button.click());
 
         expect(button.disabled).toBe(true);
+        expect(container?.style.maxWidth).toBe('');
         expect(document.activeElement).toBe(input);
         expect(output.querySelector('main input')).toBe(input);
         expect(input.value).toBe('Acme');

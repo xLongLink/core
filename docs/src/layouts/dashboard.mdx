@@ -33,7 +33,7 @@ export default function Orders() {
         </SidebarMenu>
       }
     >
-      <Stack padding={4}>
+      <Stack fill container="5xl" padding={4}>
         <Heading level={1}>Orders</Heading>
       </Stack>
     </Dashboard>
@@ -43,5 +43,7 @@ export default function Orders() {
 
 Pass a workspace switcher to `sidebarHeader` and a profile menu to `sidebarFooter`.
 Use `actions` for toolbar buttons. Omit all three sidebar props for a standalone page.
+
+Use `Stack fill` to occupy the space below the toolbar. Add `justify="center"` to center short content vertically. Longer pages scroll with the document.
 
 Use `useSidebar` from `@xlonglink/core/hooks` inside a navigation component to close the mobile drawer after client-side navigation.

@@ -21,7 +21,8 @@ const widths = {
 
 type StackProps = PublicProps<HTMLAttributes<HTMLElement>> & {
     as?: 'div' | 'main' | 'section' | 'aside' | 'figure' | 'footer' | 'header' | 'nav' | 'ul' | 'dl';
-    container?: keyof typeof widths;
+    container?: keyof typeof widths | number;
+    fill?: boolean;
     adaptive?: boolean;
     direction?: 'horizontal' | 'vertical';
     justify?: 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
@@ -38,6 +39,7 @@ type StackProps = PublicProps<HTMLAttributes<HTMLElement>> & {
 export function Stack({
     as: Component = 'div',
     container,
+    fill = false,
     adaptive = false,
     direction = 'vertical',
     justify,
@@ -59,8 +61,9 @@ export function Stack({
             ...props,
             className: cn(
                 'flex min-h-0 min-w-0 gap-3',
+                fill && 'grow',
                 direction === 'vertical' ? 'flex-col' : collapse ? 'flex-col @md:flex-row' : 'flex-row',
-                container && 'px-4 py-6 @2xl:px-6 @2xl:py-8 @5xl:py-12',
+                container !== undefined && 'px-4 py-6 @2xl:px-6 @2xl:py-8 @5xl:py-12',
                 justify &&
                     {
                         start: 'justify-start',
@@ -84,7 +87,19 @@ export function Stack({
         children
     );
 
-    if (!container && !collapse) return stack;
+    if (container === undefined && !collapse) return stack;
 
-    return <div className={cn('@container w-full min-w-0', container && ['mx-auto', widths[container]])}>{stack}</div>;
+    return (
+        <div
+            className={cn(
+                '@container w-full min-w-0',
+                fill && 'flex grow flex-col',
+                container !== undefined && 'mx-auto',
+                typeof container === 'string' && widths[container]
+            )}
+            style={{ maxWidth: typeof container === 'number' ? container : undefined }}
+        >
+            {stack}
+        </div>
+    );
 }

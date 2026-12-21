@@ -111,12 +111,7 @@ function Surface({
 }: Pick<DashboardProps, 'breadcrumb' | 'actions' | 'children'> & { collapsed?: boolean; trigger?: ReactNode }) {
     const toolbar = trigger != null || breadcrumb != null || actions != null;
     return (
-        <div
-            className={cn(
-                'relative isolate grid min-h-dvh min-w-0 grid-cols-[minmax(0,1fr)] [--surface-content-height:calc(100dvh-1rem-var(--toolbar-height))]',
-                toolbar ? '[--toolbar-height:3.5rem]' : '[--toolbar-height:0px]'
-            )}
-        >
+        <div className="relative isolate grid min-h-dvh min-w-0 grid-cols-[minmax(0,1fr)]">
             <div
                 aria-hidden="true"
                 className={cn(
@@ -126,14 +121,9 @@ function Surface({
             >
                 <div className="h-full rounded-xl bg-card" />
             </div>
-            <div
-                className={cn(
-                    'relative z-10 col-start-1 row-start-1 flex min-w-0 flex-col self-start p-2',
-                    collapsed && 'ps-0'
-                )}
-            >
+            <div className={cn('relative z-10 col-start-1 row-start-1 flex min-w-0 flex-col p-2', collapsed && 'ps-0')}>
                 {toolbar && (
-                    <div className="sticky top-2 z-20 flex h-(--toolbar-height) shrink-0 items-center gap-2 rounded-t-xl bg-card px-4 text-muted-foreground">
+                    <div className="sticky top-2 z-20 flex min-h-14 shrink-0 items-center gap-2 rounded-t-xl bg-card px-4 text-muted-foreground">
                         {trigger}
                         {trigger && breadcrumb != null && (
                             <div className="flex h-5">
