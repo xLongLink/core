@@ -20,7 +20,7 @@ export function Empty({
             data-slot="empty"
             className="flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance"
         >
-            <div data-slot="empty-header" className="flex max-w-sm flex-col items-center gap-2">
+            <div data-slot="empty-header" className="flex w-full max-w-sm flex-col items-center gap-2 wrap-anywhere">
                 {icon && (
                     <div
                         data-slot="empty-icon"

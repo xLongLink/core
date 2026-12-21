@@ -5,6 +5,7 @@ import { cn } from '../utils.js';
 
 export interface TextProps extends Omit<PublicProps<ComponentPropsWithoutRef<'span'>>, 'color'> {
     as?: 'span' | 'p';
+    font?: 'mono';
     maxLines?: number;
     size?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl';
     weight?: 'normal' | 'medium' | 'semibold' | 'bold';
@@ -16,6 +17,7 @@ export interface TextProps extends Omit<PublicProps<ComponentPropsWithoutRef<'sp
 /** Displays text with optional line truncation, inheriting surrounding typography. */
 export function Text({
     as: Component = 'span',
+    font,
     maxLines = 0,
     size,
     weight,
@@ -29,6 +31,7 @@ export function Text({
             data-slot="text"
             {...props}
             className={cn(
+                font === 'mono' && 'font-mono wrap-anywhere',
                 size &&
                     {
                         xs: 'text-xs',

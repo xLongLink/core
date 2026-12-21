@@ -9,7 +9,7 @@ import { Box, Text } from '@xlonglink/core/ui';
 export function Example() {
   return (
     <Text as="p" size="sm" tone="muted">
-      Normal <b>bold</b> and <i>italic</i>
+      Build <Text font="mono">a493feb</Text>
     </Text>
   );
 }
@@ -26,7 +26,7 @@ import { Text } from '@xlonglink/core/ui';
 export function Example() {
   return (
     <Text as="p" size="sm" tone="muted">
-      Normal <b>bold</b> and <i>italic</i>
+      Build <Text font="mono">a493feb</Text>
     </Text>
   );
 }
@@ -38,9 +38,12 @@ export function Example() {
 | --- | --- | --- |
 | `as` | `"span" \| "p"` | `"span"` |
 | `children` | `ReactNode` | - |
+| `font` | `"mono"` | Inherited |
 | `size` | `"xs" \| "sm" \| "base" \| "lg" \| "xl" \| "2xl"` | - |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold"` | - |
 | `tone` | `"default" \| "muted" \| "destructive"` | - |
 | `align` | `"start" \| "center" \| "end"` | - |
 | `tabularNums` | `boolean` | - |
 | `maxLines` | `number` | `0` |
+
+Use `font="mono"` for identifiers. Long identifiers wrap to fit the available space.
