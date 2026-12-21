@@ -74,17 +74,17 @@ it('adds the searched nested field rather than a field with the same id in anoth
             if (!add) throw new Error('Missing Add filter button');
 
             // Act
-            await actAsync(async () => events.click(add));
+            await actAsync(() => events.click(add));
             const search = document.querySelector<HTMLInputElement>('input[placeholder="Search attributes..."]');
             if (!search) throw new Error('Missing field search');
 
-            await actAsync(async () => events.type(search, 'invoicing'));
+            await actAsync(() => events.type(search, 'invoicing'));
             const result = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find((option) =>
                 option.textContent?.includes('Invoice city')
             );
             if (!result) throw new Error('Missing nested search result');
 
-            await actAsync(async () => events.click(result));
+            await actAsync(() => events.click(result));
 
             // Assert
             expect(changes).toHaveLength(1);

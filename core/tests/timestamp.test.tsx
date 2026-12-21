@@ -1,11 +1,10 @@
 import { expect, it, vi } from 'bun:test';
 
 import userEvent from '@testing-library/user-event';
-import { act } from 'react';
 
 import { formatRelativeTimestamp } from '../src/lib/timestamp';
 import { Timestamp } from '../src/ui/timestamp';
-import { renderStatic, withMounted } from './render';
+import { actAsync, renderStatic, withMounted } from './render';
 
 it.each([
     ['date', 'Feb 19, 2026'],
@@ -120,7 +119,7 @@ it('copies through the keyboard, announces success, resets feedback, and never s
                 expect(time?.getAttribute('aria-label')).toBe(
                     new Intl.DateTimeFormat('en', { ...fullOptions, timeZoneName: 'long' }).format(date)
                 );
-                await act(async () => user.tab());
+                await actAsync(() => user.tab());
                 expect(document.activeElement).toBe(time);
 
                 expect(document.querySelector('[role="dialog"] button')).not.toBeNull();
@@ -132,26 +131,26 @@ it('copies through the keyboard, announces success, resets feedback, and never s
                 expect(time?.hasAttribute('aria-haspopup')).toBe(false);
                 expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Timestamp details');
                 expect(document.querySelector('[role="tooltip"]')).toBeNull();
-                await act(async () => user.tab());
+                await actAsync(() => user.tab());
                 const copyButton = document.querySelector('[role="dialog"] button');
                 expect(document.activeElement).toBe(copyButton);
 
                 const fullDate = document.querySelector('[role="dialog"] dd span')!.textContent;
-                await act(async () => user.keyboard('{Enter}'));
+                await actAsync(() => user.keyboard('{Enter}'));
 
                 await expect(navigator.clipboard.readText()).resolves.toBe(fullDate);
                 expect(copyButton?.getAttribute('aria-label')).toBe('Copied');
                 expect(document.querySelector('[role="status"]')?.textContent).toBe('Copied');
                 expect(submitted).not.toHaveBeenCalled();
 
-                await act(async () => {
+                await actAsync(async () => {
                     await vi.advanceTimersByTimeAsync(1500);
                 });
                 expect(copyButton?.getAttribute('aria-label')).toBe(`Copy ${fullDate}`);
                 expect(document.querySelector('[role="status"]')?.textContent).toBe('');
 
-                await act(async () => user.keyboard('{Escape}'));
-                await act(async () => vi.advanceTimersByTimeAsync(0));
+                await actAsync(() => user.keyboard('{Escape}'));
+                await actAsync(() => vi.advanceTimersByTimeAsync(0));
                 expect(document.querySelector('[role="dialog"]')).toBeNull();
                 expect(document.activeElement).toBe(time);
             }
@@ -170,10 +169,10 @@ it('keeps clipboard rejection silent instead of reporting a false copy success',
 
     try {
         await withMounted(<Timestamp value={new Date().toISOString()} format="relative" />, async () => {
-            await act(async () => user.tab());
+            await actAsync(() => user.tab());
             await vi.waitFor(() => expect(document.querySelector('[role="dialog"] button')).not.toBeNull());
-            await act(async () => user.tab());
-            await act(async () => user.keyboard('{Enter}'));
+            await actAsync(() => user.tab());
+            await actAsync(() => user.keyboard('{Enter}'));
 
             expect(write).toHaveBeenCalledOnce();
             expect(document.querySelector('[role="dialog"] button')?.getAttribute('aria-label')).toMatch(/^Copy /);
@@ -194,7 +193,7 @@ it('keeps hovered timestamp details open while the pointer moves onto its copy a
 
             if (!time) throw new Error('Missing timestamp');
 
-            await act(async () => {
+            await actAsync(async () => {
                 await user.hover(time);
                 await vi.advanceTimersByTimeAsync(350);
             });
@@ -203,7 +202,7 @@ it('keeps hovered timestamp details open while the pointer moves onto its copy a
 
             if (!(copyButton instanceof HTMLElement)) throw new Error('Missing copy action');
 
-            await act(async () => {
+            await actAsync(async () => {
                 await user.hover(copyButton);
                 await vi.advanceTimersByTimeAsync(250);
             });

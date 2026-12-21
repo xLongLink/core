@@ -1,10 +1,8 @@
 import { afterEach, expect, it, vi } from 'bun:test';
 
-import { act } from 'react';
-
 import * as icons from '../src/lib/icons';
 import { Icon } from '../src/ui/icon';
-import { withMounted } from './render';
+import { actAsync, withMounted } from './render';
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -17,7 +15,7 @@ it('keeps a decorative warning glyph after deferred loading fails', async () => 
 
     try {
         await withMounted(<Icon icon="search" size="md" />, async (output) => {
-            await act(async () => {
+            await actAsync(async () => {
                 await vi.runAllTimersAsync();
             });
 

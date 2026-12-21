@@ -1,10 +1,10 @@
 import { expect, it, vi } from 'bun:test';
 
 import userEvent from '@testing-library/user-event';
-import { act, useState } from 'react';
+import { useState } from 'react';
 
 import { ChartContainer, ChartLegendContent, ChartTooltipContent } from '../src/lib/chart';
-import { withMounted } from './render';
+import { actAsync, withMounted } from './render';
 
 it('updates tooltip and legend entries with duplicate display names without duplicate keys', async () => {
     // Arrange
@@ -44,7 +44,7 @@ it('updates tooltip and legend entries with duplicate display names without dupl
             if (!remove) throw new Error('Expected removal control');
             const user = userEvent.setup();
             expect(output.textContent?.match(/Orders/g)).toHaveLength(4);
-            await act(async () => user.click(remove));
+            await actAsync(() => user.click(remove));
 
             // Assert
             expect(output.textContent?.match(/Orders/g)).toHaveLength(2);

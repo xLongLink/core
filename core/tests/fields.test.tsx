@@ -1,11 +1,11 @@
 import { expect, it, vi } from 'bun:test';
 
 import userEvent from '@testing-library/user-event';
-import { act, useState } from 'react';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { Checkbox, Combobox, Field, Form, Input, RadioGroup, Select, Slider, Switch, Textarea } from '../src/ui';
-import { withMounted } from './render';
+import { actAsync, withMounted } from './render';
 
 it('focuses the invalid text field and preserves its descriptions after correction', async () => {
     function EmailForm() {
@@ -36,7 +36,7 @@ it('focuses the invalid text field and preserves its descriptions after correcti
 
         if (!input || !save) throw new Error('Expected the email form');
         const user = userEvent.setup();
-        await act(async () => user.click(save));
+        await actAsync(() => user.click(save));
         expect(document.activeElement).toBe(input);
         expect(input.getAttribute('aria-invalid')).toBe('true');
         expect(document.getElementById('email-error')?.textContent).toBe('Enter a work email.');
@@ -46,7 +46,7 @@ it('focuses the invalid text field and preserves its descriptions after correcti
             'email-error'
         ]);
 
-        await act(async () => user.type(input, 'mara@example.com'));
+        await actAsync(() => user.type(input, 'mara@example.com'));
         expect(input.getAttribute('aria-invalid')).not.toBe('true');
         expect(input.getAttribute('aria-describedby')?.split(' ')).toStrictEqual(['policy', 'email-description']);
         expect(document.getElementById('email-error')).toBeNull();
@@ -90,7 +90,7 @@ it.each([Input, Textarea])(
             expect(control.getAttribute('aria-invalid')).toBe('true');
 
             // Act
-            await act(async () => user.type(control, 'mara@example.com'));
+            await actAsync(() => user.type(control, 'mara@example.com'));
 
             // Assert
             expect(control.id).toBe('account-email');
@@ -150,7 +150,7 @@ it.each([Select, Combobox, RadioGroup])(
 
             if (!save) throw new Error('Expected submit control');
             const user = userEvent.setup();
-            await act(async () => user.click(save));
+            await actAsync(() => user.click(save));
             expect(saved).toStrictEqual([]);
             expect(output.querySelector('[role="alert"]')?.textContent).toBe('Choose a plan.');
             expect(document.activeElement?.matches('[role="combobox"], [role="radio"], input[type="radio"]')).toBe(
@@ -191,7 +191,7 @@ it.each([Select, Combobox])(
                 const labelledBy = trigger.getAttribute('aria-labelledby');
                 const describedBy = trigger.getAttribute('aria-describedby');
                 const user = userEvent.setup();
-                await act(async () => user.click(trigger));
+                await actAsync(() => user.click(trigger));
                 await vi.waitFor(() =>
                     expect(
                         Array.from(document.querySelectorAll('[role="option"]')).some(
@@ -204,16 +204,16 @@ it.each([Select, Combobox])(
                 );
 
                 if (!engineering) throw new Error('Expected Engineering option');
-                await act(async () => user.click(engineering));
+                await actAsync(() => user.click(engineering));
                 await vi.waitFor(() =>
                     expect(new FormData(form).getAll('teams')).toStrictEqual(['design', 'engineering'])
                 );
                 expect(new FormData(form).has('excluded')).toBe(false);
-                await act(async () => user.keyboard('{Escape}'));
+                await actAsync(() => user.keyboard('{Escape}'));
                 form.addEventListener('reset', (event) => event.preventDefault(), { once: true });
-                await act(async () => user.click(reset));
+                await actAsync(() => user.click(reset));
                 expect(new FormData(form).getAll('teams')).toStrictEqual(['design', 'engineering']);
-                await act(async () => user.click(reset));
+                await actAsync(() => user.click(reset));
                 await vi.waitFor(() => expect(new FormData(form).getAll('teams')).toStrictEqual(['design']));
                 const restored = output.querySelector<HTMLElement>('[role="combobox"]');
                 expect(restored?.id).toBe(id);
@@ -262,11 +262,11 @@ it.each([Checkbox, Switch])('submits boolean changes and restores the form defau
         const reset = output.querySelector('[type="reset"]');
         if (!control || !save || !reset) throw new Error('Missing preferences controls');
         const user = userEvent.setup();
-        await act(async () => user.click(control));
+        await actAsync(() => user.click(control));
         expect(changed).toHaveBeenCalledWith(false);
-        await act(async () => user.click(save));
+        await actAsync(() => user.click(save));
         expect(saved).toHaveBeenCalledWith({ approved: false });
-        await act(async () => user.click(reset));
+        await actAsync(() => user.click(reset));
         expect(control.getAttribute('aria-checked')).toBe('true');
     });
 });
@@ -294,9 +294,9 @@ it.each([Checkbox, Switch])(
                 const user = userEvent.setup();
 
                 // Act
-                await act(async () => user.click(control));
+                await actAsync(() => user.click(control));
                 expect(new FormData(form).has('updates')).toBe(true);
-                await act(async () => user.click(reset));
+                await actAsync(() => user.click(reset));
 
                 // Assert
                 const restored = output.querySelector<HTMLElement>('[role="checkbox"], [role="switch"]');
@@ -332,17 +332,17 @@ it('searches option labels, recovers from no results, and submits a value rather
 
             if (!input || !form) throw new Error('Expected searchable selection');
             const user = userEvent.setup();
-            await act(async () => user.type(input, 'Unavailable'));
+            await actAsync(() => user.type(input, 'Unavailable'));
             await vi.waitFor(() =>
                 expect(document.querySelector('[data-slot="combobox-empty"]')?.textContent).toBe('No matching people')
             );
             expect(new FormData(form).get('assignee')).not.toBe('Unavailable');
-            await act(async () => user.clear(input));
-            await act(async () => user.type(input, 'Elena'));
+            await actAsync(() => user.clear(input));
+            await actAsync(() => user.type(input, 'Elena'));
             await vi.waitFor(() =>
                 expect(document.querySelector('[data-slot="combobox-item"]')?.textContent).toBe('Elena Rossi')
             );
-            await act(async () => user.keyboard('{ArrowDown}{Enter}'));
+            await actAsync(() => user.keyboard('{ArrowDown}{Enter}'));
             await vi.waitFor(() => expect(new FormData(form).get('assignee')).toBe('person-93'));
             expect(input.value).toBe('Elena Rossi');
         }
@@ -378,10 +378,10 @@ it('keeps controlled radio selection and option labels associated after a caller
 
         if (!form || !team || !solo) throw new Error('Expected labeled plan choices');
         const user = userEvent.setup();
-        await act(async () => user.click(team));
+        await actAsync(() => user.click(team));
         expect(output.querySelector('output')?.textContent).toBe('team');
         expect(new FormData(form).get('plan')).toBe('team');
-        await act(async () => user.keyboard('{ArrowLeft}'));
+        await actAsync(() => user.keyboard('{ArrowLeft}'));
         expect(output.querySelector('output')?.textContent).toBe('solo');
         expect(new FormData(form).get('plan')).toBe('solo');
     });
@@ -422,7 +422,7 @@ it('keeps the first duplicate combobox option authoritative and refreshes labels
         expect(output.querySelector('[data-slot="combobox-chip"][aria-label="Design"]')).not.toBeNull();
         expect(output.querySelector('[data-slot="combobox-chip"][aria-label="retired"]')).not.toBeNull();
         const user = userEvent.setup();
-        await act(async () => user.click(input));
+        await actAsync(() => user.click(input));
         await vi.waitFor(() => {
             const design = Array.from(document.querySelectorAll('[role="option"]')).find(
                 (option) => option.textContent === 'Design'
@@ -439,10 +439,10 @@ it('keeps the first duplicate combobox option authoritative and refreshes labels
 
         expect(designOptions).toHaveLength(1);
         expect(designOptions[0].getAttribute('aria-disabled')).toBe('true');
-        await act(async () => user.click(designOptions[0]));
+        await actAsync(() => user.click(designOptions[0]));
         expect(new FormData(form).getAll('teams')).toStrictEqual(['design', 'retired']);
-        await act(async () => user.keyboard('{Escape}'));
-        await act(async () => user.click(refresh));
+        await actAsync(() => user.keyboard('{Escape}'));
+        await actAsync(() => user.click(refresh));
         await vi.waitFor(() =>
             expect(output.querySelector('[data-slot="combobox-chip"][aria-label="Product design"]')).not.toBeNull()
         );
@@ -475,7 +475,7 @@ it('submits one keyboard-edited value from the labeled scalar slider example', a
             expect(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent).toMatch(/\S/);
 
             const user = userEvent.setup();
-            await act(async () => {
+            await actAsync(async () => {
                 await user.tab();
                 await user.keyboard('{ArrowRight}');
             });
@@ -503,9 +503,9 @@ it('preserves thumb focus and range values while editing the internally composed
 
         if (!input) throw new Error('Expected a range slider');
         const user = userEvent.setup();
-        await act(async () => user.tab());
+        await actAsync(() => user.tab());
         const focused = document.activeElement;
-        await act(async () => user.keyboard('{ArrowRight}{ArrowRight}'));
+        await actAsync(() => user.keyboard('{ArrowRight}{ArrowRight}'));
         expect(output.querySelector('output')?.textContent).toBe('30,80');
         expect(document.activeElement).toBe(focused);
         const thumbs = Array.from(output.querySelectorAll<HTMLInputElement>('input[type="range"]'));

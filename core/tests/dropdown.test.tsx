@@ -1,10 +1,10 @@
 import { expect, it, vi } from 'bun:test';
 
 import userEvent from '@testing-library/user-event';
-import { act, useState } from 'react';
+import { useState } from 'react';
 
 import { Button, Dropdown } from '../src/ui';
-import { withMounted } from './render';
+import { actAsync, withMounted } from './render';
 
 it('activates a grouped action by keyboard and restores focus without submitting the form', async () => {
     // Arrange
@@ -41,13 +41,13 @@ it('activates a grouped action by keyboard and restores focus without submitting
             if (!trigger) throw new Error('Expected an actions button');
             // Act
             trigger.focus();
-            await act(async () => user.keyboard('{ArrowDown}'));
+            await actAsync(() => user.keyboard('{ArrowDown}'));
             const disabled = document.querySelector<HTMLElement>('[role="menuitem"][aria-disabled="true"]');
             if (!disabled) throw new Error('Expected a disabled action');
-            await act(async () => user.click(disabled));
+            await actAsync(() => user.click(disabled));
             expect(events).toStrictEqual([]);
-            await act(async () => user.keyboard('e'));
-            await act(async () => user.keyboard('{Enter}'));
+            await actAsync(() => user.keyboard('e'));
+            await actAsync(() => user.keyboard('{Enter}'));
             // Assert
             expect(events).toStrictEqual(['edit']);
             await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
@@ -97,17 +97,17 @@ it('toggles a checkbox without closing and selects a nested radio option', async
         const trigger = output.querySelector('button');
         if (!trigger) throw new Error('Expected a settings button');
         // Act
-        await act(async () => user.click(trigger));
+        await actAsync(() => user.click(trigger));
         const checkbox = document.querySelector<HTMLElement>('[role="menuitemcheckbox"]');
         if (!checkbox) throw new Error('Missing checkbox');
-        await act(async () => user.click(checkbox));
+        await actAsync(() => user.click(checkbox));
         // Assert
         expect(checkbox.getAttribute('aria-checked')).toBe('true');
         expect(trigger.getAttribute('aria-expanded')).toBe('true');
         // Act
         const submenu = document.querySelector<HTMLElement>('[role="menuitem"][aria-haspopup="menu"]');
         if (!submenu) throw new Error('Missing submenu');
-        await act(async () => {
+        await actAsync(async () => {
             submenu.focus();
             await user.keyboard('{ArrowRight}');
         });
@@ -115,7 +115,7 @@ it('toggles a checkbox without closing and selects a nested radio option', async
             (item) => item.textContent === 'Compact'
         );
         if (!compact) throw new Error('Missing compact option');
-        await act(async () => user.click(compact));
+        await actAsync(() => user.click(compact));
         // Assert
         expect(output.querySelector('output')?.textContent).toBe('Numbered compact');
     });

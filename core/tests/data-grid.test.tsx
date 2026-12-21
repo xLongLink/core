@@ -48,7 +48,7 @@ it('sorts computed values before pagination and keeps selection across searches'
             const search = output.querySelector('input[type="search"]');
             if (!sort || !(search instanceof HTMLInputElement)) throw new Error('Missing grid controls');
             // Act
-            await actAsync(async () => user.click(sort));
+            await actAsync(() => user.click(sort));
             // Assert
             expect(output.querySelector('tbody')?.textContent).toContain('$6');
             const select = output.querySelector<HTMLElement>('tbody [aria-label="Select row"]');
@@ -57,13 +57,13 @@ it('sorts computed values before pagination and keeps selection across searches'
             );
             if (!select || !next) throw new Error('Missing selection or pagination');
             // Act
-            await actAsync(async () => user.click(select));
-            await actAsync(async () => user.click(next));
+            await actAsync(() => user.click(select));
+            await actAsync(() => user.click(next));
             // Assert
             expect(selected).toStrictEqual([rows[1]]);
             expect(output.querySelector('tbody')?.textContent).toContain('$40');
             // Act
-            await actAsync(async () => user.type(search, '6'));
+            await actAsync(() => user.type(search, '6'));
             // Assert
             expect(output.textContent).toContain('1 - 1 of 1');
             expect(output.querySelector('tbody [aria-label="Select row"]')?.getAttribute('aria-checked')).toBe('true');
@@ -87,7 +87,7 @@ it('replaces the selected record in single mode without activating the row', asy
         async (output) => {
             // Act
             for (const checkbox of output.querySelectorAll<HTMLElement>('tbody [aria-label="Select row"]')) {
-                await actAsync(async () => user.click(checkbox));
+                await actAsync(() => user.click(checkbox));
             }
             // Assert
             expect(events).toStrictEqual(['a', 'b']);
@@ -126,7 +126,7 @@ it('paginates an externally controlled table without requiring child primitives'
         const next = [...output.querySelectorAll('button')].find((button) => button.textContent === 'Go to next page');
         if (!next) throw new Error('Missing server pagination');
         // Act
-        await actAsync(async () => user.click(next));
+        await actAsync(() => user.click(next));
         // Assert
         expect(output.querySelector('tbody')?.textContent).toContain('Second');
         expect(output.textContent).toContain('11 - 11 of 11');
@@ -172,7 +172,7 @@ it('uses server totals for pagination while preserving displayed rows and their 
         if (!next) throw new Error('Expected next page control');
 
         // Act
-        await actAsync(async () => user.click(next));
+        await actAsync(() => user.click(next));
 
         // Assert
         expect(output.textContent).toContain('3 - 4 of 25');
@@ -181,7 +181,7 @@ it('uses server totals for pagination while preserving displayed rows and their 
         // Act
         const update = output.querySelector<HTMLButtonElement>('button');
         if (!update) throw new Error('Expected total update control');
-        await actAsync(async () => user.click(update));
+        await actAsync(() => user.click(update));
 
         // Assert
         expect(output.querySelector('table')?.getAttribute('aria-rowcount')).toBe('3');
@@ -241,14 +241,14 @@ it('updates pagination and select-all availability from the filtered row model',
         if (!north || !missing) throw new Error('Expected filter controls');
 
         // Act
-        await actAsync(async () => user.click(select));
+        await actAsync(() => user.click(select));
 
         // Assert
         expect(selectAll.getAttribute('aria-checked')).toBe('mixed');
 
         // Act
-        await actAsync(async () => user.click(select));
-        await actAsync(async () => user.click(north));
+        await actAsync(() => user.click(select));
+        await actAsync(() => user.click(north));
 
         // Assert
         expect(output.textContent).toContain('1 - 1 of 1');
@@ -258,7 +258,7 @@ it('updates pagination and select-all availability from the filtered row model',
         ).not.toBe('true');
 
         // Act
-        await actAsync(async () => user.click(selectAll));
+        await actAsync(() => user.click(selectAll));
 
         // Assert
         expect(output.querySelector('output')?.textContent).toBe('north');
@@ -266,7 +266,7 @@ it('updates pagination and select-all availability from the filtered row model',
         expect(selectAll.getAttribute('aria-checked')).toBe('true');
 
         // Act
-        await actAsync(async () => user.click(missing));
+        await actAsync(() => user.click(missing));
 
         // Assert
         expect(output.textContent).toContain('0 - 0 of 0');

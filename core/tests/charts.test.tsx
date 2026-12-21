@@ -67,13 +67,13 @@ it('keeps reordered area values, legend labels, and unique gradients associated 
 
         if (!chart) throw new Error('Expected keyboard-accessible area chart');
         await actAsync(() => chart.focus());
-        await actAsync(async () => user.keyboard('{ArrowRight}'));
+        await actAsync(() => user.keyboard('{ArrowRight}'));
 
         for (const reversed of [false, true]) {
             if (reversed) {
-                await actAsync(async () => user.click(reorder));
+                await actAsync(() => user.click(reorder));
                 await actAsync(() => chart.focus());
-                await actAsync(async () => user.keyboard('{ArrowLeft}{ArrowRight}'));
+                await actAsync(() => user.keyboard('{ArrowLeft}{ArrowRight}'));
             }
             // Assert
             await vi.waitFor(() => {
@@ -127,7 +127,7 @@ it.each([PieChart, RadialBarChart])(
                     expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('Partner');
                     expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('60');
                 });
-                await actAsync(async () => user.keyboard('{ArrowRight}'));
+                await actAsync(() => user.keyboard('{ArrowRight}'));
                 await vi.waitFor(() => {
                     expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('Direct');
                     expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('40');
@@ -181,36 +181,36 @@ it('refreshes literal row keys without accepting row styling or treating zero as
 
         if (!chart) throw new Error('Expected keyboard-accessible chart');
         await actAsync(() => chart.focus());
-        await actAsync(async () => user.keyboard('{ArrowRight}'));
+        await actAsync(() => user.keyboard('{ArrowRight}'));
         await vi.waitFor(() => {
             expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('Shipments');
             expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('12');
         });
 
-        await actAsync(async () => user.click(zero));
+        await actAsync(() => user.click(zero));
         expect(output.querySelector('[role="status"]')).toBeNull();
         expect(output.querySelector('[role="alert"]')).toBeNull();
         expect(output.querySelector('svg')).not.toBeNull();
         await actAsync(() => chart.focus());
-        await actAsync(async () => user.keyboard('{Enter}'));
+        await actAsync(() => user.keyboard('{Enter}'));
         await vi.waitFor(() => {
             const tooltip = output.querySelector('.recharts-tooltip-wrapper');
             expect(tooltip?.textContent).toContain('Shipments0');
             expect(tooltip?.textContent).not.toContain('12');
         });
 
-        await actAsync(async () => user.click(invalid));
+        await actAsync(() => user.click(invalid));
         expect(output.querySelector('[role="alert"]')?.textContent).toContain('finite numbers');
         expect(output.querySelector('svg')).toBeNull();
 
-        await actAsync(async () => user.click(recover));
+        await actAsync(() => user.click(recover));
         await vi.waitFor(() => expect(output.querySelector('svg')).not.toBeNull());
         expect(output.querySelector('[role="alert"]')).toBeNull();
         const recoveredChart = output.querySelector<SVGSVGElement>('svg[role="application"]');
 
         if (!recoveredChart) throw new Error('Expected recovered keyboard-accessible chart');
         await actAsync(() => recoveredChart.focus());
-        await actAsync(async () => user.keyboard('{ArrowRight}'));
+        await actAsync(() => user.keyboard('{ArrowRight}'));
         await vi.waitFor(() =>
             expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('Shipments12')
         );
@@ -263,11 +263,11 @@ it('distinguishes an empty pie from a valid zero-progress radial chart and rejec
         await vi.waitFor(() => expect(progress.querySelector('svg')).not.toBeNull());
         expect(progress.querySelector('.recharts-legend-wrapper')?.textContent).toContain('Unstarted');
 
-        await actAsync(async () => user.click(target));
+        await actAsync(() => user.click(target));
         expect(progress.querySelector('[role="alert"]')?.textContent).toContain('maximum');
         expect(progress.querySelector('svg')).toBeNull();
 
-        await actAsync(async () => user.click(target));
+        await actAsync(() => user.click(target));
         await vi.waitFor(() => expect(progress.querySelector('svg')).not.toBeNull());
         expect(progress.querySelector('[role="alert"]')).toBeNull();
     });
@@ -304,7 +304,7 @@ it.each([
         expect(output.querySelector('[role="alert"]')).not.toBeNull();
         expect(output.querySelector('svg')).toBeNull();
         const user = userEvent.setup();
-        await actAsync(async () => user.click(repair));
+        await actAsync(() => user.click(repair));
         await vi.waitFor(() => expect(output.querySelector('svg')).not.toBeNull());
         expect(output.querySelector('[role="alert"]')).toBeNull();
     });

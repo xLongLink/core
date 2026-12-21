@@ -30,12 +30,12 @@ it.each([Link, Button])(
 
                     if (!control) throw new Error('Expected action button');
 
-                    await actAsync(async () => user.tab());
-                    await actAsync(async () => user.keyboard('{Enter}'));
+                    await actAsync(() => user.tab());
+                    await actAsync(() => user.keyboard('{Enter}'));
                     expect(action).toHaveBeenCalledOnce();
                     expect(control.getAttribute('aria-busy')).toBe('true');
                     expect(document.activeElement).toBe(control);
-                    await actAsync(async () => user.keyboard('{Enter} '));
+                    await actAsync(() => user.keyboard('{Enter} '));
                     await actAsync(() => control.click());
                     expect(action).toHaveBeenCalledOnce();
                     expect(submit).not.toHaveBeenCalled();
@@ -46,7 +46,7 @@ it.each([Link, Button])(
                     });
                     expect(control.hasAttribute('aria-busy')).toBe(false);
                     expect(document.activeElement).toBe(control);
-                    await actAsync(async () => user.keyboard(' '));
+                    await actAsync(() => user.keyboard(' '));
                     expect(action).toHaveBeenCalledTimes(2);
                     expect(submit).not.toHaveBeenCalled();
                 }

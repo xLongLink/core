@@ -46,9 +46,9 @@
     "scripts": {
         "fmt": "bun fmt --no-script src tests bin",
         "format": "bun run fmt",
-        "lint": "bun lint --no-script --max-warnings 0 src tests bin && bun run fmt --check",
+        "lint": "bun lint --no-script --max-warnings 0 src tests bin && bun fmt --no-script --check '{src,tests,bin}/**/*.{css,json}'",
         "typecheck": "bun --bun tsc --noEmit && bun --bun tsc -p tests",
-        "test": "bun --bun tsc -p tests && bun test --isolate",
+        "test": "bun test --isolate",
         "prebuild": "rm -rf dist",
         "build": "bun --bun tsc && bun --bun tailwindcss -i src/docs/utilities.css -o dist/docs/utilities.css --minify && bun --bun tailwindcss -i src/ui/build.css -o dist/ui/styles.css --minify",
         "prepack": "bun run build"

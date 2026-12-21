@@ -34,14 +34,14 @@ it('keeps header and footer actions independent of surface activation', async ()
             const headerAction = output.querySelector<HTMLButtonElement>('[data-slot="card-action"] button');
 
             if (!body || !footerAction || !headerAction) throw new Error('Missing card controls');
-            await actAsync(async () => user.click(headerAction));
+            await actAsync(() => user.click(headerAction));
             expect(edit).toHaveBeenCalledOnce();
             expect(action).not.toHaveBeenCalled();
-            await actAsync(async () => user.click(footerAction));
+            await actAsync(() => user.click(footerAction));
             expect(edit).toHaveBeenCalledTimes(2);
             expect(action).not.toHaveBeenCalled();
 
-            await actAsync(async () => user.click(body));
+            await actAsync(() => user.click(body));
             expect(action).toHaveBeenCalledOnce();
         }
     );

@@ -1,12 +1,12 @@
 import { expect, it } from 'bun:test';
 
 import { evaluate } from '@mdx-js/mdx';
-import { act, useState } from 'react';
+import { useState } from 'react';
 import * as runtime from 'react/jsx-runtime';
 
 import { DocsLayout, DocsTabs } from '../src/docs';
 import { remarkTabs } from '../src/remark';
-import { withMounted } from './render';
+import { actAsync, withMounted } from './render';
 
 it('switches from a titled fence to a tab with prose and code without consuming inline colons', async () => {
     const source = `::::tabs
@@ -32,7 +32,7 @@ deploy
         const server = root.querySelectorAll('[role="tab"]')[1];
         expect(server.textContent).toBe('Server');
 
-        await act(async () => server.click());
+        await actAsync(() => server.click());
 
         const panel = root.querySelector('[role="tabpanel"]:not([hidden])');
         expect(panel.textContent).toContain('main:app on localhost:8000');
@@ -71,7 +71,7 @@ it('tracks routed children and adjacent pages across navigation', async () => {
     }
     await withMounted(<Router />, async (root) => {
         expect(root.querySelector('article h1').textContent).toBe('Get started');
-        await act(async () => root.querySelector('a[rel="next"]').click());
+        await actAsync(() => root.querySelector('a[rel="next"]').click());
         expect(root.querySelector('article h1').textContent).toBe('Usage');
         expect(root.querySelector('[aria-current="page"]').textContent).toBe('Second');
         expect(root.querySelector('a[rel="prev"]').pathname).toBe('/a');

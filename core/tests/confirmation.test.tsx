@@ -45,7 +45,7 @@ it('keeps keyboard focus usable during a pending destructive confirmation and re
 
             if (!trigger) throw new Error('Missing opener');
 
-            await actAsync(async () => events.click(trigger));
+            await actAsync(() => events.click(trigger));
             const modal = document.querySelector('[role="alertdialog"]');
 
             if (!modal) throw new Error('Missing confirmation');
@@ -60,20 +60,20 @@ it('keeps keyboard focus usable during a pending destructive confirmation and re
 
             if (!submit) throw new Error('Missing submit button');
 
-            await actAsync(async () => events.click(submit));
+            await actAsync(() => events.click(submit));
             expect(document.activeElement).toBe(submit);
             expect(submit.getAttribute('aria-disabled')).toBe('true');
-            await actAsync(async () => events.keyboard('{Escape}'));
+            await actAsync(() => events.keyboard('{Escape}'));
             expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
-            await actAsync(async () => events.tab({ shift: true }));
+            await actAsync(() => events.tab({ shift: true }));
 
             expect(document.activeElement).toBe(cancel);
             expect(cancel.getAttribute('aria-disabled')).toBe('true');
-            await actAsync(async () => events.keyboard('{Enter}'));
+            await actAsync(() => events.keyboard('{Enter}'));
             expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
-            await actAsync(async () => events.tab());
+            await actAsync(() => events.tab());
             expect(document.activeElement).toBe(submit);
-            await actAsync(async () => events.keyboard('{Enter} '));
+            await actAsync(() => events.keyboard('{Enter} '));
             expect(operation).toHaveBeenCalledOnce();
             await actAsync(() => finish());
             expect(document.querySelector('[role="alertdialog"]')).toBeNull();

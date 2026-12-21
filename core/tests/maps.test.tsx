@@ -398,7 +398,7 @@ it('recovers a street map resource failure without discarding sibling input', as
             if (!note || !region) throw new Error('Expected street map and sibling input');
             expect(region.querySelector('[role="status"]')?.textContent).toBe('Loading map');
             const map = await loadMap();
-            await actAsync(async () => user.type(note, 'East'));
+            await actAsync(() => user.type(note, 'East'));
             expect(region.querySelector('[role="status"]')).toBeNull();
 
             // Act
@@ -412,7 +412,7 @@ it('recovers a street map resource failure without discarding sibling input', as
             if (!retry) throw new Error('Expected street map recovery');
 
             // Act
-            await actAsync(async () => user.click(retry));
+            await actAsync(() => user.click(retry));
             expect(region.querySelector('[role="status"]')?.textContent).toBe('Loading map');
             const recovered = await loadMap();
 

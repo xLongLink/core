@@ -1,10 +1,10 @@
 import { expect, it, vi } from 'bun:test';
 
 import userEvent from '@testing-library/user-event';
-import { act, useState } from 'react';
+import { useState } from 'react';
 
 import { Pagination } from '../src/ui';
-import { renderStatic, withMounted } from './render';
+import { actAsync, renderStatic, withMounted } from './render';
 
 it('navigates through a large result set without submitting its enclosing form or crossing boundaries', async () => {
     const user = userEvent.setup();
@@ -29,22 +29,22 @@ it('navigates through a large result set without submitting its enclosing form o
         if (!previous || !next || !last) throw new Error('Expected pagination controls');
         expect(output.querySelector('[role="status"]')?.textContent).toBe('');
         expect(output.querySelectorAll('button').length).toBeLessThanOrEqual(9);
-        await act(async () => user.click(previous));
+        await actAsync(() => user.click(previous));
         expect(output.querySelector('[aria-current]')?.textContent).toBe('1');
-        await act(async () => {
+        await actAsync(async () => {
             previous.focus();
             await user.keyboard('{Enter}');
         });
         expect(document.activeElement).toBe(previous);
         expect(output.querySelector('[aria-current]')?.textContent).toBe('1');
-        await act(async () => user.click(next));
+        await actAsync(() => user.click(next));
         expect(output.querySelector('[aria-current]')?.textContent).toBe('2');
         expect(output.querySelector('[role="status"]')?.textContent).toBe('Page 2 of 40');
-        await act(async () => user.click(last));
+        await actAsync(() => user.click(last));
         expect(output.querySelector('[aria-current]')?.textContent).toBe('40');
-        await act(async () => user.click(next));
+        await actAsync(() => user.click(next));
         expect(output.querySelector('[aria-current]')?.textContent).toBe('40');
-        await act(async () => {
+        await actAsync(async () => {
             previous.focus();
             await user.keyboard(' ');
         });
@@ -76,10 +76,10 @@ it('keeps middle pages reachable and clamps previous navigation after results sh
         const previous = output.querySelector<HTMLButtonElement>('[aria-label="Go to previous page"]');
 
         if (!adjacent || !filter || !previous) throw new Error('Expected result controls');
-        await act(async () => user.click(adjacent));
+        await actAsync(() => user.click(adjacent));
         expect(selected).toHaveBeenLastCalledWith(11);
-        await act(async () => user.click(filter));
-        await act(async () => user.click(previous));
+        await actAsync(() => user.click(filter));
+        await actAsync(() => user.click(previous));
         expect(selected).toHaveBeenLastCalledWith(2);
         expect(output.querySelector('[aria-label="Go to next page"]')?.getAttribute('aria-disabled')).toBe('true');
     });
@@ -106,7 +106,7 @@ it.each([0, Number.NaN])('normalizes an unusable page size (%s) before navigatin
             const next = output.querySelector<HTMLButtonElement>('[aria-label="Go to next page"]');
 
             if (!next) throw new Error('Expected next-page control');
-            await act(async () => user.click(next));
+            await actAsync(() => user.click(next));
             expect(selected).toHaveBeenCalledExactlyOnceWith(2);
         }
     );

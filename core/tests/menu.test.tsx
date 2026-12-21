@@ -28,11 +28,11 @@ it('selects distinct panels for colliding labels and preserves explicit IDs', as
 
     await withMounted(menu, async (output) => {
         const links = output.querySelectorAll('a');
-        await actAsync(async () => user.click(links[1]));
+        await actAsync(() => user.click(links[1]));
         expect(output.textContent).toContain('Details');
-        await actAsync(async () => user.click(links[2]));
+        await actAsync(() => user.click(links[2]));
         expect(output.textContent).toContain('Translation');
-        await actAsync(async () => user.click(links[3]));
+        await actAsync(() => user.click(links[3]));
         expect(select).toHaveBeenLastCalledWith('order-details-2');
         expect(output.textContent).toContain('Archive');
     });
@@ -98,7 +98,7 @@ it('mounts only selected content and responds to both user selection and an exte
         const archive = output.querySelector<HTMLAnchorElement>('a[href="#archive"]');
 
         if (!archive) throw new Error('Expected archive navigation');
-        await actAsync(async () => user.click(archive));
+        await actAsync(() => user.click(archive));
         expect(loaded).toStrictEqual(['orders', 'archive']);
         expect(unloaded).toStrictEqual(['orders']);
         expect(output.querySelector('input')).toBeNull();
@@ -107,7 +107,7 @@ it('mounts only selected content and responds to both user selection and an exte
         const external = output.querySelector('button');
 
         if (!external) throw new Error('Expected the external fragment update');
-        await actAsync(async () => user.click(external));
+        await actAsync(() => user.click(external));
         expect(unloaded).toStrictEqual(['orders', 'archive']);
         expect(output.querySelector('input[aria-label="Order draft"]')).not.toBeNull();
         expect(output.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe('#orders');
@@ -142,11 +142,11 @@ it('retains the draft when expanding navigation and keeps it expanded during edi
 
             if (!input || !trigger) throw new Error('Expected draft input and disclosure');
             expect(trigger.getAttribute('aria-expanded')).toBe('false');
-            await actAsync(async () => user.type(input, 'Retained'));
-            await actAsync(async () => user.click(trigger));
+            await actAsync(() => user.type(input, 'Retained'));
+            await actAsync(() => user.click(trigger));
             expect(input.value).toBe('Retained');
             expect(trigger.getAttribute('aria-expanded')).toBe('true');
-            await actAsync(async () => user.type(input, ' order'));
+            await actAsync(() => user.type(input, ' order'));
 
             expect(output.querySelector('nav')).toBe(navigation);
             expect(output.querySelector('input')).toBe(input);
@@ -190,7 +190,7 @@ it('supports keyboard disclosure without submitting and leaves modified or cance
                 await user.keyboard('{Enter}');
             });
             expect(trigger.getAttribute('aria-expanded')).toBe('true');
-            await actAsync(async () => user.tab());
+            await actAsync(() => user.tab());
             expect(document.activeElement).toBe(link);
             expect(submit).not.toHaveBeenCalled();
 
@@ -201,9 +201,9 @@ it('supports keyboard disclosure without submitting and leaves modified or cance
             expect(modified.defaultPrevented).toBe(false);
             expect(select).not.toHaveBeenCalled();
             link.addEventListener('click', (event) => event.preventDefault(), { capture: true, once: true });
-            await actAsync(async () => user.click(link));
+            await actAsync(() => user.click(link));
             expect(select).not.toHaveBeenCalled();
-            await actAsync(async () => user.click(link));
+            await actAsync(() => user.click(link));
             expect(select).toHaveBeenCalledExactlyOnceWith('billing');
         }
     );
