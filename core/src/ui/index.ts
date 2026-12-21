@@ -27,7 +27,7 @@ export { Timestamp } from './timestamp.js';
 export { Progress } from './progress.js';
 export { Tabs, resolveTabValue } from './tabs.js';
 export { Empty } from './empty.js';
-export { Menu } from './menu.js';
+export { Menu, type MenuItem } from './menu.js';
 export { Icon } from './icon.js';
 export { Link } from './link.js';
 export { Currency } from './currency.js';

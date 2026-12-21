@@ -10,45 +10,45 @@ export function Example() {
   return (
     <Stack padding={4}>
       <Menu
-        sections={[
+        items={[
           {
-            title: 'Settings',
-            entries: [
+            type: 'group',
+            label: 'Settings',
+            items: [
               {
-                kind: 'item',
-                label: 'Profile',
+                value: 'profile', label: 'Profile',
                 icon: 'user-round',
                 content: <Text>Profile settings</Text>
               },
               {
-                kind: 'subsection',
+                type: 'submenu',
                 label: 'Workflow',
                 icon: 'wrench',
                 items: [
                   {
-                    label: 'Automation',
+                    value: 'automation', label: 'Automation',
                     icon: 'refresh-cw',
                     content: <Text>Automation settings</Text>
                   },
                   {
-                    label: 'Schedule',
+                    value: 'schedule', label: 'Schedule',
                     icon: 'calendar',
                     content: <Text>Schedule settings</Text>
                   }
                 ]
               },
               {
-                kind: 'subsection',
+                type: 'submenu',
                 label: 'Workspace',
                 icon: 'building-complex',
                 items: [
                   {
-                    label: 'Members',
+                    value: 'members', label: 'Members',
                     icon: 'users',
                     content: <Text>Workspace members</Text>
                   },
                   {
-                    label: 'Data',
+                    value: 'data', label: 'Data',
                     icon: 'database',
                     content: <Text>Workspace data</Text>
                   }
@@ -62,7 +62,7 @@ export function Example() {
   );
 }
 
-<Box role="region" aria-label="Menu preview" background="outline" padding={6} overflow="auto" center>
+<Box role="region" aria-label="Menu preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
   <Example />
 </Box>
 
@@ -75,45 +75,45 @@ export function Example() {
   return (
     <Stack padding={4}>
       <Menu
-        sections={[
+        items={[
           {
-            title: 'Settings',
-            entries: [
+            type: 'group',
+            label: 'Settings',
+            items: [
               {
-                kind: 'item',
-                label: 'Profile',
+                value: 'profile', label: 'Profile',
                 icon: 'user-round',
                 content: <Text>Profile settings</Text>
               },
               {
-                kind: 'subsection',
+                type: 'submenu',
                 label: 'Workflow',
                 icon: 'wrench',
                 items: [
                   {
-                    label: 'Automation',
+                    value: 'automation', label: 'Automation',
                     icon: 'refresh-cw',
                     content: <Text>Automation settings</Text>
                   },
                   {
-                    label: 'Schedule',
+                    value: 'schedule', label: 'Schedule',
                     icon: 'calendar',
                     content: <Text>Schedule settings</Text>
                   }
                 ]
               },
               {
-                kind: 'subsection',
+                type: 'submenu',
                 label: 'Workspace',
                 icon: 'building-complex',
                 items: [
                   {
-                    label: 'Members',
+                    value: 'members', label: 'Members',
                     icon: 'users',
                     content: <Text>Workspace members</Text>
                   },
                   {
-                    label: 'Data',
+                    value: 'data', label: 'Data',
                     icon: 'database',
                     content: <Text>Workspace data</Text>
                   }
@@ -135,15 +135,9 @@ export function Example() {
 | `value` | `string` | - |
 | `aria-label` | `string` | `"Navigation"` |
 | `onValueChange` | `(value: string) => void` | - |
-| `sections` | `readonly MenuSection[]` | - |
+| `items` | `readonly MenuItem[]` | Required |
 | `gap` | `number` | `3` |
-| `sections[].entries` | `readonly MenuEntry[]` | - |
-| `sections[].isHeaderHidden` | `boolean` | - |
-| `sections[].title` | `string` | - |
-| `item.content` | `ReactNode` | - |
-| `item.icon` | `IconName` | - |
-| `item.id` | `string` | Unique slug derived from the label |
-| `item.label` | `string` | - |
-| `subsection.items` | `readonly MenuItem[]` | - |
-| `subsection.icon` | `IconName` | - |
-| `subsection.label` | `string` | - |
+
+Give each panel a unique `value`, a `label`, and its `content`. Use the value as the URL fragment.
+Pass panels directly to `items` for a flat menu. Use `type: 'group'` for a heading or
+`type: 'submenu'` for a collapsible list of panels. Both accept a label and items.

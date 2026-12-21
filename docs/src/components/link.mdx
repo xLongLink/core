@@ -5,7 +5,7 @@ section: Actions
 ---
 
 import { useState } from 'react';
-import { Box, Dialog, FileViewer, Link, Stack } from '@xlonglink/core/ui';
+import { Box, Button, Dialog, FileViewer, Link, Stack } from '@xlonglink/core/ui';
 
 export const file = new Blob(['A sample document preview.'], {
   type: 'text/plain'
@@ -23,9 +23,9 @@ export function Example() {
       >
         sample-document.txt
       </Link>
-      <Link onClick={() => setIsOpen(true)} aria-haspopup="dialog">
+      <Button variant="link" onClick={() => setIsOpen(true)} aria-haspopup="dialog">
         Preview document
-      </Link>
+      </Button>
       {isOpen && (
         <Dialog
           title="sample-document.txt"
@@ -39,7 +39,7 @@ export function Example() {
   );
 }
 
-<Box role="region" aria-label="Link preview" background="outline" padding={6} overflow="auto" center>
+<Box role="region" aria-label="Link preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
   <Example />
 </Box>
 
@@ -47,7 +47,7 @@ export function Example() {
 
 ```jsx
 import { useState } from 'react';
-import { Dialog, FileViewer, Link, Stack } from '@xlonglink/core/ui';
+import { Button, Dialog, FileViewer, Link, Stack } from '@xlonglink/core/ui';
 
 export const file = new Blob(['A sample document preview.'], {
   type: 'text/plain'
@@ -65,9 +65,9 @@ export function Example() {
       >
         sample-document.txt
       </Link>
-      <Link onClick={() => setIsOpen(true)} aria-haspopup="dialog">
+      <Button variant="link" onClick={() => setIsOpen(true)} aria-haspopup="dialog">
         Preview document
-      </Link>
+      </Button>
       {isOpen && (
         <Dialog
           title="sample-document.txt"
@@ -86,8 +86,8 @@ export function Example() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `href` | `string` | - |
-| `...props` | `native anchor or button props` | - |
+| `href` | `string` | Required |
+| `...props` | `native anchor props` | - |
 | `onClick` | `(event: MouseEvent) => void \| Promise<void>` | - |
 | `download` | `string \| boolean` | - |
 | `disabled` | `boolean` | - |

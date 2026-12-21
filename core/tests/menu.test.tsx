@@ -6,20 +6,21 @@ import { type SubmitEvent, useEffect, useState } from 'react';
 import { Menu } from '../src/ui/menu';
 import { actAsync, withMounted } from './render';
 
-it('selects distinct panels for colliding labels and preserves explicit IDs', async () => {
+it('selects distinct panels for colliding labels and preserves explicit values', async () => {
     const select = vi.fn();
     const user = userEvent.setup();
     const menu = (
         <Menu
             onValueChange={select}
-            sections={[
+            items={[
                 {
-                    title: 'Orders',
-                    entries: [
-                        { kind: 'item', label: 'Order details', content: 'Summary' },
-                        { kind: 'item', label: 'Order-details', content: 'Details' },
-                        { kind: 'item', label: '詳細', content: 'Translation' },
-                        { kind: 'item', label: 'Archived', id: 'order-details-2', content: 'Archive' }
+                    type: 'group',
+                    label: 'Orders',
+                    items: [
+                        { value: 'summary', label: 'Order details', content: 'Summary' },
+                        { value: 'details', label: 'Order details', content: 'Details' },
+                        { value: 'translation', label: '詳細', content: 'Translation' },
+                        { value: 'order-details-2', label: 'Archived', content: 'Archive' }
                     ]
                 }
             ]}
@@ -79,12 +80,13 @@ it('mounts only selected content and responds to both user selection and an exte
                 <Menu
                     value={hash.slice(1)}
                     onValueChange={(id) => setHash(`#${id}`)}
-                    sections={[
+                    items={[
                         {
-                            title: 'Workspace',
-                            entries: [
-                                { kind: 'item', label: 'Orders', content: <Orders /> },
-                                { kind: 'item', label: 'Archive', content: <Archive /> }
+                            type: 'group',
+                            label: 'Workspace',
+                            items: [
+                                { value: 'orders', label: 'Orders', content: <Orders /> },
+                                { value: 'archive', label: 'Archive', content: <Archive /> }
                             ]
                         }
                     ]}
@@ -119,17 +121,17 @@ it('retains the draft when expanding navigation and keeps it expanded during edi
 
     await withMounted(
         <Menu
-            sections={[
+            items={[
                 {
-                    title: 'Workspace',
-                    isHeaderHidden: true,
-                    entries: [
-                        { kind: 'item', label: 'Orders', content: <input aria-label="Order draft" /> },
+                    type: 'group',
+                    label: 'Workspace',
+                    items: [
+                        { value: 'orders', label: 'Orders', content: <input aria-label="Order draft" /> },
                         {
-                            kind: 'subsection',
+                            type: 'submenu',
                             label: 'Advanced',
                             icon: 'database',
-                            items: [{ label: 'Billing', content: 'Billing settings' }]
+                            items: [{ value: 'billing', label: 'Billing', content: 'Billing settings' }]
                         }
                     ]
                 }
@@ -166,14 +168,15 @@ it('supports keyboard disclosure without submitting and leaves modified or cance
             <Menu
                 value="billing"
                 onValueChange={select}
-                sections={[
+                items={[
                     {
-                        title: 'Workspace',
-                        entries: [
+                        type: 'group',
+                        label: 'Workspace',
+                        items: [
                             {
-                                kind: 'subsection',
+                                type: 'submenu',
                                 label: 'Advanced',
-                                items: [{ label: 'Billing', content: 'Billing settings' }]
+                                items: [{ value: 'billing', label: 'Billing', content: 'Billing settings' }]
                             }
                         ]
                     }
@@ -209,23 +212,30 @@ it('supports keyboard disclosure without submitting and leaves modified or cance
     );
 });
 
-it('preserves punctuation-derived fragments when selecting nested items', async () => {
+it('preserves explicit fragments when selecting nested items', async () => {
     const select = vi.fn();
 
     await withMounted(
         <Menu
             value="tax-fees-2026"
             onValueChange={select}
-            sections={[
+            items={[
                 {
-                    title: 'Workspace',
-                    entries: [
+                    type: 'group',
+                    label: 'Workspace',
+                    items: [
                         {
-                            kind: 'subsection',
+                            type: 'submenu',
                             label: 'Finance',
-                            items: [{ label: '  Tax & fees (2026)!  ', content: <p>Tax settings</p> }]
+                            items: [
+                                {
+                                    value: 'tax-fees-2026',
+                                    label: '  Tax & fees (2026)!  ',
+                                    content: <p>Tax settings</p>
+                                }
+                            ]
                         },
-                        { kind: 'item', label: 'Later', content: <p>Later settings</p> }
+                        { value: 'later', label: 'Later', content: <p>Later settings</p> }
                     ]
                 }
             ]}

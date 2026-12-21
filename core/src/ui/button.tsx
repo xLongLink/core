@@ -6,7 +6,10 @@ import { Button as NativeButton } from '../lib/native-button.js';
 import { controlProps, type PublicProps } from '../lib/props.js';
 import { Spinner } from '../lib/spinner.js';
 
-type ButtonProps = PublicProps<ComponentProps<typeof NativeButton>>;
+type NativeProps = PublicProps<ComponentProps<typeof NativeButton>>;
+type ButtonProps = Omit<NativeProps, 'onClick'> & {
+    onClick?: (...args: Parameters<NonNullable<NativeProps['onClick']>>) => unknown;
+};
 
 /** Keeps the button focused and blocks repeat activation until the action settles. */
 export function Button({ children, onClick, ...props }: ButtonProps) {

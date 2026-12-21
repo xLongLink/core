@@ -17,7 +17,11 @@ React components, drawing tools, and brand assets for LongLink applications and 
 
 **Your application describes what to display. Core decides how to display it.**
 
-Compose existing components and use props to adjust their defaults. Core handles
+Core aims to give you **one clear way to perform each task**. Similar components
+share prop names. For example, `Select` and `Combobox` both use `options`,
+`value`, and `onChange`. Choose `Combobox` when users need to search.
+
+Compose existing components and adjust their defaults through props. Core handles
 styling, responsive layouts, keyboard navigation, and focus. Pass data and
 callbacks through props. Keep routing, permissions, and business rules in your app.
 
@@ -60,6 +64,16 @@ export function FormActions({ onSave, onCancel }) {
 
 To [apply a shadcn theme](docs/src/getting-started.mdx#apply-a-shadcn-theme),
 define its `:root` and `.dark` variables after the Core stylesheet.
+
+### Upgrade to 0.10
+
+- Pass `items` to `Menu`. Give each panel a unique `value` matching its previous
+  URL fragment. Replace sections with `{ type: 'group', label, items }` and
+  subsections with `{ type: 'submenu', label, items }`. Use flat items for an
+  untitled list. See the [Menu example](docs/src/components/menu.mdx).
+- Omit `type` for `Dropdown` actions. Use `type: 'link'` with `href` for navigation.
+- Replace `<Box center>` with `<Box align="center" justify="center">`.
+- Give `Link` an `href`. For callback-only actions, use `<Button variant="link">`.
 
 ### Upgrade to 0.9
 

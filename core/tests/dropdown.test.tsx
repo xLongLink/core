@@ -6,6 +6,42 @@ import { useState } from 'react';
 import { Button, Dropdown } from '../src/ui';
 import { actAsync, withMounted } from './render';
 
+it('keeps a retry action open and follows a rich link by keyboard', async () => {
+    const user = userEvent.setup();
+    const retry = vi.fn();
+    const follow = vi.fn();
+    await withMounted(
+        <Dropdown
+            trigger="Account"
+            side="top"
+            items={[
+                { type: 'content', content: <p>Workspace</p> },
+                { label: 'Retry', onClick: retry, closeOnClick: false },
+                { type: 'link', id: 'a', label: 'Team', href: '/a', content: <strong>Team A</strong> },
+                { type: 'link', id: 'b', label: 'Team', href: '/b', isExternalLink: true }
+            ]}
+        />,
+        async (output) => {
+            const trigger = output.querySelector('button');
+            if (!trigger) throw new Error('Missing account trigger');
+            trigger.focus();
+            await actAsync(() => user.keyboard('{ArrowDown}{Enter}'));
+            expect(retry).toHaveBeenCalledOnce();
+            expect(trigger.getAttribute('aria-expanded')).toBe('true');
+            const link = document.querySelector<HTMLAnchorElement>('a[href="/a"]');
+            if (!link) throw new Error('Missing team link');
+            expect(link.textContent).toBe('Team A');
+            expect(document.querySelector('a[href="/b"]')?.getAttribute('target')).toBe('_blank');
+            link.addEventListener('click', (event) => {
+                event.preventDefault();
+                follow();
+            });
+            await actAsync(() => user.keyboard('{ArrowDown}{Enter}'));
+            expect(follow).toHaveBeenCalledOnce();
+        }
+    );
+});
+
 it('activates a grouped action by keyboard and restores focus without submitting the form', async () => {
     // Arrange
     const user = userEvent.setup();

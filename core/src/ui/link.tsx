@@ -1,39 +1,26 @@
-import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 import type { VariantProps } from 'class-variance-authority';
 import { ArrowUpRight } from 'lucide-react';
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, DOMAttributes, MouseEvent, Ref, RefCallback } from 'react';
+import type { AnchorHTMLAttributes, MouseEvent, Ref } from 'react';
 
 import { useConfirmAction } from '../hooks/use-confirm-action.js';
 import { buttonVariants } from '../lib/native-button.js';
 import { Spinner } from '../lib/spinner.js';
 import { cn } from '../utils.js';
 
-type LinkElementProps<Props extends DOMAttributes<HTMLElement>, OtherProps> = Omit<
-    Props,
-    'href' | 'download' | 'onClick' | 'type' | 'className' | 'style' | 'dangerouslySetInnerHTML'
-> & { onClick?: (...args: Parameters<NonNullable<Props['onClick']>>) => unknown } & Partial<
-        Record<Exclude<keyof OtherProps, keyof Props | 'href' | 'download' | 'disabled'>, never>
-    >;
-
-type NavigationProps = LinkElementProps<
+type LinkProps = Omit<
     AnchorHTMLAttributes<HTMLAnchorElement>,
-    ButtonHTMLAttributes<HTMLButtonElement>
-> & { href: string; download?: string | boolean; disabled?: boolean; isExternalLink?: boolean };
+    'className' | 'style' | 'dangerouslySetInnerHTML' | 'onClick' | 'download'
+> &
+    VariantProps<typeof buttonVariants> & {
+        href: string;
+        download?: string | boolean;
+        disabled?: boolean;
+        isExternalLink?: boolean;
+        ref?: Ref<HTMLAnchorElement>;
+        fullWidth?: boolean;
+        onClick?: (event: MouseEvent<HTMLAnchorElement>) => unknown;
+    };
 
-type ButtonLinkProps = LinkElementProps<
-    ButtonHTMLAttributes<HTMLButtonElement>,
-    AnchorHTMLAttributes<HTMLAnchorElement>
->;
-
-type CallbackProps = ButtonLinkProps &
-    Required<Pick<ButtonLinkProps, 'onClick'>> & { href?: never; download?: never; isExternalLink?: never };
-
-type ActionLinkProps = CallbackProps & { ref?: RefCallback<HTMLElement> };
-
-type LinkProps = (NavigationProps | CallbackProps) &
-    VariantProps<typeof buttonVariants> & { ref?: Ref<HTMLElement>; fullWidth?: boolean };
-
-/** Renders navigation as an anchor and callback actions as link-styled buttons. */
 export function Link(props: LinkProps) {
     const {
         variant = 'link',
@@ -41,30 +28,6 @@ export function Link(props: LinkProps) {
         ref,
         fullWidth,
         isExternalLink = false,
-        ...link
-    } = props;
-    const elementRef = useMergedRefs(ref, undefined) ?? undefined;
-    const className = cn(
-        buttonVariants({ variant, size }),
-        'align-baseline whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50',
-        fullWidth && 'w-full'
-    );
-
-    if (link.href === undefined) {
-        return <ActionLink {...link} ref={elementRef} className={className} />;
-    }
-
-    return <NavigationLink {...link} ref={elementRef} className={className} isExternalLink={isExternalLink} />;
-}
-
-function NavigationLink({
-    isExternalLink,
-    ref: elementRef,
-    className,
-    ...link
-}: NavigationProps & { ref?: RefCallback<HTMLElement>; className: string }) {
-    const { isPending, run } = useConfirmAction();
-    const {
         disabled,
         onClick,
         onAuxClick,
@@ -74,7 +37,8 @@ function NavigationLink({
         rel,
         download,
         ...anchor
-    } = link;
+    } = props;
+    const { isPending, run } = useConfirmAction();
     const blocked = disabled || isPending;
     const href = blocked ? undefined : suppliedHref;
     const url = href && URL.canParse(href) ? new URL(href) : undefined;
@@ -83,14 +47,18 @@ function NavigationLink({
     const target = opensNewTab ? '_blank' : suppliedTarget;
     const anchorProps = {
         ...anchor,
-        ref: elementRef,
+        ref,
         style: undefined,
         target,
         rel: target === '_blank' ? [...new Set(`${rel ?? ''} noopener noreferrer`.trim().split(/\s+/))].join(' ') : rel,
         'aria-disabled': blocked || undefined,
         'aria-busy': isPending || undefined,
         tabIndex: blocked ? 0 : anchor.tabIndex,
-        className: cn(className, 'gap-1.5'),
+        className: cn(
+            buttonVariants({ variant, size }),
+            'gap-1.5 align-baseline whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50',
+            fullWidth && 'w-full'
+        ),
         onAuxClick,
         onClick: (event: MouseEvent<HTMLAnchorElement>) => {
             if (!href) event.preventDefault();
@@ -112,47 +80,3 @@ function NavigationLink({
 }
 
 /** Owns async action state without changing the button or its focus during pending work. */
-function ActionLink({
-    disabled = false,
-    onClick,
-    onKeyDown,
-    children,
-    className,
-    ...props
-}: ActionLinkProps & { className: string }) {
-    const { isPending, run } = useConfirmAction();
-    const blocked = disabled || isPending;
-
-    function activate(event: MouseEvent<HTMLButtonElement>) {
-        if (blocked || !run(() => onClick?.(event))) event.stopPropagation();
-        event.preventDefault();
-    }
-
-    return (
-        <button
-            {...props}
-            type="button"
-            style={undefined}
-            aria-disabled={blocked || undefined}
-            aria-busy={isPending || undefined}
-            onClick={activate}
-            onKeyDown={(event) => {
-                if (blocked && (event.key === 'Enter' || event.key === ' ')) {
-                    event.preventDefault();
-
-                    return;
-                }
-
-                onKeyDown?.(event);
-            }}
-            className={cn(className, 'gap-1.5')}
-        >
-            {isPending && (
-                <span role="status" aria-label="Loading" className="inline-flex align-middle">
-                    <Spinner aria-hidden="true" />
-                </span>
-            )}
-            {children}
-        </button>
-    );
-}

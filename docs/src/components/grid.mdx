@@ -10,14 +10,14 @@ export function Example() {
   return (
     <Box width="100%">
       <Grid columns={2} gap={3}>
-        <Box background="outline" padding={3} center>
+        <Box background="outline" padding={3} align="center" justify="center">
           <Text>First column</Text>
         </Box>
-        <Box background="outline" padding={3} center>
+        <Box background="outline" padding={3} align="center" justify="center">
           <Text>Second column</Text>
         </Box>
         <Item columns="full">
-          <Box background="outline" padding={3} center>
+          <Box background="outline" padding={3} align="center" justify="center">
             <Text>Full-width content</Text>
           </Box>
         </Item>
@@ -26,7 +26,7 @@ export function Example() {
   );
 }
 
-<Box role="region" aria-label="Grid preview" background="outline" padding={6} overflow="auto" center>
+<Box role="region" aria-label="Grid preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
   <Example />
 </Box>
 
@@ -39,14 +39,14 @@ export function Example() {
   return (
     <Box width="100%">
       <Grid columns={2} gap={3}>
-        <Box background="outline" padding={3} center>
+        <Box background="outline" padding={3} align="center" justify="center">
           <Text>First column</Text>
         </Box>
-        <Box background="outline" padding={3} center>
+        <Box background="outline" padding={3} align="center" justify="center">
           <Text>Second column</Text>
         </Box>
         <Item columns="full">
-          <Box background="outline" padding={3} center>
+          <Box background="outline" padding={3} align="center" justify="center">
             <Text>Full-width content</Text>
           </Box>
         </Item>

@@ -51,7 +51,7 @@ export const Example = function DisplayOptions() {
   );
 }
 
-<Box role="region" aria-label="Dropdown preview" background="outline" padding={6} overflow="auto" center>
+<Box role="region" aria-label="Dropdown preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
   <Example />
 </Box>
 
@@ -115,6 +115,9 @@ export const Example = function DisplayOptions() {
 | `trigger` | `string \| ReactElement` | - |
 | `items` | `readonly DropdownItem[]` | - |
 | `align` | `"start" \| "center" \| "end"` | `"start"` |
+| `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` |
+| `aria-label` | Accessible name for the popup | - |
+| `link` | Router link component that accepts `to` | Native anchor |
 | `open` | `boolean` | - |
 | `defaultOpen` | `boolean` | `false` |
 | `onOpenChange` | `(open: boolean) => void` | - |
@@ -123,9 +126,15 @@ export const Example = function DisplayOptions() {
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `action` | `{ label, onClick, icon?, disabled?, variant?, shortcut? }` | - |
+| Action | `{ label, onClick, icon?, disabled?, variant?, shortcut?, closeOnClick? }` | - |
+| Link | `{ type: 'link', label, href, isExternalLink? }` | - |
+| Static content | `{ type: 'content', content }` | - |
 | `separator` | `{ type: 'separator' }` | - |
 | `group` | `{ type: 'group', label, items }` | - |
 | `submenu` | `{ type: 'submenu', label, items, icon?, disabled? }` | - |
 | `checkbox` | `{ type: 'checkbox', label, checked, onCheckedChange, icon?, disabled? }` | - |
 | `radio` | `{ type: 'radio', label, value, onValueChange, options }` | - |
+
+Use `id` for stable identity when labels repeat or change. Actions and links
+accept `content` for a custom row. Keep `label` as plain text for keyboard search.
+Use `closeOnClick: false` for actions such as retrying a failed request.

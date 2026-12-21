@@ -18,7 +18,6 @@ export function Box({
     align,
     justify,
     overflow,
-    center = false,
     background = 'none',
     ...props
 }: PublicProps<ComponentPropsWithoutRef<'div'>> & {
@@ -34,7 +33,6 @@ export function Box({
     align?: 'start' | 'center' | 'end' | 'stretch';
     justify?: 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
     overflow?: 'visible' | 'hidden' | 'clip' | 'auto' | 'scroll';
-    center?: boolean;
     background?: 'none' | 'muted' | 'primary' | 'secondary' | 'outline';
 }) {
     return (
@@ -43,7 +41,7 @@ export function Box({
             {...props}
             className={cn(
                 'min-w-0',
-                (center || align || justify) && 'flex',
+                (align || justify) && 'flex',
                 {
                     none: '',
                     muted: 'bg-muted text-foreground',
@@ -61,7 +59,7 @@ export function Box({
                 maxHeight,
                 paddingInline: spacing(paddingInline),
                 paddingBlock: spacing(paddingBlock),
-                alignItems: align ?? (center ? 'center' : undefined),
+                alignItems: align,
                 justifyContent:
                     justify === 'between'
                         ? 'space-between'
@@ -69,7 +67,7 @@ export function Box({
                           ? 'space-around'
                           : justify === 'evenly'
                             ? 'space-evenly'
-                            : (justify ?? (center ? 'center' : undefined)),
+                            : justify,
                 overflow
             }}
         />

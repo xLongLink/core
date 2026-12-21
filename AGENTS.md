@@ -4,12 +4,14 @@ Applications describe what to display. Core decides how to display it.
 
 ## Design philosophy
 
-- PREFER reusing existing components.
 - AVOID pass-through wrappers.
+- PREFER reusing existing components.
 - DO make components responsive by default.
+- DO provide one clear way to perform each task.
 - DO choose defaults that work without configuration.
 - PREFER a single prop for mutually exclusive choices.
 - DO add a prop only when composition cannot meet a real need.
+- DO use consistent prop names for the same behavior across components.
 
 ## Responsibilities
 

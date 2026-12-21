@@ -10,16 +10,16 @@ export function Example() {
   return (
     <Box width={320} maxWidth="100%">
       <Grid columns={2} gap={3}>
-        <Box height={96} center background="none">
+        <Box height={96} align="center" justify="center" background="none">
           <Text>none</Text>
         </Box>
-        <Box height={96} center background="primary">
+        <Box height={96} align="center" justify="center" background="primary">
           <Text>primary</Text>
         </Box>
-        <Box height={96} center background="secondary">
+        <Box height={96} align="center" justify="center" background="secondary">
           <Text>secondary</Text>
         </Box>
-        <Box height={96} center background="outline">
+        <Box height={96} align="center" justify="center" background="outline">
           <Text>outline</Text>
         </Box>
       </Grid>
@@ -27,7 +27,7 @@ export function Example() {
   );
 }
 
-<Box role="region" aria-label="Box preview" background="outline" padding={6} overflow="auto" center>
+<Box role="region" aria-label="Box preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
   <Example />
 </Box>
 
@@ -40,16 +40,16 @@ export function Example() {
   return (
     <Box width={320} maxWidth="100%">
       <Grid columns={2} gap={3}>
-        <Box height={96} center background="none">
+        <Box height={96} align="center" justify="center" background="none">
           <Text>none</Text>
         </Box>
-        <Box height={96} center background="primary">
+        <Box height={96} align="center" justify="center" background="primary">
           <Text>primary</Text>
         </Box>
-        <Box height={96} center background="secondary">
+        <Box height={96} align="center" justify="center" background="secondary">
           <Text>secondary</Text>
         </Box>
-        <Box height={96} center background="outline">
+        <Box height={96} align="center" justify="center" background="outline">
           <Text>outline</Text>
         </Box>
       </Grid>
@@ -75,5 +75,4 @@ export function Example() {
 | `align` | `"start" \| "center" \| "end" \| "stretch"` | - |
 | `justify` | `"start" \| "center" \| "end" \| "between" \| "around" \| "evenly"` | - |
 | `overflow` | `"visible" \| "hidden" \| "clip" \| "auto" \| "scroll"` | - |
-| `center` | `boolean` | `false` |
 | `background` | `"none" \| "muted" \| "primary" \| "secondary" \| "outline"` | `"none"` |

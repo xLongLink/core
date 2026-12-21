@@ -7,55 +7,52 @@ import { Button } from '../src/ui/button';
 import { Link } from '../src/ui/link';
 import { actAsync, withMounted } from './render';
 
-it.each([Link, Button])(
-    '%s preserves keyboard focus and blocks duplicate actions without submitting the form',
-    async (Action) => {
-        let release = () => {};
+it('Button preserves keyboard focus and blocks duplicate actions without submitting the form', async () => {
+    let release = () => {};
 
-        const pending = new Promise<void>((resolve) => {
-            release = resolve;
-        });
+    const pending = new Promise<void>((resolve) => {
+        release = resolve;
+    });
 
-        const action = vi.fn(() => pending);
-        const submit = vi.fn((event: React.SubmitEvent) => event.preventDefault());
-        const user = userEvent.setup();
+    const action = vi.fn(() => pending);
+    const submit = vi.fn((event: React.SubmitEvent) => event.preventDefault());
+    const user = userEvent.setup();
 
-        try {
-            await withMounted(
-                <form onSubmit={submit}>
-                    <Action onClick={action}>Save</Action>
-                </form>,
-                async (output) => {
-                    const control = output.querySelector('button');
+    try {
+        await withMounted(
+            <form onSubmit={submit}>
+                <Button onClick={action}>Save</Button>
+            </form>,
+            async (output) => {
+                const control = output.querySelector('button');
 
-                    if (!control) throw new Error('Expected action button');
+                if (!control) throw new Error('Expected action button');
 
-                    await actAsync(() => user.tab());
-                    await actAsync(() => user.keyboard('{Enter}'));
-                    expect(action).toHaveBeenCalledOnce();
-                    expect(control.getAttribute('aria-busy')).toBe('true');
-                    expect(document.activeElement).toBe(control);
-                    await actAsync(() => user.keyboard('{Enter} '));
-                    await actAsync(() => control.click());
-                    expect(action).toHaveBeenCalledOnce();
-                    expect(submit).not.toHaveBeenCalled();
+                await actAsync(() => user.tab());
+                await actAsync(() => user.keyboard('{Enter}'));
+                expect(action).toHaveBeenCalledOnce();
+                expect(control.getAttribute('aria-busy')).toBe('true');
+                expect(document.activeElement).toBe(control);
+                await actAsync(() => user.keyboard('{Enter} '));
+                await actAsync(() => control.click());
+                expect(action).toHaveBeenCalledOnce();
+                expect(submit).not.toHaveBeenCalled();
 
-                    await actAsync(async () => {
-                        release();
-                        await pending;
-                    });
-                    expect(control.hasAttribute('aria-busy')).toBe(false);
-                    expect(document.activeElement).toBe(control);
-                    await actAsync(() => user.keyboard(' '));
-                    expect(action).toHaveBeenCalledTimes(2);
-                    expect(submit).not.toHaveBeenCalled();
-                }
-            );
-        } finally {
-            release();
-        }
+                await actAsync(async () => {
+                    release();
+                    await pending;
+                });
+                expect(control.hasAttribute('aria-busy')).toBe(false);
+                expect(document.activeElement).toBe(control);
+                await actAsync(() => user.keyboard(' '));
+                expect(action).toHaveBeenCalledTimes(2);
+                expect(submit).not.toHaveBeenCalled();
+            }
+        );
+    } finally {
+        release();
     }
-);
+});
 
 it('commits callback state updates before the returned promise settles', async () => {
     // Arrange
@@ -72,7 +69,8 @@ it('commits callback state updates before the returned promise settles', async (
         return (
             <>
                 <output>{message}</output>
-                <Link
+                <Button
+                    variant="link"
                     onClick={(event) => {
                         action(event.defaultPrevented);
                         setMessage('Saving');
@@ -81,7 +79,7 @@ it('commits callback state updates before the returned promise settles', async (
                     }}
                 >
                     Save
-                </Link>
+                </Button>
             </>
         );
     }
