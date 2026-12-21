@@ -1,13 +1,14 @@
-import type { BunPlugin } from 'bun';
-import { VFile } from 'vfile';
-import { compile } from '@mdx-js/mdx';
-import gfm from 'remark-gfm';
-import { matter } from 'vfile-matter';
-import path from 'node:path';
-import { remarkTabs } from '@xlonglink/core/remark';
 import { rm } from 'node:fs/promises';
+import path from 'node:path';
+
+import { compile } from '@mdx-js/mdx';
 import shiki from '@shikijs/rehype';
+import { remarkTabs } from '@xlonglink/core/remark';
+import type { BunPlugin } from 'bun';
 import slug from 'rehype-slug';
+import gfm from 'remark-gfm';
+import { VFile } from 'vfile';
+import { matter } from 'vfile-matter';
 
 const highlight = {
     themes: { light: 'github-light', dark: 'github-dark' },

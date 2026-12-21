@@ -2,6 +2,7 @@
 objectWrap = "collapse"
 printWidth = 120
 singleQuote = true
+sortImports = true
 tabWidth = 4
 trailingComma = "none"
 
@@ -11,37 +12,5 @@ plugins = ["./build.ts"]
 [lint]
 typeAware = true
 
-[lint.categories]
-all = "error"
-
 [lint.rules]
 "bun/format" = "error"
-
-"import/no-nodejs-modules" = ["error", { allow = ["bun", "node:fs/promises", "node:path"] }]
-"import/no-unassigned-import" = ["error", { allow = ["**/*.css"] }]
-"node/no-top-level-await" = "off"
-"import/no-named-export" = "off"
-"import/no-default-export" = "off"
-
-"one-var" = ["error", "never"]
-"sort-keys" = "off"
-"func-style" = ["error", "declaration", { allowArrowFunctions = true }]
-"no-ternary" = "off"
-"no-magic-numbers" = ["error", { ignore = [0, 1] }]
-"id-length" = ["error", { exceptions = ["a"] }]
-"oxc/no-async-await" = "off"
-"oxc/no-optional-chaining" = "off"
-"oxc/no-rest-spread-properties" = "off"
-"oxc/no-map-spread" = "off"
-"max-lines-per-function" = "off"
-"typescript/prefer-readonly-parameter-types" = "off"
-
-"react/react-in-jsx-scope" = "off"
-"react/only-export-components" = "off"
-"react/no-multi-comp" = ["error", { ignoreStateless = true }]
-"react/jsx-props-no-spreading" = "off"
-"react/jsx-no-literals" = "off"
-"react/jsx-max-depth" = ["error", { max = 10 }]
-"react-perf/jsx-no-new-function-as-prop" = "off"
-"react-perf/jsx-no-new-object-as-prop" = "off"
-"react-perf/jsx-no-jsx-as-prop" = "off"

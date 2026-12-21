@@ -1,13 +1,14 @@
 import './style.css';
-import { BrowserRouter, Link, useLocation } from 'react-router';
-import { Button, Icon } from '@xlonglink/core/ui';
-import { CodeBlock, DocsTable, DocsTabs } from '@xlonglink/core/docs';
-import { Suspense, lazy, useEffect } from 'react';
-import { ThemeProvider, useTheme } from 'next-themes';
-import { Documentation } from '@xlonglink/core/layouts';
-import LandingPage from './src/index';
 import { Logo } from '@xlonglink/core/brand';
+import { CodeBlock, DocsTable, DocsTabs } from '@xlonglink/core/docs';
+import { Documentation } from '@xlonglink/core/layouts';
+import { Button, Icon } from '@xlonglink/core/ui';
+import { ThemeProvider, useTheme } from 'next-themes';
+import { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Link, useLocation } from 'react-router';
+
+import LandingPage from './src/index';
 
 function GuideLink({ href, children, ...props }) {
     return href?.startsWith('/') && !href.startsWith('//') ? (
