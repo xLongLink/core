@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useSidebar } from '../hooks/use-sidebar.js';
 import { TooltipProvider } from '../ui/tooltip.js';
 import { Separator } from '../ui/separator.js';
@@ -47,19 +47,10 @@ function DashboardShell({ sidebarHeader, navigation, sidebarFooter, breadcrumb, 
     const { state, isMobile, openMobile } = useSidebar();
     const collapsed = !isMobile && state === 'collapsed';
     const expanded = isMobile ? openMobile : !collapsed;
-    const mainId = useId();
     const navId = useId();
-    const mainRef = useRef<HTMLElement>(null);
 
     return (
         <>
-            <a
-                className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[9999] focus:bg-card focus:px-4 focus:py-2 focus:whitespace-nowrap focus:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-                href={`#${mainId}`}
-                onClick={() => mainRef.current?.focus()}
-            >
-                Skip to content
-            </a>
             <Sidebar collapsible="icon">
                 {sidebarHeader != null && (
                     <>
@@ -89,12 +80,7 @@ function DashboardShell({ sidebarHeader, navigation, sidebarFooter, breadcrumb, 
                     </>
                 )}
             </Sidebar>
-            <main
-                id={mainId}
-                ref={mainRef}
-                tabIndex={-1}
-                className="min-w-0 flex-1 pb-[env(safe-area-inset-bottom,0px)] outline-none"
-            >
+            <main className="min-w-0 flex-1 pb-[env(safe-area-inset-bottom,0px)]">
                 <Surface
                     collapsed={collapsed}
                     trigger={

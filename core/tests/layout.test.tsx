@@ -7,26 +7,21 @@ import { Item } from '../src/ui/item';
 import { Grid } from '../src/ui/grid';
 import { Dashboard } from '../src/layouts/dashboard';
 
-it('keeps dashboard content mounted when collapsed and lets keyboard users skip the sidebar', async () => {
+it('keeps dashboard content mounted when the sidebar collapses', async () => {
     await withMounted(
         <Dashboard navigation={<a href="/orders">Orders</a>} breadcrumb="Orders">
             <input aria-label="Draft" />
         </Dashboard>,
         async (output) => {
             const trigger = output.querySelector<HTMLButtonElement>('button[aria-controls]');
-            const skip = output.querySelector<HTMLAnchorElement>('a[href^="#"]');
             const draft = output.querySelector('input');
-            const main = output.querySelector('main');
-            if (!trigger || !skip || !draft || !main) throw new Error('Missing dashboard controls');
+            if (!trigger || !draft) throw new Error('Missing dashboard controls');
             draft.value = 'Order 12';
 
             await act(async () => trigger.click());
             expect(trigger.getAttribute('aria-expanded')).toBe('false');
             expect(output.querySelector('input')).toBe(draft);
             expect(draft.value).toBe('Order 12');
-
-            await act(async () => skip.click());
-            expect(document.activeElement).toBe(main);
         }
     );
 });
