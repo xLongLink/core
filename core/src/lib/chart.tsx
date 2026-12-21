@@ -1,8 +1,9 @@
-import { cn } from '../utils.js';
 import * as React from 'react';
 import { useContext, useId, useMemo } from 'react';
 import * as RechartsPrimitive from 'recharts';
 import type { TooltipValueType } from 'recharts';
+
+import { cn } from '../utils.js';
 
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const;
 

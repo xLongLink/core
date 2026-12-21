@@ -1,10 +1,11 @@
+import { defaultRangeExtractor, type Range, useVirtualizer, type Virtualizer } from '@tanstack/react-virtual';
 import * as React from 'react';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+
 import { CascaderColumnPanel } from './cascader-columns.js';
 import { useCascaderActions, useCascaderHighlight, useCascaderState } from './cascader-context.js';
 import type { CascaderColumn } from './cascader-context.js';
 import { CascaderItem, CascaderItems, getCascaderMoreProps } from './cascader-item.js';
-import { defaultRangeExtractor, useVirtualizer, type Range, type Virtualizer } from '@tanstack/react-virtual';
 
 /**
  * Windowing for the cascader, in its own file so the primitive's own install

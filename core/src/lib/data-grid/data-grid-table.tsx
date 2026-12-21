@@ -1,14 +1,22 @@
 'use no memo';
 
+import { flexRender, Subscribe } from '@tanstack/react-table';
+import type { Cell, Column, Header, Row } from '@tanstack/react-table';
+import { PlusIcon } from 'lucide-react';
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type {
     CSSProperties,
     MouseEvent as ReactMouseEvent,
     ReactNode,
-    TouchEvent as ReactTouchEvent,
     Ref,
-    RefObject
+    RefObject,
+    TouchEvent as ReactTouchEvent
 } from 'react';
+
+import { cn } from '../../utils.js';
+import { Button } from '../native-button.js';
+import { Checkbox } from '../native-checkbox.js';
+import { Spinner } from '../spinner.js';
 import {
     dataGridCellSelectionCellClasses,
     getDataGridCellSelectionCellAttrs,
@@ -23,14 +31,6 @@ import type {
     DataGridLayoutProps,
     DataGridTableInstance
 } from './data-grid.js';
-import { flexRender, Subscribe } from '@tanstack/react-table';
-import type { Cell, Column, Header, Row } from '@tanstack/react-table';
-import { cn } from '../../utils.js';
-
-import { Button } from '../native-button.js';
-import { Checkbox } from '../native-checkbox.js';
-import { Spinner } from '../spinner.js';
-import { PlusIcon } from 'lucide-react';
 
 // Static spacing lookups; called once per cell, so they stay plain string
 // picks instead of runtime variant machinery.

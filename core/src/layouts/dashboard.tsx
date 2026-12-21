@@ -1,8 +1,7 @@
-import { useId, type ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
+
 import { useSidebar } from '../hooks/use-sidebar.js';
-import { TooltipProvider } from '../ui/tooltip.js';
 import { Separator } from '../ui/separator.js';
-import { cn } from '../utils.js';
 import {
     Sidebar,
     SidebarContent,
@@ -15,6 +14,8 @@ import {
     SidebarSeparator,
     SidebarTrigger
 } from '../ui/sidebar.js';
+import { TooltipProvider } from '../ui/tooltip.js';
+import { cn } from '../utils.js';
 
 export type DashboardProps = {
     sidebarHeader?: ReactNode;

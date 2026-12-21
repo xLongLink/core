@@ -1,7 +1,8 @@
-import type { PublicProps } from '../lib/props.js';
-import { cn } from '../utils.js';
-import { spacing } from '../lib/spacing.js';
 import type { ComponentPropsWithoutRef, CSSProperties } from 'react';
+
+import type { PublicProps } from '../lib/props.js';
+import { spacing } from '../lib/spacing.js';
+import { cn } from '../utils.js';
 
 /** Owns container sizing, semantic surfaces, and optional content centering. */
 export function Box({

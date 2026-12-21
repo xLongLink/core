@@ -1,7 +1,8 @@
-import type { PublicProps } from '../lib/props.js';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+
 import { color } from '../lib/charts/data.js';
 import type { ChartKey, ChartValueKey } from '../lib/charts/types.js';
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { PublicProps } from '../lib/props.js';
 
 /** Renders chart labels independently of chart layout using the same ordered theme colors. */
 export function ChartLegend<Row extends object>({

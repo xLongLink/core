@@ -1,12 +1,12 @@
-import type { PublicProps } from '../lib/props.js';
-import { useId } from 'react';
-import { FieldFrame, FieldLabel } from '../lib/field-layout.js';
-import { bindField, type FieldOptions } from '../lib/binding.js';
-import * as fields from '../lib/fields.js';
-
-import { cn } from '../utils.js';
 import { Radio as RadioPrimitive } from '@base-ui/react/radio';
 import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group';
+import { useId } from 'react';
+
+import { bindField, type FieldOptions } from '../lib/binding.js';
+import { FieldFrame, FieldLabel } from '../lib/field-layout.js';
+import * as fields from '../lib/fields.js';
+import type { PublicProps } from '../lib/props.js';
+import { cn } from '../utils.js';
 
 /** Builds a named radio group from string options with independent option labels. */
 type Props = Omit<

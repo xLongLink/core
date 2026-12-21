@@ -1,7 +1,8 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
-import { useState, type ComponentProps } from 'react';
-import { Skeleton } from '../lib/skeleton.js';
+import { type ComponentProps, useState } from 'react';
+
 import { useImageResource } from '../hooks/use-image-resource.js';
+import { controlProps, type PublicProps } from '../lib/props.js';
+import { Skeleton } from '../lib/skeleton.js';
 
 type ImageProps = Omit<PublicProps<ComponentProps<'img'>>, 'src' | 'alt'> & {
     src: string | Blob | null | undefined;

@@ -1,12 +1,17 @@
 'use client';
 
+import { ListFilterPlusIcon } from 'lucide-react';
 import * as React from 'react';
 import { useMemo, useState } from 'react';
-import { Cascader, CascaderEmpty, CascaderList, CascaderPanel, CascaderStatus } from '../cascader/cascader.js';
+
+import { cn } from '../../utils.js';
 import { CascaderFooter } from '../cascader/cascader-footer.js';
 import { CascaderBreadcrumb, CascaderInput, CascaderNav } from '../cascader/cascader-nav.js';
 import type { CascaderActionItem, CascaderLabels, CascaderNode } from '../cascader/cascader-types.js';
 import { CascaderVirtualItems } from '../cascader/cascader-virtual.js';
+import { Cascader, CascaderEmpty, CascaderList, CascaderPanel, CascaderStatus } from '../cascader/cascader.js';
+import { Button } from '../native-button.js';
+import { Popover, PopoverContent, PopoverTrigger } from '../popover.js';
 import { filterControlSizes, filterReadOnlyProps, useFilterActions, useFilterState } from './filters-context.js';
 import {
     FILTER_FIELD_PICKER_CLASS,
@@ -17,11 +22,6 @@ import {
 } from './filters-lib.js';
 import { getDefaultFilterOperator } from './filters-operators.js';
 import type { FilterField } from './filters-types.js';
-
-import { cn } from '../../utils.js';
-import { Button } from '../native-button.js';
-import { Popover, PopoverContent, PopoverTrigger } from '../popover.js';
-import { ListFilterPlusIcon } from 'lucide-react';
 
 /**
  * Projects ONLY the field tree: operators or values as nodes would force the

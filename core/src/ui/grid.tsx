@@ -1,7 +1,8 @@
+import type { ComponentPropsWithoutRef, CSSProperties } from 'react';
+
 import { controlProps, type PublicProps } from '../lib/props.js';
-import { cn } from '../utils.js';
 import { spacing } from '../lib/spacing.js';
-import type { CSSProperties, ComponentPropsWithoutRef } from 'react';
+import { cn } from '../utils.js';
 
 type GridColumns = number | { base?: number; sm?: number; md?: number; lg?: number; xl?: number };
 

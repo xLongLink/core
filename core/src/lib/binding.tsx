@@ -1,6 +1,7 @@
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
-import { createContext, useContext, useEffect, useRef, type ReactElement, type Ref, type FocusEvent } from 'react';
+import { createContext, type FocusEvent, type ReactElement, type Ref, useContext, useEffect, useRef } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
+
 import type { FieldProps } from './fields.js';
 
 export type FieldOptions = FieldProps & { name?: string; disabled?: boolean; required?: boolean };

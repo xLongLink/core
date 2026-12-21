@@ -1,10 +1,11 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
-import * as dicebear from '@dicebear/core';
-import { cn } from '../utils.js';
-import { useMemo, useState, type ComponentProps } from 'react';
 import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar';
-import waves from '@dicebear/styles/waves.json' with { type: 'json' };
+import * as dicebear from '@dicebear/core';
 import glyphs from '@dicebear/styles/glyphs.json' with { type: 'json' };
+import waves from '@dicebear/styles/waves.json' with { type: 'json' };
+import { type ComponentProps, useMemo, useState } from 'react';
+
+import { controlProps, type PublicProps } from '../lib/props.js';
+import { cn } from '../utils.js';
 
 // Use a subdued palette for generated user avatars without altering their shapes.
 const glyphsStyle = new dicebear.Style({

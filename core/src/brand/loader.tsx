@@ -1,6 +1,7 @@
-import { useId, type ComponentPropsWithoutRef } from 'react';
-import { pencilPaths } from './drawing/paths.js';
+import { type ComponentPropsWithoutRef, useId } from 'react';
+
 import { ink, logoPath, logoPaths } from './constants.js';
+import { pencilPaths } from './drawing/paths.js';
 
 // # Timing (seconds)
 const intro = 1.3;

@@ -1,6 +1,6 @@
-import { Toaster as Sonner } from 'sonner';
+import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from 'lucide-react';
 import type { ComponentProps, CSSProperties } from 'react';
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from 'lucide-react';
+import { Toaster as Sonner } from 'sonner';
 
 const style: CSSProperties & Record<`--${string}`, string> = {
     '--normal-bg': 'var(--popover)',

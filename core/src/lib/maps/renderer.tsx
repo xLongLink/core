@@ -1,10 +1,12 @@
 'use client';
 
-import type * as MapLibreGL from 'maplibre-gl';
 import type * as GeoJSON from 'geojson';
+import { Loader2, Locate, Maximize, Minus, Plus, X } from 'lucide-react';
+import type * as MapLibreGL from 'maplibre-gl';
 import {
     createContext,
     forwardRef,
+    type ReactNode,
     useCallback,
     useContext,
     useEffect,
@@ -13,11 +15,9 @@ import {
     useMemo,
     useRef,
     useState,
-    useSyncExternalStore,
-    type ReactNode
+    useSyncExternalStore
 } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Minus, Plus, Locate, Maximize, Loader2 } from 'lucide-react';
 
 import { cn } from '../../utils.js';
 

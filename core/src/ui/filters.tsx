@@ -1,5 +1,5 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
 import * as filters from '../lib/filters/filters.js';
+import { controlProps, type PublicProps } from '../lib/props.js';
 
 export type { FilterQuery, FilterNode, FilterChangeDetails } from '../lib/filters/filters-types.js';
 export { createFilterQuery, flattenFilterConditions, isFilterQueryEmpty } from '../lib/filters/filters-query.js';

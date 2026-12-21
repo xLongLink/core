@@ -1,9 +1,9 @@
 /// <reference types="remark-parse" />
 /// <reference types="mdast-util-to-hast" />
 import type { Root } from 'mdast';
-import type { Processor } from 'unified';
-import { directive } from 'micromark-extension-directive';
 import { directiveFromMarkdown } from 'mdast-util-directive';
+import { directive } from 'micromark-extension-directive';
+import type { Processor } from 'unified';
 
 function tabs(this: Processor) {
     const data = this.data();

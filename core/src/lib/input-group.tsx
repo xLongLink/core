@@ -1,8 +1,9 @@
-import { cn } from '../utils.js';
-import * as React from 'react';
-import { Input } from './native-input.js';
-import { Button } from './native-button.js';
 import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
+
+import { cn } from '../utils.js';
+import { Button } from './native-button.js';
+import { Input } from './native-input.js';
 
 function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
     return (

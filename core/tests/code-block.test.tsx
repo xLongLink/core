@@ -1,6 +1,7 @@
-import { act, useState } from 'react';
-import { withMounted } from './render';
-import { it, vi, expect } from 'bun:test';
+import { expect, it, vi } from 'bun:test';
+
+import { useState } from 'react';
+
 import {
     CodeBlock,
     CodeBlockCopyButton,
@@ -8,6 +9,7 @@ import {
     CodeBlockHeader,
     CodeBlockTitle
 } from '../src/lib/code-block/code-block';
+import { actAsync, withMounted } from './render';
 
 it('copies source including final newlines independently of the bounded surface and line numbers', async () => {
     // Presentation controls must not enter the clipboard payload.
@@ -27,11 +29,11 @@ it('copies source including final newlines independently of the bounded surface 
 
             if (!copy || !expand) throw new Error('Expected code controls');
             expect(expand.getAttribute('aria-expanded')).toBe('false');
-            await act(async () => copy.click());
+            await actAsync(() => copy.click());
             await expect(navigator.clipboard.readText()).resolves.toBe(code);
             expect(expand.getAttribute('aria-expanded')).toBe('false');
             expect(copy.getAttribute('aria-label')).toBe('Copied');
-            await act(async () => expand.click());
+            await actAsync(() => expand.click());
             expect(expand.getAttribute('aria-expanded')).toBe('true');
             await vi.waitFor(() => {
                 const highlighted = output.querySelector('[data-highlighted][data-code-line="3"]');
@@ -60,12 +62,12 @@ it('announces a denied clipboard write and permits a successful retry', async ()
                 .mockRejectedValueOnce(new Error('private details'));
 
             try {
-                await act(async () => copy.click());
+                await actAsync(() => copy.click());
                 expect(copy.getAttribute('aria-label')).toBe('Failed to copy value to clipboard.');
                 expect(output.querySelector('[role="alert"]')?.textContent).toBe('Failed to copy value to clipboard.');
                 expect(output.textContent).not.toContain('private details');
                 await expect(navigator.clipboard.readText()).resolves.toBe('existing clipboard');
-                await act(async () => copy.click());
+                await actAsync(() => copy.click());
                 await expect(navigator.clipboard.readText()).resolves.toBe('retry source');
                 expect(copy.getAttribute('aria-label')).toBe('Copied');
                 expect(output.querySelector('[role="alert"]')).toBeNull();
@@ -102,7 +104,7 @@ it('replaces highlighted content with readable plain text without tokenizing a l
         const change = output.querySelector<HTMLButtonElement>('button');
 
         if (!change) throw new Error('Expected source control');
-        await act(async () => change.click());
+        await actAsync(() => change.click());
         expect(output.querySelector('code')?.textContent).toBe(large);
         expect(output.querySelector('code [style*="--cb-c"], img')).toBeNull();
         expect(preprocess).toHaveBeenCalledTimes(passes);
@@ -130,7 +132,7 @@ it('keeps a short replacement readable when the expand control becomes ineligibl
 
         if (!change) throw new Error('Expected source control');
         expect(output.querySelector('[data-slot="code-block-expand"]')).not.toBeNull();
-        await act(async () => change.click());
+        await actAsync(() => change.click());
         expect(output.querySelector('[data-slot="code-block-expand"]')).toBeNull();
         expect(output.querySelector('code')?.textContent).toBe('short');
         expect(output.querySelector('[role="region"]')?.hasAttribute('hidden')).toBe(false);

@@ -1,7 +1,8 @@
-import { useId, useMemo, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { type ComponentPropsWithoutRef, type ReactNode, useId, useMemo } from 'react';
+
 import { black, chalk, graphite, ink, silver } from '../constants.js';
-import { draw, hatchOpacity, strokeWidth } from './paths.js';
 import { accent, hatch, pencil } from '../ink.js';
+import { draw, hatchOpacity, strokeWidth } from './paths.js';
 
 type SvgProps = ComponentPropsWithoutRef<'svg'>;
 

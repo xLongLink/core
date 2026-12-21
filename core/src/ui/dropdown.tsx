@@ -1,8 +1,9 @@
+import type { IconName } from 'lucide-react/dynamic';
+import type { ReactElement } from 'react';
+
+import * as menu from '../lib/dropdown-menu.js';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
-import type { ReactElement } from 'react';
-import type { IconName } from 'lucide-react/dynamic';
-import * as menu from '../lib/dropdown-menu.js';
 
 type Choice = { label: string; icon?: IconName; disabled?: boolean };
 

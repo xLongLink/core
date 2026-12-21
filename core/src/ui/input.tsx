@@ -1,9 +1,10 @@
-import type { PublicProps } from '../lib/props.js';
+import type { ComponentProps } from 'react';
+
 import { bindField, type FieldOptions } from '../lib/binding.js';
 import { FieldLayout } from '../lib/field-layout.js';
 import * as fields from '../lib/fields.js';
-import type { ComponentProps } from 'react';
 import * as input from '../lib/native-input.js';
+import type { PublicProps } from '../lib/props.js';
 
 type Props = Omit<
     fields.ControlProps<PublicProps<ComponentProps<typeof input.Input>>>,

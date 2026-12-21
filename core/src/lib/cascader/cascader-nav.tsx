@@ -1,18 +1,18 @@
 'use client';
 
-import * as React from 'react';
-import { useLayoutEffect, useRef, useState } from 'react';
-import { useCascaderActions, useCascaderState } from './cascader-context.js';
-import { resolveCascaderSearchLabel } from './cascader-i18n.js';
-import { collapseCascaderPath, getCascaderFooterStops, getCascaderPath, isCascaderRtl } from './cascader-lib.js';
-import type { CascaderCollapse, CascaderNode, CascaderValueDisplay } from './cascader-types.js';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react';
 import { useDirection } from '@base-ui/react/direction-provider';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import * as React from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { cn } from '../../utils.js';
-import { ChevronRightIcon, ChevronLeftIcon } from 'lucide-react';
+import { useCascaderActions, useCascaderState } from './cascader-context.js';
+import { resolveCascaderSearchLabel } from './cascader-i18n.js';
+import { collapseCascaderPath, getCascaderFooterStops, getCascaderPath, isCascaderRtl } from './cascader-lib.js';
+import type { CascaderCollapse, CascaderNode, CascaderValueDisplay } from './cascader-types.js';
 
 /* -------------------------------------------------------------------------- */
 /*                                  Separator                                 */

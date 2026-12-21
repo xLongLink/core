@@ -1,7 +1,9 @@
-import { act, useState } from 'react';
-import { it, expect, vi } from 'bun:test';
-import { Pagination } from '../src/ui';
+import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
+import { act, useState } from 'react';
+
+import { Pagination } from '../src/ui';
 import { renderStatic, withMounted } from './render';
 
 it('navigates through a large result set without submitting its enclosing form or crossing boundaries', async () => {

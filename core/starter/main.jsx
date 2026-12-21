@@ -1,10 +1,11 @@
 import '@xlonglink/core/styles.css';
-import { BrowserRouter, Link, useLocation } from 'react-router';
 import { CodeBlock, DocsTable, DocsTabs } from '@xlonglink/core/docs';
 import { Documentation } from '@xlonglink/core/layouts';
-import { createRoot } from 'react-dom/client';
-import pages from './build' with { type: 'macro' };
 import { useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Link, useLocation } from 'react-router';
+
+import pages from './build' with { type: 'macro' };
 
 function GuideLink({ href, children, ...props }) {
     return href?.startsWith('/') && !href.startsWith('//') ? (

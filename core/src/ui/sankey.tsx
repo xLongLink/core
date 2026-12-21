@@ -1,8 +1,9 @@
+import * as recharts from 'recharts';
+
+import { ChartTooltip, ChartTooltipContent } from '../lib/chart.js';
 import * as data from '../lib/charts/data.js';
 import { ChartFrame } from '../lib/charts/frame.js';
-import * as recharts from 'recharts';
-import type { ChartOptions, SankeyNode, SankeyLink } from '../lib/charts/types.js';
-import { ChartTooltip, ChartTooltipContent } from '../lib/chart.js';
+import type { ChartOptions, SankeyLink, SankeyNode } from '../lib/charts/types.js';
 
 /** Renders validated acyclic flows with fixed node and link presentation. */
 export function Sankey({

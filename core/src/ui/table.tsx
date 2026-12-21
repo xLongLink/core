@@ -1,6 +1,7 @@
-import { cn } from '../utils.js';
-import { controlProps, type PublicProps } from '../lib/props.js';
 import type { ComponentProps } from 'react';
+
+import { controlProps, type PublicProps } from '../lib/props.js';
+import { cn } from '../utils.js';
 
 function Table({ wrap = false, ...props }: PublicProps<ComponentProps<'table'>> & { wrap?: boolean }) {
     return (

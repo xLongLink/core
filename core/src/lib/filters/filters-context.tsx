@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useContext, useSyncExternalStore } from 'react';
+
 import type { FilterDraftAction } from './filters-draft.js';
 import type { FilterPathCollapse } from './filters-lib.js';
 import type {

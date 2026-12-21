@@ -1,10 +1,11 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
-import * as icons from '../lib/icons.js';
-import { cn } from '../utils.js';
-import { useEffect, useState, type ComponentProps } from 'react';
+import { createLucideIcon, TriangleExclamationPoint } from 'lucide-react';
 import type { IconName } from 'lucide-react/dynamic';
+import { type ComponentProps, useEffect, useState } from 'react';
+
 import { IconTile } from '../lib/icon-tile.js';
-import { TriangleExclamationPoint, createLucideIcon } from 'lucide-react';
+import * as icons from '../lib/icons.js';
+import { controlProps, type PublicProps } from '../lib/props.js';
+import { cn } from '../utils.js';
 
 // A blank Lucide glyph retains the requested dimensions while an icon loads.
 const emptyIcon = createLucideIcon({ size: 24, node: [] });

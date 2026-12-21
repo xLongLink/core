@@ -1,8 +1,9 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
-import * as React from 'react';
-import { useRender } from '@base-ui/react/use-render';
 import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
 import { ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';
+import * as React from 'react';
+
+import { controlProps, type PublicProps } from '../lib/props.js';
 
 function Breadcrumb({ ...props }: PublicProps<React.ComponentProps<'nav'>>) {
     return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...controlProps(props)} />;

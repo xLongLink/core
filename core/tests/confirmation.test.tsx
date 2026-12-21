@@ -1,9 +1,11 @@
-import { act, useState } from 'react';
-import { withMounted } from './render';
 import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+
 import { useConfirm } from '../src/hooks/use-confirm';
 import { ConfirmationProvider } from '../src/ui/confirmation';
+import { actAsync, withMounted } from './render';
 
 it('keeps keyboard focus usable during a pending destructive confirmation and restores the opener', async () => {
     let finish!: () => void;
@@ -43,7 +45,7 @@ it('keeps keyboard focus usable during a pending destructive confirmation and re
 
             if (!trigger) throw new Error('Missing opener');
 
-            await act(async () => events.click(trigger));
+            await actAsync(async () => events.click(trigger));
             const modal = document.querySelector('[role="alertdialog"]');
 
             if (!modal) throw new Error('Missing confirmation');
@@ -58,22 +60,22 @@ it('keeps keyboard focus usable during a pending destructive confirmation and re
 
             if (!submit) throw new Error('Missing submit button');
 
-            await act(async () => events.click(submit));
+            await actAsync(async () => events.click(submit));
             expect(document.activeElement).toBe(submit);
             expect(submit.getAttribute('aria-disabled')).toBe('true');
-            await act(async () => events.keyboard('{Escape}'));
+            await actAsync(async () => events.keyboard('{Escape}'));
             expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
-            await act(async () => events.tab({ shift: true }));
+            await actAsync(async () => events.tab({ shift: true }));
 
             expect(document.activeElement).toBe(cancel);
             expect(cancel.getAttribute('aria-disabled')).toBe('true');
-            await act(async () => events.keyboard('{Enter}'));
+            await actAsync(async () => events.keyboard('{Enter}'));
             expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
-            await act(async () => events.tab());
+            await actAsync(async () => events.tab());
             expect(document.activeElement).toBe(submit);
-            await act(async () => events.keyboard('{Enter} '));
+            await actAsync(async () => events.keyboard('{Enter} '));
             expect(operation).toHaveBeenCalledOnce();
-            await act(async () => finish());
+            await actAsync(() => finish());
             expect(document.querySelector('[role="alertdialog"]')).toBeNull();
             expect(document.activeElement).toBe(trigger);
             expect(activity.mock.calls).toStrictEqual([[true], [false]]);
@@ -129,19 +131,19 @@ it('retains synchronous failures for retry and commits caller state while the re
 
     try {
         await withMounted(<Probe />, async (output) => {
-            await act(async () => output.querySelector('button')?.click());
+            await actAsync(() => output.querySelector('button')?.click());
             const dialog = document.querySelector('[role="alertdialog"]');
             const submit = dialog?.querySelectorAll('button')[1];
             if (!submit) throw new Error('Missing submit button');
 
             // Act
-            await act(async () => submit.click());
+            await actAsync(() => submit.click());
 
             // Assert
             expect(dialog?.textContent).toContain('Try again');
             expect(submit.hasAttribute('aria-busy')).toBe(false);
 
-            await act(async () => {
+            await actAsync(() => {
                 submit.click();
                 submit.click();
             });
@@ -150,11 +152,11 @@ it('retains synchronous failures for retry and commits caller state while the re
             expect(output.querySelector('output')?.textContent).toBe('2');
             expect(submit.getAttribute('aria-busy')).toBe('true');
 
-            await act(async () => output.querySelectorAll('button')[1]?.click());
+            await actAsync(() => output.querySelectorAll('button')[1]?.click());
             expect(dialog?.textContent).toContain('Delete order?');
             expect(dialog?.textContent).not.toContain('Replacement');
 
-            await act(async () => finish());
+            await actAsync(() => finish());
             expect(document.querySelector('[role="alertdialog"]')).toBeNull();
         });
     } finally {
@@ -208,23 +210,23 @@ it('discards page confirmations without letting an old action close the next pag
     try {
         await withMounted(<Scope />, async (output) => {
             const draft = output.querySelector('input');
-            await act(async () => output.querySelector<HTMLButtonElement>('[data-open]')?.click());
+            await actAsync(() => output.querySelector<HTMLButtonElement>('[data-open]')?.click());
             const submit = document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1];
             if (!submit) throw new Error('Missing first confirmation');
-            await act(async () => submit.click());
+            await actAsync(() => submit.click());
             expect(firstAction).toHaveBeenCalledOnce();
 
             // Act
-            await act(async () => output.querySelector<HTMLButtonElement>('[data-next]')?.click());
+            await actAsync(() => output.querySelector<HTMLButtonElement>('[data-next]')?.click());
 
             // Assert
             expect(document.querySelector('[role="alertdialog"]')).toBeNull();
             expect(output.querySelector('input')).toBe(draft);
             expect(draft?.value).toBe('Retained');
 
-            await act(async () => output.querySelector<HTMLButtonElement>('[data-open]')?.click());
+            await actAsync(() => output.querySelector<HTMLButtonElement>('[data-open]')?.click());
             expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain('Delete second');
-            await act(async () => finish());
+            await actAsync(() => finish());
             expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain('Delete second');
             expect(secondAction).not.toHaveBeenCalled();
         });

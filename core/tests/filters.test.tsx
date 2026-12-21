@@ -1,9 +1,10 @@
-import { act } from 'react';
-import { withMounted } from './render';
 import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
-import { Filters } from '../src/ui/filters';
+
 import { useFilterOptions } from '../src/lib/filters/filters-editors';
+import { Filters } from '../src/ui/filters';
+import { actAsync, withMounted } from './render';
 
 it('keeps the latest options when superseded loaders ignore cancellation', async () => {
     const pending = new Map<string, { resolve: (label: string) => void; reject: (error: Error) => void }>();
@@ -30,14 +31,14 @@ it('keeps the latest options when superseded loaders ignore cancellation', async
         const input = root.querySelector('input')!;
         const user = userEvent.setup();
         for (const query of ['', 'p', 'pa']) {
-            await act(async () => {
+            await actAsync(async () => {
                 if (query) await user.type(input, query.slice(-1));
             });
             await vi.waitFor(() => expect(pending.has(query)).toBe(true));
         }
-        await act(async () => pending.get('pa')!.resolve('Paris'));
+        await actAsync(() => pending.get('pa')!.resolve('Paris'));
         expect(root.textContent).toBe('Paris');
-        await act(async () => {
+        await actAsync(() => {
             pending.get('p')!.resolve('Porto');
             pending.get('')!.reject(new Error('Late failure'));
         });
@@ -73,17 +74,17 @@ it('adds the searched nested field rather than a field with the same id in anoth
             if (!add) throw new Error('Missing Add filter button');
 
             // Act
-            await act(async () => events.click(add));
+            await actAsync(async () => events.click(add));
             const search = document.querySelector<HTMLInputElement>('input[placeholder="Search attributes..."]');
             if (!search) throw new Error('Missing field search');
 
-            await act(async () => events.type(search, 'invoicing'));
+            await actAsync(async () => events.type(search, 'invoicing'));
             const result = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find((option) =>
                 option.textContent?.includes('Invoice city')
             );
             if (!result) throw new Error('Missing nested search result');
 
-            await act(async () => events.click(result));
+            await actAsync(async () => events.click(result));
 
             // Assert
             expect(changes).toHaveLength(1);

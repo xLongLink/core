@@ -1,15 +1,17 @@
-import { act, useState } from 'react';
-import { withMounted } from './render';
+import { beforeEach, expect, it, vi } from 'bun:test';
+
+import { createExpression } from '@maplibre/maplibre-gl-style-spec';
 import userEvent from '@testing-library/user-event';
-import { it, expect, vi, beforeEach } from 'bun:test';
-import { StreetMap } from '../src/ui/street-map';
+import type { FeatureCollection, Polygon } from 'geojson';
+import { useState } from 'react';
+
+import type { MapMarker } from '../src/lib/maps/types';
 import { ArcMap } from '../src/ui/arc-map';
 import { ClusterMap } from '../src/ui/cluster-map';
-import type { MapMarker } from '../src/lib/maps/types';
-import { RouteMap } from '../src/ui/route-map';
-import { createExpression } from '@maplibre/maplibre-gl-style-spec';
 import { Map as ViewMap, MapGeoJSON } from '../src/ui/map';
-import type { FeatureCollection, Polygon } from 'geojson';
+import { RouteMap } from '../src/ui/route-map';
+import { StreetMap } from '../src/ui/street-map';
+import { actAsync, withMounted } from './render';
 
 type Layer = { id: string; type: string; source: string; paint: Record<string, unknown> };
 type Source = {
@@ -77,8 +79,9 @@ void vi.mock('maplibre-gl', () => ({
         addSource(id: string, options: { data: Source['data'] }) {
             const source: Source = {
                 data: options.data,
-                setData: async (data) => {
+                setData: (data) => {
                     source.data = data;
+                    return Promise.resolve();
                 }
             };
             this.sources.set(id, source);
@@ -198,7 +201,7 @@ async function loadMap() {
     await vi.waitFor(() => expect(engines.maps.some((map) => !map.removed)).toBe(true));
     const map = engines.maps.find((map) => !map.removed);
     if (!map) throw new Error('Expected live map');
-    await act(async () => {
+    await actAsync(() => {
         map.fire('load');
         map.fire('style.load');
     });
@@ -247,7 +250,7 @@ it('falls back from document themes to the light system theme without recreating
 
     try {
         await withMounted(<ThemeSelectionMap />, async () => {
-            await act(async () => {
+            await actAsync(() => {
                 root.className = 'dark';
                 root.dataset.theme = 'light';
             });
@@ -256,18 +259,18 @@ it('falls back from document themes to the light system theme without recreating
             const layer = selectionLayer(map);
             const feature = geography.features.find((feature) => feature.id === 'east');
             if (!feature) throw new Error('Expected East boundary');
-            await act(async () => map.fire('click', layer.id, { features: [feature], lngLat: { lng: 30, lat: 10 } }));
+            await actAsync(() => map.fire('click', layer.id, { features: [feature], lngLat: { lng: 30, lat: 10 } }));
             expect(opacity(map, 'east')).toBeGreaterThan(opacity(map, '12'));
 
             // Act: class wins over data-theme; removing it reveals data-theme.
-            await act(async () => root.removeAttribute('class'));
+            await actAsync(() => root.removeAttribute('class'));
             const systemStyle = map.styles.at(-1);
             expect(systemStyle).not.toBe(documentStyle);
-            await act(async () => {
+            await actAsync(() => {
                 root.dataset.theme = 'dark';
             });
             expect(map.styles.at(-1)).toBe(documentStyle);
-            await act(async () => {
+            await actAsync(() => {
                 delete root.dataset.theme;
             });
 
@@ -278,7 +281,7 @@ it('falls back from document themes to the light system theme without recreating
             expect(opacity(map, 'east')).toBeGreaterThan(opacity(map, '12'));
 
             // Act: system changes still apply after explicit themes are removed.
-            await act(async () => {
+            await actAsync(() => {
                 matches.mockReturnValue(true);
                 preference.dispatchEvent(new Event('change'));
             });
@@ -347,18 +350,18 @@ it('expands the topmost cluster and stops responding when interaction is disable
         const layer = selectionLayer(map);
         const source = map.sources.get(layer.source);
         if (!source) throw new Error('Missing cluster source');
-        source.getClusterExpansionZoom = async (id) => (id === 7 ? 11 : 8);
+        source.getClusterExpansionZoom = (id) => Promise.resolve(id === 7 ? 11 : 8);
         const first = { properties: { cluster_id: 7 }, geometry: { type: 'Point', coordinates: [30, 20] } };
         const second = { properties: { cluster_id: 8 }, geometry: { type: 'Point', coordinates: [31, 21] } };
         map.fire('mouseenter', layer.id);
         expect(map.getCanvas().style.cursor).toBe('pointer');
-        await act(async () => map.fire('click', layer.id, { features: [first, second] }));
+        await actAsync(() => map.fire('click', layer.id, { features: [first, second] }));
         expect(map.getCenter()).toStrictEqual({ lng: 30, lat: 20 });
         expect(map.getZoom()).toBe(11);
 
-        await act(async () => root.querySelector('button')!.click());
+        await actAsync(() => root.querySelector('button')!.click());
         map.fire('mouseenter', layer.id);
-        await act(async () => map.fire('click', layer.id, { features: [second] }));
+        await actAsync(() => map.fire('click', layer.id, { features: [second] }));
         expect(map.getCanvas().style.cursor).toBe('');
         expect(map.getCenter()).toStrictEqual({ lng: 30, lat: 20 });
         expect(map.getZoom()).toBe(11);
@@ -376,7 +379,7 @@ it('selects the route drawn by the clicked layer', async () => {
         const map = await loadMap();
         const layer = selectionLayer(map);
         expect(map.sources.get(layer.source)?.data).toMatchObject({ geometry: { type: 'LineString', coordinates } });
-        await act(async () => map.fire('click', layer.id));
+        await actAsync(() => map.fire('click', layer.id));
         expect(select).toHaveBeenCalledWith(route);
     });
 });
@@ -395,11 +398,11 @@ it('recovers a street map resource failure without discarding sibling input', as
             if (!note || !region) throw new Error('Expected street map and sibling input');
             expect(region.querySelector('[role="status"]')?.textContent).toBe('Loading map');
             const map = await loadMap();
-            await act(async () => user.type(note, 'East'));
+            await actAsync(async () => user.type(note, 'East'));
             expect(region.querySelector('[role="status"]')).toBeNull();
 
             // Act
-            await act(async () => map.fire('error'));
+            await actAsync(() => map.fire('error'));
 
             // Assert
             expect(region.querySelector('[role="alert"]')?.textContent).toContain('Unable to load map');
@@ -409,7 +412,7 @@ it('recovers a street map resource failure without discarding sibling input', as
             if (!retry) throw new Error('Expected street map recovery');
 
             // Act
-            await act(async () => user.click(retry));
+            await actAsync(async () => user.click(retry));
             expect(region.querySelector('[role="status"]')?.textContent).toBe('Loading map');
             const recovered = await loadMap();
 

@@ -1,8 +1,10 @@
+import { afterEach, expect, it, vi } from 'bun:test';
+
 import { act } from 'react';
-import { withMounted } from './render';
+
 import * as icons from '../src/lib/icons';
 import { Icon } from '../src/ui/icon';
-import { it, expect, vi, afterEach } from 'bun:test';
+import { withMounted } from './render';
 
 afterEach(() => {
     vi.restoreAllMocks();

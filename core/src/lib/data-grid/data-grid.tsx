@@ -8,19 +8,6 @@
 'use no memo';
 
 import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useId,
-    useLayoutEffect,
-    useMemo,
-    useRef,
-    useSyncExternalStore
-} from 'react';
-import type { ReactNode } from 'react';
-import { mergeDataGridI18n, type DataGridI18nConfig, type DataGridI18nOverrides } from './data-grid-i18n.js';
-import {
     cellSelectionFeature,
     columnFacetingFeature,
     columnFilteringFeature,
@@ -60,8 +47,21 @@ import type {
     Table,
     TableFeatures
 } from '@tanstack/react-table';
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useId,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useSyncExternalStore
+} from 'react';
+import type { ReactNode } from 'react';
 
 import { cn } from '../../utils.js';
+import { type DataGridI18nConfig, type DataGridI18nOverrides, mergeDataGridI18n } from './data-grid-i18n.js';
 
 /**
  * Per-column extras the grid reads off `columnDef.meta`.

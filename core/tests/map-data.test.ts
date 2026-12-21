@@ -1,4 +1,5 @@
 import { expect, it } from 'bun:test';
+
 import { coordinateError, routeError } from '../src/lib/maps/data';
 import type { MapCoordinate, MapRoute } from '../src/lib/maps/types';
 

@@ -1,4 +1,5 @@
-import { useCallback, useState, type ComponentPropsWithoutRef } from 'react';
+import { type ComponentPropsWithoutRef, useCallback, useState } from 'react';
+
 import { controlProps, type PublicProps } from '../lib/props.js';
 
 /** Adjusts one child within a Stack or Grid. */

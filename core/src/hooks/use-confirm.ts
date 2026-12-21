@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+
 import { ConfirmationContext } from '../lib/confirmation.js';
 
 export type { ConfirmationOptions } from '../lib/confirmation.js';

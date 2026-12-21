@@ -3,15 +3,24 @@
 // Opted out of React Compiler with the rest of the grid (see data-grid.tsx).
 'use no memo';
 
-import { memo, useLayoutEffect, useRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
-import { getColumnHeaderLabel, getDataGridHeaderSpans, useDataGrid } from './data-grid.js';
-import type { DataGridFeatures } from './data-grid.js';
 import { Subscribe } from '@tanstack/react-table';
 import type { Column } from '@tanstack/react-table';
+import {
+    ArrowDownIcon,
+    ArrowLeftIcon,
+    ArrowLeftToLineIcon,
+    ArrowRightIcon,
+    ArrowRightToLineIcon,
+    ArrowUpIcon,
+    CheckIcon,
+    ChevronsUpDownIcon,
+    PinOffIcon,
+    Settings2Icon
+} from 'lucide-react';
+import { memo, useLayoutEffect, useRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '../../utils.js';
-import { Button } from '../native-button.js';
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
@@ -25,18 +34,9 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuTrigger
 } from '../dropdown-menu.js';
-import {
-    ArrowDownIcon,
-    ArrowUpIcon,
-    ChevronsUpDownIcon,
-    CheckIcon,
-    ArrowLeftToLineIcon,
-    ArrowRightToLineIcon,
-    ArrowLeftIcon,
-    ArrowRightIcon,
-    Settings2Icon,
-    PinOffIcon
-} from 'lucide-react';
+import { Button } from '../native-button.js';
+import { getColumnHeaderLabel, getDataGridHeaderSpans, useDataGrid } from './data-grid.js';
+import type { DataGridFeatures } from './data-grid.js';
 
 type DataGridColumnHeaderProps<TData extends object, TValue> = HTMLAttributes<HTMLDivElement> & {
     column: Column<DataGridFeatures, TData, TValue>;

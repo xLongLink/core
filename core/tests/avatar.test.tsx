@@ -1,8 +1,10 @@
-import { withMounted } from './render';
+import { expect, it, vi } from 'bun:test';
+
 import * as dicebear from '@dicebear/core';
-import { act, useRef, useState } from 'react';
-import { it, expect, vi } from 'bun:test';
+import { useRef, useState } from 'react';
+
 import { Avatar } from '../src/ui/avatar';
+import { actAsync, withMounted } from './render';
 
 it('keeps fallback artwork stable by name while switching between Glyphs and Waves', async () => {
     // Arrange
@@ -34,18 +36,18 @@ it('keeps fallback artwork stable by name while switching between Glyphs and Wav
         const image = output.querySelector('img');
         const buttons = output.querySelectorAll('button');
         const glyphsSrc = image?.getAttribute('src');
-        await act(async () => buttons[0]?.click());
+        await actAsync(() => buttons[0]?.click());
         const wavesSrc = image?.getAttribute('src');
-        await act(async () => buttons[1]?.click());
+        await actAsync(() => buttons[1]?.click());
 
         // Assert
         expect(glyphsSrc).toMatch(/^data:image\/svg\+xml[;,]/);
         expect(wavesSrc).toMatch(/^data:image\/svg\+xml[;,]/);
         expect(wavesSrc).not.toBe(glyphsSrc);
         expect(image?.getAttribute('src')).toBe(glyphsSrc);
-        await act(async () => buttons[2]?.click());
+        await actAsync(() => buttons[2]?.click());
         expect(image?.getAttribute('src')).not.toBe(glyphsSrc);
-        await act(async () => buttons[3]?.click());
+        await actAsync(() => buttons[3]?.click());
         expect(image?.getAttribute('src')).toBe(glyphsSrc);
     });
 });
@@ -94,21 +96,21 @@ it('defers artwork until failure, uses the latest profile, and retries a newly s
 
             expect(image?.getAttribute('src')).toBe('https://images.example/first.png');
             expect(root?.getAttribute('aria-label')).toBe('ACME Studio');
-            await act(async () => buttons[0]?.click());
+            await actAsync(() => buttons[0]?.click());
             expect(output.querySelector('img')?.getAttribute('src')).toBe('https://images.example/first.png');
             expect(root?.getAttribute('aria-label')).toBe('ACME Ink');
             expect(serialize).not.toHaveBeenCalled();
-            await act(async () => image?.dispatchEvent(new Event('error')));
+            await actAsync(() => image?.dispatchEvent(new Event('error')));
 
             // Assert
             expect(serialize).toHaveBeenCalledOnce();
             const fallbackSrc = image?.getAttribute('src');
-            await withMounted(<Avatar name="ACME Ink" shape="rounded" />, async (fallback) => {
+            await withMounted(<Avatar name="ACME Ink" shape="rounded" />, (fallback) => {
                 expect(fallbackSrc).toBe(fallback.querySelector('img')?.getAttribute('src'));
             });
             expect(root?.getAttribute('aria-label')).toBe('ACME Ink');
             expect(output.querySelector('img')).toBe(image);
-            await act(async () => buttons[1]?.click());
+            await actAsync(() => buttons[1]?.click());
             expect(output.querySelector('img')?.getAttribute('src')).toBe('https://images.example/second.png');
             expect(output.querySelector('img')).toBe(image);
             expect(document.activeElement).toBe(root);

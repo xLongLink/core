@@ -1,11 +1,13 @@
-import { act, useState } from 'react';
-import { withMounted } from './render';
-import { it, expect } from 'bun:test';
-import { Tabs } from '../src/ui/tabs';
-import { Stack } from '../src/ui/stack';
-import { Item } from '../src/ui/item';
-import { Grid } from '../src/ui/grid';
+import { expect, it } from 'bun:test';
+
+import { useState } from 'react';
+
 import { Dashboard } from '../src/layouts/dashboard';
+import { Grid } from '../src/ui/grid';
+import { Item } from '../src/ui/item';
+import { Stack } from '../src/ui/stack';
+import { Tabs } from '../src/ui/tabs';
+import { actAsync, withMounted } from './render';
 
 it('keeps dashboard content mounted when the sidebar collapses', async () => {
     await withMounted(
@@ -18,7 +20,7 @@ it('keeps dashboard content mounted when the sidebar collapses', async () => {
             if (!trigger || !draft) throw new Error('Missing dashboard controls');
             draft.value = 'Order 12';
 
-            await act(async () => trigger.click());
+            await actAsync(() => trigger.click());
             expect(trigger.getAttribute('aria-expanded')).toBe('false');
             expect(output.querySelector('input')).toBe(draft);
             expect(draft.value).toBe('Order 12');
@@ -50,7 +52,7 @@ it('keeps a focused draft when an adaptive layout expands', async () => {
         input.focus();
         input.value = 'Acme';
 
-        await act(async () => button.click());
+        await actAsync(() => button.click());
 
         expect(button.disabled).toBe(true);
         expect(document.activeElement).toBe(input);
@@ -85,9 +87,9 @@ it('falls back when the selected tab becomes disabled and restores it when re-en
         if (!toggle) throw new Error('Missing history toggle');
         const selected = () => output.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
         expect(selected()).toBe('History');
-        await act(async () => toggle.click());
+        await actAsync(() => toggle.click());
         expect(selected()).toBe('Active');
-        await act(async () => toggle.click());
+        await actAsync(() => toggle.click());
         expect(selected()).toBe('History');
     });
 });
@@ -115,12 +117,12 @@ it('names a scrolling Item only while its retained content overflows', async () 
                 scrollHeight: { get: () => contentHeight }
             });
 
-            await act(async () => window.dispatchEvent(new Event('resize')));
+            await actAsync(() => window.dispatchEvent(new Event('resize')));
             expect(item.getAttribute('role')).toBe('group');
             expect(item.getAttribute('aria-label')).toBe('Content');
 
             contentHeight = 101;
-            await act(async () => window.dispatchEvent(new Event('resize')));
+            await actAsync(() => window.dispatchEvent(new Event('resize')));
             expect(item.hasAttribute('role')).toBe(false);
             expect(item.hasAttribute('aria-label')).toBe(false);
         }

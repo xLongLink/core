@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
+
 import { Tooltip as Root, TooltipContent, TooltipTrigger } from '../lib/tooltip.js';
 
 export { TooltipProvider } from '../lib/tooltip.js';

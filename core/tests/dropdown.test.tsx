@@ -1,8 +1,10 @@
-import { act, useState } from 'react';
-import { withMounted } from './render';
-import { it, expect, vi } from 'bun:test';
+import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
+import { act, useState } from 'react';
+
 import { Button, Dropdown } from '../src/ui';
+import { withMounted } from './render';
 
 it('activates a grouped action by keyboard and restores focus without submitting the form', async () => {
     // Arrange

@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
+
 import { logoPath } from './constants.js';
 
 export function Logo({ size = 32, ...props }: ComponentPropsWithoutRef<'svg'> & { size?: number | string }) {

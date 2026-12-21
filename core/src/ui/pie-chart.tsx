@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
+import * as recharts from 'recharts';
+
+import { ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '../lib/chart.js';
 import * as data from '../lib/charts/data.js';
 import { ChartFrame } from '../lib/charts/frame.js';
-import * as recharts from 'recharts';
-import type { ReactNode } from 'react';
 import type { ValueChartProps } from '../lib/charts/types.js';
-import { ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from '../lib/chart.js';
 
 /** Shows nonnegative contributions without letting data supply its own colors. */
 export function PieChart<Row extends object>({

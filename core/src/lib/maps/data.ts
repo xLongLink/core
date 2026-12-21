@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import type { MapCoordinate, MapRoute } from './types.js';
 
 const coordinate = z.lazy(() => z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]));

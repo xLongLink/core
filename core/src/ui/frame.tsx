@@ -1,7 +1,8 @@
-import type { PublicProps } from '../lib/props.js';
-import type { ComponentProps, ReactNode } from 'react';
-import { cn } from '../utils.js';
 import { cva, type VariantProps } from 'class-variance-authority';
+import type { ComponentProps, ReactNode } from 'react';
+
+import type { PublicProps } from '../lib/props.js';
+import { cn } from '../utils.js';
 
 /** Owns the header, panel, and footer without exposing section styling. */
 export function Frame({

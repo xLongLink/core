@@ -1,9 +1,10 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentPropsWithoutRef } from 'react';
-import { formatTimestamp, formatRelativeTimestamp, type TimestampFormat } from '../lib/timestamp.js';
 import { Check, Copy } from 'lucide-react';
-import { Button } from './button.js';
+import { type ComponentPropsWithoutRef, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+
 import { Popover, PopoverContent, PopoverTrigger } from '../lib/popover.js';
+import { controlProps, type PublicProps } from '../lib/props.js';
+import { formatRelativeTimestamp, formatTimestamp, type TimestampFormat } from '../lib/timestamp.js';
+import { Button } from './button.js';
 
 const subscribe = () => () => undefined;
 

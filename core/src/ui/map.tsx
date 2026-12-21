@@ -1,10 +1,11 @@
-import { controlProps, publicComponent, type PublicComponent, type PublicProps } from '../lib/props.js';
 import { useEffect } from 'react';
 import type { RefAttributes } from 'react';
-import * as mapcn from '../lib/maps/renderer.js';
-import { Empty } from './empty.js';
-import { Button } from './button.js';
 import { ErrorBoundary, useErrorBoundary } from 'react-error-boundary';
+
+import * as mapcn from '../lib/maps/renderer.js';
+import { controlProps, type PublicComponent, publicComponent, type PublicProps } from '../lib/props.js';
+import { Button } from './button.js';
+import { Empty } from './empty.js';
 
 export const MapGeoJSON: PublicComponent<typeof mapcn.MapGeoJSON> = publicComponent(mapcn.MapGeoJSON);
 export const MapControls: PublicComponent<typeof mapcn.MapControls> = publicComponent(mapcn.MapControls);

@@ -1,7 +1,8 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
-import { cn } from '../utils.js';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps, CSSProperties, ReactNode } from 'react';
+
+import { controlProps, type PublicProps } from '../lib/props.js';
+import { cn } from '../utils.js';
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */

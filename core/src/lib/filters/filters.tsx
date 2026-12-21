@@ -1,7 +1,11 @@
 'use client';
 
+import { cva } from 'class-variance-authority';
 import * as React from 'react';
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
+
+import { cn } from '../../utils.js';
+import { Button } from '../native-button.js';
 import { FiltersAdvanced } from './filters-advanced.js';
 import { FiltersBuilder } from './filters-builder.js';
 import { FilterChip } from './filters-chip.js';
@@ -10,6 +14,7 @@ import {
     createFilterResolutionStore,
     createFilterRowStateStore,
     FilterActionsContext,
+    type FilterActionsContextValue,
     filterControlSizes,
     FilterFocusContext,
     filterReadOnlyProps,
@@ -19,31 +24,30 @@ import {
     isFilterLocked,
     useFilterActions,
     useFilterFocusStore,
-    useFilterState,
-    type FilterActionsContextValue
+    useFilterState
 } from './filters-context.js';
-import { filterDraftReducer, isFilterDraftCommittable, type FilterDraftAction } from './filters-draft.js';
-import { DEFAULT_FILTER_EDITORS, resolveFilterEditor, type FilterEditorRegistry } from './filters-editors.js';
+import { type FilterDraftAction, filterDraftReducer, isFilterDraftCommittable } from './filters-draft.js';
+import { DEFAULT_FILTER_EDITORS, type FilterEditorRegistry, resolveFilterEditor } from './filters-editors.js';
 import { resolveFilterLabels } from './filters-i18n.js';
 import {
     buildFilterIndex,
     computeFilterSchemaSignature,
     createFilterIdFactory,
+    type FilterPathCollapse,
     findFilterSchemaIssues,
     formatFilterPath,
     getFilterField,
-    warnFilterOnce,
-    type FilterPathCollapse
+    warnFilterOnce
 } from './filters-lib.js';
 import {
     createFilterOperators,
     DEFAULT_FILTER_OPERATOR_LABELS,
     DEFAULT_FILTER_OPERATORS,
+    type FilterOperatorLabels,
     getFilterOperator,
     negateFilterOperator,
     operatorTakesValue,
-    resolveFilterOperators,
-    type FilterOperatorLabels
+    resolveFilterOperators
 } from './filters-operators.js';
 import {
     clearFilterQuery,
@@ -80,10 +84,6 @@ import type {
     FilterRule,
     FilterValueDisplayContext
 } from './filters-types.js';
-import { cva } from 'class-variance-authority';
-
-import { cn } from '../../utils.js';
-import { Button } from '../native-button.js';
 
 /* -------------------------------------------------------------------------- */
 /*                                  Variants                                  */

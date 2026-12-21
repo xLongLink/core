@@ -1,13 +1,14 @@
-import { FieldFrame } from '../lib/field-layout.js';
-import { bindField, type FieldOptions } from '../lib/binding.js';
-import * as fields from '../lib/fields.js';
-import { useRef, type ComponentProps } from 'react';
-import { cn } from '../utils.js';
-import * as React from 'react';
-import { Button } from '../lib/native-button.js';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react';
-import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
+import { type ComponentProps, useRef } from 'react';
+import * as React from 'react';
+
+import { bindField, type FieldOptions } from '../lib/binding.js';
+import { FieldFrame } from '../lib/field-layout.js';
+import * as fields from '../lib/fields.js';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '../lib/input-group.js';
+import { Button } from '../lib/native-button.js';
+import { cn } from '../utils.js';
 
 /** Keeps search, keyboard selection, and chips inside a single options-based control. */
 type Props = fields.ChoiceProps &

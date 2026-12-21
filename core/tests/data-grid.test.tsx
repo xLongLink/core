@@ -1,23 +1,25 @@
-import { act, useState } from 'react';
-import { withMounted } from './render';
-import { it, expect } from 'bun:test';
-import userEvent from '@testing-library/user-event';
+import { expect, it } from 'bun:test';
+
 import { filterFn_includesString } from '@tanstack/react-table';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+
 import {
-    useTable,
-    dataGridFeatures,
-    type DataGridFeatures,
     type ColumnDef,
-    type RowSelectionState
+    type DataGridFeatures,
+    dataGridFeatures,
+    type RowSelectionState,
+    useTable
 } from '../src/hooks';
 import {
     DataGrid,
-    DataGridTable,
-    DataGridPagination,
     DataGridColumnHeader,
+    DataGridPagination,
+    DataGridTable,
     DataGridTableRowSelect,
     DataGridTableRowSelectAll
 } from '../src/ui';
+import { actAsync, withMounted } from './render';
 
 type Shipment = { id: string; name: string; price: number };
 
@@ -46,7 +48,7 @@ it('sorts computed values before pagination and keeps selection across searches'
             const search = output.querySelector('input[type="search"]');
             if (!sort || !(search instanceof HTMLInputElement)) throw new Error('Missing grid controls');
             // Act
-            await act(async () => user.click(sort));
+            await actAsync(async () => user.click(sort));
             // Assert
             expect(output.querySelector('tbody')?.textContent).toContain('$6');
             const select = output.querySelector<HTMLElement>('tbody [aria-label="Select row"]');
@@ -55,13 +57,13 @@ it('sorts computed values before pagination and keeps selection across searches'
             );
             if (!select || !next) throw new Error('Missing selection or pagination');
             // Act
-            await act(async () => user.click(select));
-            await act(async () => user.click(next));
+            await actAsync(async () => user.click(select));
+            await actAsync(async () => user.click(next));
             // Assert
             expect(selected).toStrictEqual([rows[1]]);
             expect(output.querySelector('tbody')?.textContent).toContain('$40');
             // Act
-            await act(async () => user.type(search, '6'));
+            await actAsync(async () => user.type(search, '6'));
             // Assert
             expect(output.textContent).toContain('1 - 1 of 1');
             expect(output.querySelector('tbody [aria-label="Select row"]')?.getAttribute('aria-checked')).toBe('true');
@@ -85,7 +87,7 @@ it('replaces the selected record in single mode without activating the row', asy
         async (output) => {
             // Act
             for (const checkbox of output.querySelectorAll<HTMLElement>('tbody [aria-label="Select row"]')) {
-                await act(async () => user.click(checkbox));
+                await actAsync(async () => user.click(checkbox));
             }
             // Assert
             expect(events).toStrictEqual(['a', 'b']);
@@ -124,7 +126,7 @@ it('paginates an externally controlled table without requiring child primitives'
         const next = [...output.querySelectorAll('button')].find((button) => button.textContent === 'Go to next page');
         if (!next) throw new Error('Missing server pagination');
         // Act
-        await act(async () => user.click(next));
+        await actAsync(async () => user.click(next));
         // Assert
         expect(output.querySelector('tbody')?.textContent).toContain('Second');
         expect(output.textContent).toContain('11 - 11 of 11');
@@ -170,7 +172,7 @@ it('uses server totals for pagination while preserving displayed rows and their 
         if (!next) throw new Error('Expected next page control');
 
         // Act
-        await act(async () => user.click(next));
+        await actAsync(async () => user.click(next));
 
         // Assert
         expect(output.textContent).toContain('3 - 4 of 25');
@@ -179,7 +181,7 @@ it('uses server totals for pagination while preserving displayed rows and their 
         // Act
         const update = output.querySelector<HTMLButtonElement>('button');
         if (!update) throw new Error('Expected total update control');
-        await act(async () => user.click(update));
+        await actAsync(async () => user.click(update));
 
         // Assert
         expect(output.querySelector('table')?.getAttribute('aria-rowcount')).toBe('3');
@@ -239,14 +241,14 @@ it('updates pagination and select-all availability from the filtered row model',
         if (!north || !missing) throw new Error('Expected filter controls');
 
         // Act
-        await act(async () => user.click(select));
+        await actAsync(async () => user.click(select));
 
         // Assert
         expect(selectAll.getAttribute('aria-checked')).toBe('mixed');
 
         // Act
-        await act(async () => user.click(select));
-        await act(async () => user.click(north));
+        await actAsync(async () => user.click(select));
+        await actAsync(async () => user.click(north));
 
         // Assert
         expect(output.textContent).toContain('1 - 1 of 1');
@@ -256,7 +258,7 @@ it('updates pagination and select-all availability from the filtered row model',
         ).not.toBe('true');
 
         // Act
-        await act(async () => user.click(selectAll));
+        await actAsync(async () => user.click(selectAll));
 
         // Assert
         expect(output.querySelector('output')?.textContent).toBe('north');
@@ -264,7 +266,7 @@ it('updates pagination and select-all availability from the filtered row model',
         expect(selectAll.getAttribute('aria-checked')).toBe('true');
 
         // Act
-        await act(async () => user.click(missing));
+        await actAsync(async () => user.click(missing));
 
         // Assert
         expect(output.textContent).toContain('0 - 0 of 0');
@@ -309,7 +311,7 @@ it.each([undefined, 'onChange'] as const)(
             const originalCursor = document.body.style.cursor;
 
             // Act
-            await act(async () => {
+            await actAsync(() => {
                 handle.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 100, button: 0 }));
                 document.dispatchEvent(new MouseEvent('mousemove', { clientX: 140 }));
             });
@@ -324,20 +326,20 @@ it.each([undefined, 'onChange'] as const)(
             );
 
             // Act
-            await act(async () => {
+            await actAsync(() => {
                 document.dispatchEvent(new MouseEvent('mouseup', { clientX: 140 }));
             });
 
             // Assert
             expect(table.style.getPropertyValue('--col-name-size')).toBe('190');
             expect(document.body.style.cursor).toBe(originalCursor);
-            await act(async () => {
+            await actAsync(() => {
                 document.dispatchEvent(new MouseEvent('mousemove', { clientX: 200 }));
             });
             expect(table.style.getPropertyValue('--col-name-size')).toBe('190');
 
             // Act
-            await act(async () => {
+            await actAsync(() => {
                 handle.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 100, button: 0 }));
                 document.dispatchEvent(new MouseEvent('mousemove', { clientX: 120 }));
                 output.querySelector('button')?.click();
@@ -349,7 +351,7 @@ it.each([undefined, 'onChange'] as const)(
             expect(output.querySelector('output')?.textContent).toBe('210');
 
             // Act
-            await act(async () => {
+            await actAsync(() => {
                 document.dispatchEvent(new MouseEvent('mousemove', { clientX: 400 }));
                 document.dispatchEvent(new MouseEvent('mouseup', { clientX: 400 }));
             });

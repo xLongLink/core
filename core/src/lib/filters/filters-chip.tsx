@@ -1,7 +1,25 @@
 'use client';
 
+import {
+    ArrowLeftRightIcon,
+    ChevronRightIcon,
+    CopyIcon,
+    CornerDownRightIcon,
+    EllipsisVerticalIcon,
+    LayersIcon,
+    SlidersHorizontalIcon,
+    Trash2Icon,
+    XIcon
+} from 'lucide-react';
 import * as React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { cn } from '../../utils.js';
+import { ButtonGroup, ButtonGroupText } from '../button-group.js';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../dropdown-menu.js';
+import { Button } from '../native-button.js';
+import { Popover, PopoverContent, PopoverTrigger } from '../popover.js';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip.js';
 import {
     filterControlSizes,
     filterReadOnlyProps,
@@ -32,24 +50,6 @@ import {
 } from './filters-operators.js';
 import { findFilterNode, isFilterGroup } from './filters-query.js';
 import type { FilterEditorProps, FilterField, FilterGroupNode, FilterOperator, FilterRule } from './filters-types.js';
-
-import { cn } from '../../utils.js';
-import { Button } from '../native-button.js';
-import { ButtonGroup, ButtonGroupText } from '../button-group.js';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../dropdown-menu.js';
-import { Popover, PopoverContent, PopoverTrigger } from '../popover.js';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip.js';
-import {
-    ChevronRightIcon,
-    CornerDownRightIcon,
-    CopyIcon,
-    ArrowLeftRightIcon,
-    LayersIcon,
-    SlidersHorizontalIcon,
-    Trash2Icon,
-    XIcon,
-    EllipsisVerticalIcon
-} from 'lucide-react';
 
 /** Which part of the chip a pointer or key is aimed at. No `field`: the chip's
  *  attribute segment is display only, and only the builder re-picks one. */

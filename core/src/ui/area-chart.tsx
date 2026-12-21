@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import * as recharts from 'recharts';
+
 import { CartesianChart } from '../lib/charts/cartesian.js';
 import type { CartesianChartProps, ChartCurve } from '../lib/charts/types.js';
 

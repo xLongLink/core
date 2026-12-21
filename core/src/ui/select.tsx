@@ -1,9 +1,10 @@
-import { FieldFrame } from '../lib/field-layout.js';
-import { bindField, type FieldOptions } from '../lib/binding.js';
-import * as fields from '../lib/fields.js';
-import type { ComponentProps } from 'react';
-import * as select from '../lib/native-select.js';
 import type { Select as SelectPrimitive } from '@base-ui/react/select';
+import type { ComponentProps } from 'react';
+
+import { bindField, type FieldOptions } from '../lib/binding.js';
+import { FieldFrame } from '../lib/field-layout.js';
+import * as fields from '../lib/fields.js';
+import * as select from '../lib/native-select.js';
 
 /** Owns select composition while preserving single and multiple selection contracts. */
 type Props = fields.ChoiceProps &

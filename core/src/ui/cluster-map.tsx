@@ -1,7 +1,7 @@
-import { ClusterLayer, type ClusterLayerProps } from '../lib/maps/layers.js';
-import type { MapOptions } from '../lib/maps/types.js';
 import { MapCanvas } from '../lib/maps/canvas.js';
 import { coordinateError } from '../lib/maps/data.js';
+import { ClusterLayer, type ClusterLayerProps } from '../lib/maps/layers.js';
+import type { MapOptions } from '../lib/maps/types.js';
 
 /** Groups nearby locations on the map and expands clusters when activated. */
 export function ClusterMap({

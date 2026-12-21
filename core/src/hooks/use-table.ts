@@ -1,13 +1,14 @@
 import {
-    useTable as useTanStackTable,
     type ReactTable,
     type RowData,
     type TableFeatures,
     type TableOptions,
-    type TableState
+    type TableState,
+    useTable as useTanStackTable
 } from '@tanstack/react-table';
-import type { PublicProps } from '../lib/props.js';
+
 import * as dataGrid from '../lib/data-grid/data-grid.js';
+import type { PublicProps } from '../lib/props.js';
 
 export type { ColumnDef, CellContext, RowSelectionState, SortingState } from '@tanstack/react-table';
 

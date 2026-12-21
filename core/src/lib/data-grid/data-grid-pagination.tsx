@@ -3,14 +3,14 @@
 // Opted out of React Compiler with the rest of the grid (see data-grid.tsx).
 'use no memo';
 
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
-import { useDataGrid } from './data-grid.js';
 
 import { cn } from '../../utils.js';
 import { Button } from '../native-button.js';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../native-select.js';
 import { Skeleton } from '../skeleton.js';
-import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { useDataGrid } from './data-grid.js';
 
 interface DataGridPaginationProps {
     sizes?: number[];

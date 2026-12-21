@@ -1,6 +1,7 @@
+import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { ComponentPropsWithoutRef } from 'react';
+
 import type { MapControlsProps, MapViewport } from './renderer.js';
-import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 
 export type { MapViewport } from './renderer.js';
 

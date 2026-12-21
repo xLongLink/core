@@ -1,7 +1,8 @@
+import type { ComponentProps } from 'react';
+
+import { type ChartConfig, ChartContainer } from '../chart.js';
 import { controlProps } from '../props.js';
 import type { ChartOptions } from './types.js';
-import type { ComponentProps } from 'react';
-import { ChartContainer, type ChartConfig } from '../chart.js';
 
 /** Keeps chart sizing, accessible naming, and unavailable data local to the chart region. */
 export function ChartFrame({

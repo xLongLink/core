@@ -1,7 +1,7 @@
-import { ArcLayer, ClusterLayer, MarkerLayer, RouteLayer } from '../lib/maps/layers.js';
 import { MapCanvas } from '../lib/maps/canvas.js';
 import { coordinateError, routeError } from '../lib/maps/data.js';
-import type { MapOptions, MapMarker, MapRoute, MapArc } from '../lib/maps/types.js';
+import { ArcLayer, ClusterLayer, MarkerLayer, RouteLayer } from '../lib/maps/layers.js';
+import type { MapArc, MapMarker, MapOptions, MapRoute } from '../lib/maps/types.js';
 
 const emptyLayer = [] as const;
 

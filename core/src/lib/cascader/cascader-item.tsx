@@ -1,15 +1,15 @@
-import * as React from 'react';
-import { useCallback, useContext, useEffect, useRef } from 'react';
-import { useCascaderActions, useCascaderRender, useCascaderState } from './cascader-context.js';
-import { getCascaderCount, getCascaderMoreParent, getCascaderPath, isCascaderMoreNode } from './cascader-lib.js';
-import type { CascaderLoadState, CascaderNode } from './cascader-types.js';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
+import { CheckIcon, ChevronRightIcon, LoaderCircleIcon, MinusIcon, RotateCwIcon } from 'lucide-react';
+import * as React from 'react';
+import { useCallback, useContext, useEffect, useRef } from 'react';
 
 import { cn } from '../../utils.js';
 import { Spinner } from '../spinner.js';
-import { LoaderCircleIcon, MinusIcon, CheckIcon, RotateCwIcon, ChevronRightIcon } from 'lucide-react';
+import { useCascaderActions, useCascaderRender, useCascaderState } from './cascader-context.js';
+import { getCascaderCount, getCascaderMoreParent, getCascaderPath, isCascaderMoreNode } from './cascader-lib.js';
+import type { CascaderLoadState, CascaderNode } from './cascader-types.js';
 
 // Base UI extends its synthetic events with a handler-veto escape hatch.
 type VetoableEvent = { preventBaseUIHandler?: () => void };

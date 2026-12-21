@@ -1,6 +1,7 @@
+import type { ComponentPropsWithoutRef } from 'react';
+
 import type { PublicProps } from '../lib/props.js';
 import { cn } from '../utils.js';
-import type { ComponentPropsWithoutRef } from 'react';
 
 export interface TextProps extends Omit<PublicProps<ComponentPropsWithoutRef<'span'>>, 'color'> {
     as?: 'span' | 'p';

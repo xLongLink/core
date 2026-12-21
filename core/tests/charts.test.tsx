@@ -1,14 +1,16 @@
-import { act, useState } from 'react';
-import { withMounted } from './render';
-import { it, expect, vi } from 'bun:test';
-import { Box } from '../src/ui/box';
+import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
-import { BarChart } from '../src/ui/bar-chart';
-import { PieChart } from '../src/ui/pie-chart';
-import { Sankey } from '../src/ui/sankey';
+import { useState } from 'react';
+
 import type { SankeyLink } from '../src/lib/charts/types';
 import { AreaChart } from '../src/ui/area-chart';
+import { BarChart } from '../src/ui/bar-chart';
+import { Box } from '../src/ui/box';
+import { PieChart } from '../src/ui/pie-chart';
 import { RadialBarChart } from '../src/ui/radial-bar-chart';
+import { Sankey } from '../src/ui/sankey';
+import { actAsync, withMounted } from './render';
 
 /** Supplies browser layout measurements while retaining the real responsive chart lifecycle. */
 function measureCharts(element: HTMLDivElement | null): void {
@@ -64,14 +66,14 @@ it('keeps reordered area values, legend labels, and unique gradients associated 
         const chart = container.querySelector<SVGSVGElement>('svg[role="application"]');
 
         if (!chart) throw new Error('Expected keyboard-accessible area chart');
-        await act(async () => chart.focus());
-        await act(async () => user.keyboard('{ArrowRight}'));
+        await actAsync(() => chart.focus());
+        await actAsync(async () => user.keyboard('{ArrowRight}'));
 
         for (const reversed of [false, true]) {
             if (reversed) {
-                await act(async () => user.click(reorder));
-                await act(async () => chart.focus());
-                await act(async () => user.keyboard('{ArrowLeft}{ArrowRight}'));
+                await actAsync(async () => user.click(reorder));
+                await actAsync(() => chart.focus());
+                await actAsync(async () => user.keyboard('{ArrowLeft}{ArrowRight}'));
             }
             // Assert
             await vi.waitFor(() => {
@@ -120,12 +122,12 @@ it.each([PieChart, RadialBarChart])(
 
                 if (!chart) throw new Error('Expected keyboard-accessible segment chart');
                 const user = userEvent.setup();
-                await act(async () => chart.focus());
+                await actAsync(() => chart.focus());
                 await vi.waitFor(() => {
                     expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('Partner');
                     expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('60');
                 });
-                await act(async () => user.keyboard('{ArrowRight}'));
+                await actAsync(async () => user.keyboard('{ArrowRight}'));
                 await vi.waitFor(() => {
                     expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('Direct');
                     expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('40');
@@ -178,37 +180,37 @@ it('refreshes literal row keys without accepting row styling or treating zero as
         const chart = output.querySelector<SVGSVGElement>('svg[role="application"]');
 
         if (!chart) throw new Error('Expected keyboard-accessible chart');
-        await act(async () => chart.focus());
-        await act(async () => user.keyboard('{ArrowRight}'));
+        await actAsync(() => chart.focus());
+        await actAsync(async () => user.keyboard('{ArrowRight}'));
         await vi.waitFor(() => {
             expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('Shipments');
             expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('12');
         });
 
-        await act(async () => user.click(zero));
+        await actAsync(async () => user.click(zero));
         expect(output.querySelector('[role="status"]')).toBeNull();
         expect(output.querySelector('[role="alert"]')).toBeNull();
         expect(output.querySelector('svg')).not.toBeNull();
-        await act(async () => chart.focus());
-        await act(async () => user.keyboard('{Enter}'));
+        await actAsync(() => chart.focus());
+        await actAsync(async () => user.keyboard('{Enter}'));
         await vi.waitFor(() => {
             const tooltip = output.querySelector('.recharts-tooltip-wrapper');
             expect(tooltip?.textContent).toContain('Shipments0');
             expect(tooltip?.textContent).not.toContain('12');
         });
 
-        await act(async () => user.click(invalid));
+        await actAsync(async () => user.click(invalid));
         expect(output.querySelector('[role="alert"]')?.textContent).toContain('finite numbers');
         expect(output.querySelector('svg')).toBeNull();
 
-        await act(async () => user.click(recover));
+        await actAsync(async () => user.click(recover));
         await vi.waitFor(() => expect(output.querySelector('svg')).not.toBeNull());
         expect(output.querySelector('[role="alert"]')).toBeNull();
         const recoveredChart = output.querySelector<SVGSVGElement>('svg[role="application"]');
 
         if (!recoveredChart) throw new Error('Expected recovered keyboard-accessible chart');
-        await act(async () => recoveredChart.focus());
-        await act(async () => user.keyboard('{ArrowRight}'));
+        await actAsync(() => recoveredChart.focus());
+        await actAsync(async () => user.keyboard('{ArrowRight}'));
         await vi.waitFor(() =>
             expect(output.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('Shipments12')
         );
@@ -261,11 +263,11 @@ it('distinguishes an empty pie from a valid zero-progress radial chart and rejec
         await vi.waitFor(() => expect(progress.querySelector('svg')).not.toBeNull());
         expect(progress.querySelector('.recharts-legend-wrapper')?.textContent).toContain('Unstarted');
 
-        await act(async () => user.click(target));
+        await actAsync(async () => user.click(target));
         expect(progress.querySelector('[role="alert"]')?.textContent).toContain('maximum');
         expect(progress.querySelector('svg')).toBeNull();
 
-        await act(async () => user.click(target));
+        await actAsync(async () => user.click(target));
         await vi.waitFor(() => expect(progress.querySelector('svg')).not.toBeNull());
         expect(progress.querySelector('[role="alert"]')).toBeNull();
     });
@@ -302,7 +304,7 @@ it.each([
         expect(output.querySelector('[role="alert"]')).not.toBeNull();
         expect(output.querySelector('svg')).toBeNull();
         const user = userEvent.setup();
-        await act(async () => user.click(repair));
+        await actAsync(async () => user.click(repair));
         await vi.waitFor(() => expect(output.querySelector('svg')).not.toBeNull());
         expect(output.querySelector('[role="alert"]')).toBeNull();
     });

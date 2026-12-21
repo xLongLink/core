@@ -1,5 +1,6 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
 import type { ComponentPropsWithoutRef } from 'react';
+
+import { controlProps, type PublicProps } from '../lib/props.js';
 
 /** Formats amounts using standard internationalization instead of custom formatting callbacks. */
 export function Currency({

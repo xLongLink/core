@@ -1,5 +1,32 @@
+import {
+    ChevronDownIcon,
+    CircleAlertIcon,
+    CopyIcon,
+    EllipsisVerticalIcon,
+    FolderPlusIcon,
+    GripVerticalIcon,
+    ListFilterIcon,
+    PlusIcon,
+    RefreshCwIcon,
+    Trash2Icon,
+    UngroupIcon,
+    XIcon
+} from 'lucide-react';
 import * as React from 'react';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+
+import { cn } from '../../utils.js';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger
+} from '../dropdown-menu.js';
+import { Button } from '../native-button.js';
+import { Input } from '../native-input.js';
+import { Popover, PopoverContent, PopoverTrigger } from '../popover.js';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip.js';
 import { FilterFieldPicker } from './filters-builder.js';
 import {
     FilterMoveToMenuItems,
@@ -9,6 +36,7 @@ import {
     useFilterRuleDisplay
 } from './filters-chip.js';
 import {
+    type FilterActionsContextValue,
     filterControlSizes,
     filterReadOnlyProps,
     FilterReorderProvider,
@@ -23,8 +51,7 @@ import {
     useFilterRowPending,
     useFilterRowStateStore,
     useFilterSegmentFocus,
-    useFilterState,
-    type FilterActionsContextValue
+    useFilterState
 } from './filters-context.js';
 import { FILTER_ROW_SELECTOR, useFilterRowDrag } from './filters-dnd.js';
 import { filterIssueLabel } from './filters-i18n.js';
@@ -50,33 +77,6 @@ import type {
     FilterQuery,
     FilterRule
 } from './filters-types.js';
-
-import { cn } from '../../utils.js';
-import { Button } from '../native-button.js';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger
-} from '../dropdown-menu.js';
-import { Input } from '../native-input.js';
-import { Popover, PopoverContent, PopoverTrigger } from '../popover.js';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip.js';
-import {
-    RefreshCwIcon,
-    CircleAlertIcon,
-    GripVerticalIcon,
-    ChevronDownIcon,
-    EllipsisVerticalIcon,
-    XIcon,
-    PlusIcon,
-    CopyIcon,
-    UngroupIcon,
-    Trash2Icon,
-    ListFilterIcon,
-    FolderPlusIcon
-} from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */
 /*                                  Columns                                   */

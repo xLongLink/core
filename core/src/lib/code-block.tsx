@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { Check, Clipboard, X } from 'lucide-react';
+import { type ComponentProps, Fragment, useEffect, useRef, useState } from 'react';
+
 import { cn } from '../utils.js';
 
 type Line = { tokens: { content: string; color?: string; colorDark?: string }[] };

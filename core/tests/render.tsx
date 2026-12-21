@@ -2,7 +2,14 @@ import { act } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
+
 import { ConfirmationProvider } from '../src/ui/confirmation';
+
+export function actAsync(action: () => unknown) {
+    return act(async () => {
+        await action();
+    });
+}
 
 export function renderStatic(children: ReactNode) {
     const output = document.createElement('section');
@@ -10,7 +17,7 @@ export function renderStatic(children: ReactNode) {
     return output;
 }
 
-export async function withMounted(children: ReactNode, check: (output: HTMLElement) => Promise<void>) {
+export async function withMounted(children: ReactNode, check: (output: HTMLElement) => void | Promise<void>) {
     const output = document.createElement('section');
     document.body.append(output);
     const root = createRoot(output);
@@ -18,10 +25,10 @@ export async function withMounted(children: ReactNode, check: (output: HTMLEleme
     Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { configurable: true, writable: true, value: true });
 
     try {
-        await act(async () => root.render(<ConfirmationProvider>{children}</ConfirmationProvider>));
+        await actAsync(() => root.render(<ConfirmationProvider>{children}</ConfirmationProvider>));
         await check(output);
     } finally {
-        await act(async () => root.unmount());
+        await actAsync(() => root.unmount());
         output.remove();
 
         if (actEnvironment) Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', actEnvironment);

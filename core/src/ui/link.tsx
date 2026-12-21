@@ -1,11 +1,12 @@
-import { cn } from '../utils.js';
-import { ArrowUpRight } from 'lucide-react';
-import { Spinner } from '../lib/spinner.js';
-import { buttonVariants } from '../lib/native-button.js';
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 import type { VariantProps } from 'class-variance-authority';
+import { ArrowUpRight } from 'lucide-react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, DOMAttributes, MouseEvent, Ref, RefCallback } from 'react';
+
 import { useConfirmAction } from '../hooks/use-confirm-action.js';
-import type { Ref, RefCallback, DOMAttributes, MouseEvent, AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
+import { buttonVariants } from '../lib/native-button.js';
+import { Spinner } from '../lib/spinner.js';
+import { cn } from '../utils.js';
 
 type LinkElementProps<Props extends DOMAttributes<HTMLElement>, OtherProps> = Omit<
     Props,

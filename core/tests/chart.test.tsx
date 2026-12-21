@@ -1,8 +1,10 @@
-import { act, useState } from 'react';
-import { withMounted } from './render';
-import { it, expect, vi } from 'bun:test';
+import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
+import { act, useState } from 'react';
+
 import { ChartContainer, ChartLegendContent, ChartTooltipContent } from '../src/lib/chart';
+import { withMounted } from './render';
 
 it('updates tooltip and legend entries with duplicate display names without duplicate keys', async () => {
     // Arrange

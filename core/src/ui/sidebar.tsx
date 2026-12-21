@@ -1,20 +1,20 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
-
-import { cn } from '../utils.js';
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { PanelLeftIcon } from 'lucide-react';
 import * as React from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PanelLeftIcon } from 'lucide-react';
-import { Input } from '../lib/native-input.js';
-import { Button } from '../lib/native-button.js';
-import { useRender } from '@base-ui/react/use-render';
-import { Skeleton } from '../lib/skeleton.js';
-import { mergeProps } from '@base-ui/react/merge-props';
-import { Separator } from '../lib/separator.js';
+
 import { useMediaQuery } from '../hooks/use-media-query.js';
-import { SidebarContext, useSidebar, type SidebarContextProps } from '../hooks/use-sidebar.js';
-import { cva, type VariantProps } from 'class-variance-authority';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../lib/tooltip.js';
+import { SidebarContext, type SidebarContextProps, useSidebar } from '../hooks/use-sidebar.js';
+import { Button } from '../lib/native-button.js';
+import { Input } from '../lib/native-input.js';
+import { controlProps, type PublicProps } from '../lib/props.js';
+import { Separator } from '../lib/separator.js';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../lib/sheet.js';
+import { Skeleton } from '../lib/skeleton.js';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../lib/tooltip.js';
+import { cn } from '../utils.js';
 
 const SIDEBAR_WIDTH = '16rem';
 const SIDEBAR_WIDTH_MOBILE = '18rem';

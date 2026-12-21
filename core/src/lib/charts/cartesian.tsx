@@ -1,9 +1,10 @@
-import { ChartFrame } from './frame.js';
-import * as recharts from 'recharts';
 import type { ReactNode } from 'react';
+import * as recharts from 'recharts';
+
+import { ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '../chart.js';
+import { type PreparedSeries, prepareSeries } from './data.js';
+import { ChartFrame } from './frame.js';
 import type { CartesianChartProps } from './types.js';
-import { prepareSeries, type PreparedSeries } from './data.js';
-import { ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from '../chart.js';
 
 export function CartesianChart<Row extends object>({
     chart: Chart,

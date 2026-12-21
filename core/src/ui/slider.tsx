@@ -1,9 +1,10 @@
-import { FieldFrame } from '../lib/field-layout.js';
-import { bindField, type FieldOptions } from '../lib/binding.js';
-import * as fields from '../lib/fields.js';
-import type { ComponentProps } from 'react';
-import { cn } from '../utils.js';
 import { Slider as SliderPrimitive } from '@base-ui/react/slider';
+import type { ComponentProps } from 'react';
+
+import { bindField, type FieldOptions } from '../lib/binding.js';
+import { FieldFrame } from '../lib/field-layout.js';
+import * as fields from '../lib/fields.js';
+import { cn } from '../utils.js';
 
 /* eslint-disable react/no-array-index-key -- Thumb identity must survive changes to its value. */
 

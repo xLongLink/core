@@ -1,20 +1,9 @@
 import {
-    isValidElement,
-    useEffect,
-    useRef,
-    useState,
-    type ComponentProps,
-    type ComponentPropsWithoutRef,
-    type ComponentType,
-    type ReactElement,
-    type ReactNode
-} from 'react';
-import {
     ArrowLeft,
     ArrowRight,
     Badge,
-    BetweenHorizontalStart,
     Bell,
+    BetweenHorizontalStart,
     BookOpen,
     Box,
     ChartArea,
@@ -46,10 +35,10 @@ import {
     Image,
     Layers,
     Link,
-    ListTree,
     ListFilter,
     ListOrdered,
     ListTodo,
+    ListTree,
     Loader,
     Map as MapIcon,
     MapPin,
@@ -90,11 +79,23 @@ import {
     Workflow,
     X
 } from 'lucide-react';
-import { GitHubIcon } from './github.js';
-import { cn } from '../utils.js';
+import {
+    type ComponentProps,
+    type ComponentPropsWithoutRef,
+    type ComponentType,
+    isValidElement,
+    type ReactElement,
+    type ReactNode,
+    useEffect,
+    useRef,
+    useState
+} from 'react';
+
 import { CodeBlock as CodeExample } from '../lib/code-block.js';
 import { Tabs } from '../ui/tabs.js';
+import { cn } from '../utils.js';
 import { Diagram } from './diagram.js';
+import { GitHubIcon } from './github.js';
 
 // # Pages
 export const sidebarIcons = {

@@ -1,4 +1,4 @@
-import { createElement, type ComponentProps, type ComponentType, type ElementType, type ReactNode } from 'react';
+import { type ComponentProps, type ComponentType, createElement, type ElementType, type ReactNode } from 'react';
 
 type StylingProp =
     | 'className'

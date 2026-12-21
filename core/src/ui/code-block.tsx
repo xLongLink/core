@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+
 import type { CodeBlockProps } from '../lib/code-block/code-block.js';
 
 const Block = lazy(async () => {

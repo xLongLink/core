@@ -1,11 +1,13 @@
-import { act, useState } from 'react';
-import { withMounted } from './render';
-import { it, expect, vi } from 'bun:test';
+import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
-import { Field } from '../src/ui/field';
-import { Input } from '../src/ui/input';
+import { act, useState } from 'react';
+
 import { Button } from '../src/ui/button';
 import { Dialog } from '../src/ui/dialog';
+import { Field } from '../src/ui/field';
+import { Input } from '../src/ui/input';
+import { withMounted } from './render';
 
 it('closes without submitting and submits from the owned footer', async () => {
     const saved: FormData[] = [];

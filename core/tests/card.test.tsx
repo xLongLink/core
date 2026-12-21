@@ -1,8 +1,10 @@
-import { act, useState } from 'react';
-import { it, expect, vi } from 'bun:test';
+import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
-import { withMounted } from './render';
+import { useState } from 'react';
+
 import { Card } from '../src/ui/card';
+import { actAsync, withMounted } from './render';
 
 it('keeps header and footer actions independent of surface activation', async () => {
     const action = vi.fn();
@@ -32,14 +34,14 @@ it('keeps header and footer actions independent of surface activation', async ()
             const headerAction = output.querySelector<HTMLButtonElement>('[data-slot="card-action"] button');
 
             if (!body || !footerAction || !headerAction) throw new Error('Missing card controls');
-            await act(async () => user.click(headerAction));
+            await actAsync(async () => user.click(headerAction));
             expect(edit).toHaveBeenCalledOnce();
             expect(action).not.toHaveBeenCalled();
-            await act(async () => user.click(footerAction));
+            await actAsync(async () => user.click(footerAction));
             expect(edit).toHaveBeenCalledTimes(2);
             expect(action).not.toHaveBeenCalled();
 
-            await act(async () => user.click(body));
+            await actAsync(async () => user.click(body));
             expect(action).toHaveBeenCalledOnce();
         }
     );
@@ -78,21 +80,21 @@ it('toggles controlled selection without stealing clicks from nested controls', 
 
         if (!checkbox || !text || !button) throw new Error('Expected selection and nested controls');
 
-        await act(async () => {
+        await actAsync(async () => {
             await user.click(button);
         });
         expect(nested).toHaveBeenCalledOnce();
         expect(changed).not.toHaveBeenCalled();
-        await act(async () => {
+        await actAsync(async () => {
             await user.click(text);
         });
         expect(checkbox.checked).toBe(true);
         checkbox.focus();
-        await act(async () => {
+        await actAsync(async () => {
             await user.keyboard(' ');
         });
         expect(checkbox.checked).toBe(false);
-        await act(async () => {
+        await actAsync(async () => {
             await user.keyboard('{Enter}');
         });
         expect(checkbox.checked).toBe(true);
@@ -113,11 +115,11 @@ it('names the native button from the title and supports surface and keyboard act
 
             if (!button || !text) throw new Error('Expected action control');
 
-            await act(async () => {
+            await actAsync(async () => {
                 await user.click(text);
             });
             button.focus();
-            await act(async () => {
+            await actAsync(async () => {
                 await user.keyboard('{Enter} ');
             });
             expect(action).toHaveBeenCalledTimes(3);
@@ -150,7 +152,7 @@ it('does not activate on text selection or inert surfaces', async () => {
             selection.addRange(range);
 
             try {
-                await act(async () => {
+                await actAsync(() => {
                     text.click();
                 });
                 expect(action).not.toHaveBeenCalled();
@@ -158,11 +160,11 @@ it('does not activate on text selection or inert surfaces', async () => {
                 selection.removeAllRanges();
             }
 
-            await act(async () => {
+            await actAsync(() => {
                 inertText.click();
             });
             expect(action).not.toHaveBeenCalled();
-            await act(async () => {
+            await actAsync(() => {
                 text.click();
             });
             expect(action).toHaveBeenCalledOnce();
@@ -184,7 +186,7 @@ it('lets native mouse handlers cancel middle-button navigation from composed con
 
                 if (!content) throw new Error('Expected composed content');
 
-                await act(async () => {
+                await actAsync(() => {
                     content.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, button: 1 }));
                 });
                 expect(mouseUp).toHaveBeenCalledOnce();

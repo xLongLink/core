@@ -1,7 +1,9 @@
-import { withMounted } from './render';
-import { it, expect, vi } from 'bun:test';
-import { act, useLayoutEffect, useState } from 'react';
+import { expect, it, vi } from 'bun:test';
+
+import { useLayoutEffect, useState } from 'react';
+
 import { useObjectUrl } from '../src/hooks/use-object-url';
+import { actAsync, withMounted } from './render';
 
 it('does not expose a revoked URL when the same Blob returns after removal', async () => {
     // Arrange
@@ -32,14 +34,14 @@ it('does not expose a revoked URL when the same Blob returns after removal', asy
             if (!toggle) throw new Error('Expected preview controls');
 
             // Act
-            await act(async () => toggle.click());
+            await actAsync(() => toggle.click());
 
             // Assert
             expect(output.querySelector('img')?.getAttribute('src')).toBeNull();
             expect(revoke).toHaveBeenCalledExactlyOnceWith('blob:first');
 
             // Act
-            await act(async () => toggle.click());
+            await actAsync(() => toggle.click());
 
             // Assert
             expect(output.querySelector('img')?.getAttribute('src')).toBe('blob:next');

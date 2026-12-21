@@ -1,8 +1,9 @@
+import * as recharts from 'recharts';
+
+import { ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '../lib/chart.js';
 import * as data from '../lib/charts/data.js';
 import { ChartFrame } from '../lib/charts/frame.js';
-import * as recharts from 'recharts';
-import type { ChartOptions, ChartKey, ChartSeries } from '../lib/charts/types.js';
-import { ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from '../lib/chart.js';
+import type { ChartKey, ChartOptions, ChartSeries } from '../lib/charts/types.js';
 
 /** Compares numeric series across named categories on shared polar axes. */
 export function RadarChart<Row extends object>({

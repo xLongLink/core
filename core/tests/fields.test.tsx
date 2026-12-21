@@ -1,9 +1,11 @@
-import { act, useState } from 'react';
-import { withMounted } from './render';
-import { it, expect, vi } from 'bun:test';
+import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
+import { act, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Field, Form, Input, Select, Slider, Switch, Checkbox, Combobox, Textarea, RadioGroup } from '../src/ui';
+
+import { Checkbox, Combobox, Field, Form, Input, RadioGroup, Select, Slider, Switch, Textarea } from '../src/ui';
+import { withMounted } from './render';
 
 it('focuses the invalid text field and preserves its descriptions after correction', async () => {
     function EmailForm() {

@@ -1,11 +1,12 @@
-import { cn } from '../utils.js';
-import { ChevronDown } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import type { IconName } from 'lucide-react/dynamic';
-import { spacing } from '../lib/spacing.js';
-import { Icon } from './icon.js';
-import { Button, buttonVariants } from '../lib/native-button.js';
 import { Collapsible } from '@base-ui/react/collapsible';
+import { ChevronDown } from 'lucide-react';
+import type { IconName } from 'lucide-react/dynamic';
+import { type ReactNode, useState } from 'react';
+
+import { Button, buttonVariants } from '../lib/native-button.js';
+import { spacing } from '../lib/spacing.js';
+import { cn } from '../utils.js';
+import { Icon } from './icon.js';
 
 type MenuSection = {
     entries: readonly MenuEntry[];

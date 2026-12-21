@@ -1,8 +1,10 @@
-import type { BunPlugin } from 'bun';
-import config from './bunfig.toml';
-import { parseArgs } from 'node:util';
-import path from 'node:path';
 import { rm } from 'node:fs/promises';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+
+import type { BunPlugin } from 'bun';
+
+import config from './bunfig.toml';
 
 /** Use the same routes for React Router and GitHub Pages. */
 function pages(): { url: string; source: string }[] {

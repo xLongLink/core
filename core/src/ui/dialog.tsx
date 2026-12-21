@@ -1,10 +1,11 @@
-import { cn } from '../utils.js';
-import { useDialogActivity } from '../hooks/use-dialog-activity.js';
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
+import { XIcon } from 'lucide-react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import * as React from 'react';
-import { XIcon } from 'lucide-react';
+
+import { useDialogActivity } from '../hooks/use-dialog-activity.js';
 import { Button } from '../lib/native-button.js';
-import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
+import { cn } from '../utils.js';
 
 const sizes = { sm: 'w-md', md: 'w-xl', lg: 'h-140 w-240', full: 'h-[95dvh] w-[95dvw]' };
 

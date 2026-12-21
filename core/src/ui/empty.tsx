@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
 import type { IconName } from 'lucide-react/dynamic';
+import type { ReactNode } from 'react';
+
 import { Icon } from './icon.js';
 
 /** Displays an empty state with optional actions below its description. */

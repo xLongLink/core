@@ -1,15 +1,16 @@
-import { Input } from './input.js';
-import { Frame } from './frame.js';
-import { Stack } from './stack.js';
-import { useMemo, useState, type ReactNode } from 'react';
-import { controlProps, publicComponent, type PublicComponent, type PublicProps } from '../lib/props.js';
-import * as dataGrid from '../lib/data-grid/data-grid.js';
-import * as gridTable from '../lib/data-grid/data-grid-table.js';
-import * as gridScroll from '../lib/data-grid/data-grid-scroll-area.js';
+import { filterFn_includesString, type TableFeatures } from '@tanstack/react-table';
+import { type ReactNode, useMemo, useState } from 'react';
+
+import { type ColumnDef, type RowSelectionState, useTable } from '../hooks/use-table.js';
 import * as gridHeader from '../lib/data-grid/data-grid-column-header.js';
 import * as gridPagination from '../lib/data-grid/data-grid-pagination.js';
-import { filterFn_includesString, type TableFeatures } from '@tanstack/react-table';
-import { useTable, type ColumnDef, type RowSelectionState } from '../hooks/use-table.js';
+import * as gridScroll from '../lib/data-grid/data-grid-scroll-area.js';
+import * as gridTable from '../lib/data-grid/data-grid-table.js';
+import * as dataGrid from '../lib/data-grid/data-grid.js';
+import { controlProps, type PublicComponent, publicComponent, type PublicProps } from '../lib/props.js';
+import { Frame } from './frame.js';
+import { Input } from './input.js';
+import { Stack } from './stack.js';
 
 export type { DataGridTableInstance } from '../lib/data-grid/data-grid.js';
 export type DataGridColumn<Data extends object> = {

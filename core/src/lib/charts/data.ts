@@ -1,5 +1,5 @@
 import type { ChartConfig } from '../chart.js';
-import type { ChartKey, ChartSeries, ChartValueKey, SankeyNode, SankeyLink } from './types.js';
+import type { ChartKey, ChartSeries, ChartValueKey, SankeyLink, SankeyNode } from './types.js';
 
 export type PreparedSeries<Row> = { key: ChartValueKey<Row>; id: string; color: string };
 

@@ -1,8 +1,8 @@
-import type { FieldProps } from './fields.js';
-import { useEffect, useId, useRef, useState, Fragment, type ReactNode, type Ref } from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { Fragment, type ReactNode, type Ref, useEffect, useId, useRef, useState } from 'react';
 
 import { cn } from '../utils.js';
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { FieldProps } from './fields.js';
 
 const fieldVariants = cva('group/field flex w-full gap-2 data-[invalid=true]:text-destructive', {
     variants: {

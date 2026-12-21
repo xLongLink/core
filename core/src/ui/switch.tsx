@@ -1,9 +1,10 @@
-import { FieldFrame } from '../lib/field-layout.js';
-import { bindField, type FieldOptions } from '../lib/binding.js';
-import * as fields from '../lib/fields.js';
-import type { ComponentProps } from 'react';
-import { cn } from '../utils.js';
 import { Switch as SwitchPrimitive } from '@base-ui/react/switch';
+import type { ComponentProps } from 'react';
+
+import { bindField, type FieldOptions } from '../lib/binding.js';
+import { FieldFrame } from '../lib/field-layout.js';
+import * as fields from '../lib/fields.js';
+import { cn } from '../utils.js';
 
 /** Presents a labeled boolean control without duplicating checked state. */
 type Props = fields.BooleanProps<ComponentProps<typeof SwitchRoot>> & { size?: 'sm' | 'md' };

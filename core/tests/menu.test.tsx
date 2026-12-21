@@ -1,8 +1,10 @@
-import { withMounted } from './render';
-import { it, expect, vi } from 'bun:test';
+import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
+import { type SubmitEvent, useEffect, useState } from 'react';
+
 import { Menu } from '../src/ui/menu';
-import { act, useEffect, useState, type SubmitEvent } from 'react';
+import { actAsync, withMounted } from './render';
 
 it('selects distinct panels for colliding labels and preserves explicit IDs', async () => {
     const select = vi.fn();
@@ -26,11 +28,11 @@ it('selects distinct panels for colliding labels and preserves explicit IDs', as
 
     await withMounted(menu, async (output) => {
         const links = output.querySelectorAll('a');
-        await act(async () => user.click(links[1]));
+        await actAsync(async () => user.click(links[1]));
         expect(output.textContent).toContain('Details');
-        await act(async () => user.click(links[2]));
+        await actAsync(async () => user.click(links[2]));
         expect(output.textContent).toContain('Translation');
-        await act(async () => user.click(links[3]));
+        await actAsync(async () => user.click(links[3]));
         expect(select).toHaveBeenLastCalledWith('order-details-2');
         expect(output.textContent).toContain('Archive');
     });
@@ -96,7 +98,7 @@ it('mounts only selected content and responds to both user selection and an exte
         const archive = output.querySelector<HTMLAnchorElement>('a[href="#archive"]');
 
         if (!archive) throw new Error('Expected archive navigation');
-        await act(async () => user.click(archive));
+        await actAsync(async () => user.click(archive));
         expect(loaded).toStrictEqual(['orders', 'archive']);
         expect(unloaded).toStrictEqual(['orders']);
         expect(output.querySelector('input')).toBeNull();
@@ -105,7 +107,7 @@ it('mounts only selected content and responds to both user selection and an exte
         const external = output.querySelector('button');
 
         if (!external) throw new Error('Expected the external fragment update');
-        await act(async () => user.click(external));
+        await actAsync(async () => user.click(external));
         expect(unloaded).toStrictEqual(['orders', 'archive']);
         expect(output.querySelector('input[aria-label="Order draft"]')).not.toBeNull();
         expect(output.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe('#orders');
@@ -140,11 +142,11 @@ it('retains the draft when expanding navigation and keeps it expanded during edi
 
             if (!input || !trigger) throw new Error('Expected draft input and disclosure');
             expect(trigger.getAttribute('aria-expanded')).toBe('false');
-            await act(async () => user.type(input, 'Retained'));
-            await act(async () => user.click(trigger));
+            await actAsync(async () => user.type(input, 'Retained'));
+            await actAsync(async () => user.click(trigger));
             expect(input.value).toBe('Retained');
             expect(trigger.getAttribute('aria-expanded')).toBe('true');
-            await act(async () => user.type(input, ' order'));
+            await actAsync(async () => user.type(input, ' order'));
 
             expect(output.querySelector('nav')).toBe(navigation);
             expect(output.querySelector('input')).toBe(input);
@@ -183,25 +185,25 @@ it('supports keyboard disclosure without submitting and leaves modified or cance
             const link = output.querySelector<HTMLAnchorElement>('a[href="#billing"]');
 
             if (!trigger || !link) throw new Error('Expected the billing navigation');
-            await act(async () => {
+            await actAsync(async () => {
                 trigger.focus();
                 await user.keyboard('{Enter}');
             });
             expect(trigger.getAttribute('aria-expanded')).toBe('true');
-            await act(async () => user.tab());
+            await actAsync(async () => user.tab());
             expect(document.activeElement).toBe(link);
             expect(submit).not.toHaveBeenCalled();
 
             const modified = new MouseEvent('click', { button: 0, ctrlKey: true, bubbles: true, cancelable: true });
-            await act(async () => {
+            await actAsync(() => {
                 link.dispatchEvent(modified);
             });
             expect(modified.defaultPrevented).toBe(false);
             expect(select).not.toHaveBeenCalled();
             link.addEventListener('click', (event) => event.preventDefault(), { capture: true, once: true });
-            await act(async () => user.click(link));
+            await actAsync(async () => user.click(link));
             expect(select).not.toHaveBeenCalled();
-            await act(async () => user.click(link));
+            await actAsync(async () => user.click(link));
             expect(select).toHaveBeenCalledExactlyOnceWith('billing');
         }
     );
@@ -234,7 +236,7 @@ it('preserves punctuation-derived fragments when selecting nested items', async 
             if (!link) throw new Error('Expected the tax navigation');
             expect(link.getAttribute('href')).toBe('#tax-fees-2026');
             expect(output.querySelector('p')?.textContent).toBe('Tax settings');
-            await act(async () => {
+            await actAsync(() => {
                 link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
             });
             expect(select).toHaveBeenCalledExactlyOnceWith('tax-fees-2026');

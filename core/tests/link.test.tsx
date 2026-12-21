@@ -1,9 +1,11 @@
-import { it, expect, vi } from 'bun:test';
-import { act, useState } from 'react';
+import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
-import { withMounted } from './render';
-import { Link } from '../src/ui/link';
+import { useState } from 'react';
+
 import { Button } from '../src/ui/button';
+import { Link } from '../src/ui/link';
+import { actAsync, withMounted } from './render';
 
 it.each([Link, Button])(
     '%s preserves keyboard focus and blocks duplicate actions without submitting the form',
@@ -28,23 +30,23 @@ it.each([Link, Button])(
 
                     if (!control) throw new Error('Expected action button');
 
-                    await act(async () => user.tab());
-                    await act(async () => user.keyboard('{Enter}'));
+                    await actAsync(async () => user.tab());
+                    await actAsync(async () => user.keyboard('{Enter}'));
                     expect(action).toHaveBeenCalledOnce();
                     expect(control.getAttribute('aria-busy')).toBe('true');
                     expect(document.activeElement).toBe(control);
-                    await act(async () => user.keyboard('{Enter} '));
-                    await act(async () => control.click());
+                    await actAsync(async () => user.keyboard('{Enter} '));
+                    await actAsync(() => control.click());
                     expect(action).toHaveBeenCalledOnce();
                     expect(submit).not.toHaveBeenCalled();
 
-                    await act(async () => {
+                    await actAsync(async () => {
                         release();
                         await pending;
                     });
                     expect(control.hasAttribute('aria-busy')).toBe(false);
                     expect(document.activeElement).toBe(control);
-                    await act(async () => user.keyboard(' '));
+                    await actAsync(async () => user.keyboard(' '));
                     expect(action).toHaveBeenCalledTimes(2);
                     expect(submit).not.toHaveBeenCalled();
                 }
@@ -90,7 +92,7 @@ it('commits callback state updates before the returned promise settles', async (
             if (!control) throw new Error('Expected action button');
 
             // Act
-            await act(async () => {
+            await actAsync(() => {
                 control.click();
                 control.click();
             });
@@ -99,7 +101,7 @@ it('commits callback state updates before the returned promise settles', async (
             expect(action).toHaveBeenCalledExactlyOnceWith(false);
             expect(output.querySelector('output')?.textContent).toBe('Saving');
             expect(output.querySelector('button')?.getAttribute('aria-busy')).toBe('true');
-            await act(async () => {
+            await actAsync(async () => {
                 release();
                 await pending;
             });
@@ -130,7 +132,7 @@ it.each([true, false, 'invoice.pdf'])('preserves native download semantics outsi
             );
 
             // Act
-            await act(async () => anchor.click());
+            await actAsync(() => anchor.click());
 
             // Assert
             expect(prevented).toBe(false);

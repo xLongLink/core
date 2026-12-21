@@ -1,7 +1,8 @@
-import { FieldContext, fieldMessage, type FieldOptions } from '../lib/binding.js';
-import { FieldLayout, type ControlAttributes } from '../lib/field-layout.js';
-import { useController, useFormContext } from 'react-hook-form';
 import type { ReactElement, ReactNode } from 'react';
+import { useController, useFormContext } from 'react-hook-form';
+
+import { FieldContext, fieldMessage, type FieldOptions } from '../lib/binding.js';
+import { type ControlAttributes, FieldLayout } from '../lib/field-layout.js';
 
 type CustomFieldProps<Value> = FieldOptions & {
     name: string;

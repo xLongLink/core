@@ -1,6 +1,7 @@
+import type { ComponentPropsWithoutRef } from 'react';
+
 import { controlProps, type PublicProps } from '../lib/props.js';
 import { cn } from '../utils.js';
-import type { ComponentPropsWithoutRef } from 'react';
 
 const headings = { 1: 'h1', 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' } as const;
 type HeadingLevel = keyof typeof headings;

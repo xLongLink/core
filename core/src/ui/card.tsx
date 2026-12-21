@@ -1,8 +1,9 @@
+import type { ComponentProps, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from 'react';
+import * as React from 'react';
+
 import type { PublicProps } from '../lib/props.js';
 import { cn } from '../utils.js';
 import { Link } from './link.js';
-import type { ComponentProps, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from 'react';
-import * as React from 'react';
 
 function preventActivation(event: SyntheticEvent) {
     event.preventDefault();

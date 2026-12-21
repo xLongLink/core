@@ -1,5 +1,6 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
 import { cva, type VariantProps } from 'class-variance-authority';
+
+import { controlProps, type PublicProps } from '../lib/props.js';
 
 const badgeVariants = cva(
     [

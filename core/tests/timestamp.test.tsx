@@ -1,9 +1,11 @@
-import { act } from 'react';
-import { it, expect, vi } from 'bun:test';
+import { expect, it, vi } from 'bun:test';
+
 import userEvent from '@testing-library/user-event';
-import { renderStatic, withMounted } from './render';
-import { Timestamp } from '../src/ui/timestamp';
+import { act } from 'react';
+
 import { formatRelativeTimestamp } from '../src/lib/timestamp';
+import { Timestamp } from '../src/ui/timestamp';
+import { renderStatic, withMounted } from './render';
 
 it.each([
     ['date', 'Feb 19, 2026'],

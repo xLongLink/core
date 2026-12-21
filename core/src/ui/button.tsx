@@ -1,9 +1,10 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
 import type { ComponentProps } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { Button as NativeButton } from '../lib/native-button.js';
-import { Spinner } from '../lib/spinner.js';
+
 import { useConfirmAction } from '../hooks/use-confirm-action.js';
+import { Button as NativeButton } from '../lib/native-button.js';
+import { controlProps, type PublicProps } from '../lib/props.js';
+import { Spinner } from '../lib/spinner.js';
 
 type ButtonProps = PublicProps<ComponentProps<typeof NativeButton>>;
 

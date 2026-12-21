@@ -1,10 +1,11 @@
-import { CircleX } from 'lucide-react';
-import { Button } from '../lib/native-button.js';
-import { useDialogActivity } from '../hooks/use-dialog-activity.js';
 import { AlertDialog } from '@base-ui/react/alert-dialog';
+import { CircleX } from 'lucide-react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
+
 import { useConfirmAction } from '../hooks/use-confirm-action.js';
+import { useDialogActivity } from '../hooks/use-dialog-activity.js';
 import { ConfirmationContext, type ConfirmationOptions } from '../lib/confirmation.js';
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { Button } from '../lib/native-button.js';
 
 /** Owns confirmation rendering and retains failed actions for retry. */
 export function ConfirmationProvider({

@@ -1,7 +1,14 @@
 'use client';
 
+import { Combobox as ComboboxPrimitive } from '@base-ui/react';
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import { ChevronDownIcon, XIcon } from 'lucide-react';
 import * as React from 'react';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+
+import { cn } from '../../utils.js';
+import { ScrollArea } from '../scroll-area.js';
 import { useCascaderLoader, useCascaderLoadState } from './cascader-async.js';
 import type { CascaderGetChildren, CascaderOnSearch, CascaderResolveValue } from './cascader-async.js';
 import {
@@ -73,13 +80,6 @@ import type {
     CascaderSearchScope,
     CascaderSelectable
 } from './cascader-types.js';
-import { Combobox as ComboboxPrimitive } from '@base-ui/react';
-import { mergeProps } from '@base-ui/react/merge-props';
-import { useRender } from '@base-ui/react/use-render';
-
-import { cn } from '../../utils.js';
-import { ScrollArea } from '../scroll-area.js';
-import { ChevronDownIcon, XIcon } from 'lucide-react';
 
 /** Stable `filteredItems` for a level swap; a fixed identity cannot loop. */
 const EMPTY: CascaderNode<never>[] = [];

@@ -1,7 +1,8 @@
-import type { PublicProps } from '../lib/props.js';
-import { cn } from '../utils.js';
-import { spacing } from '../lib/spacing.js';
 import { createElement, type HTMLAttributes, type ReactElement } from 'react';
+
+import type { PublicProps } from '../lib/props.js';
+import { spacing } from '../lib/spacing.js';
+import { cn } from '../utils.js';
 
 const widths = {
     xs: 'max-w-xs',

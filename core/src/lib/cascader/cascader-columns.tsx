@@ -1,5 +1,10 @@
+import { Combobox as ComboboxPrimitive } from '@base-ui/react';
+import { LoaderCircleIcon } from 'lucide-react';
 import * as React from 'react';
 import { useEffect } from 'react';
+
+import { cn } from '../../utils.js';
+import { ScrollArea } from '../scroll-area.js';
 import { useCascaderActions, useCascaderState } from './cascader-context.js';
 import type { CascaderColumn } from './cascader-context.js';
 import { CascaderItem, getCascaderMoreProps } from './cascader-item.js';
@@ -12,11 +17,6 @@ import {
     focusCascaderHome,
     warnCascaderOnce
 } from './cascader-lib.js';
-import { Combobox as ComboboxPrimitive } from '@base-ui/react';
-
-import { cn } from '../../utils.js';
-import { ScrollArea } from '../scroll-area.js';
-import { LoaderCircleIcon } from 'lucide-react';
 
 export interface CascaderColumnsProps extends Omit<React.ComponentProps<'div'>, 'children'> {
     /** Width of each column. */

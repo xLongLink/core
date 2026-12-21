@@ -1,7 +1,8 @@
-import { FieldFrame } from '../lib/field-layout.js';
-import { bindField, type FieldOptions } from '../lib/binding.js';
-import * as fields from '../lib/fields.js';
 import type { ComponentProps } from 'react';
+
+import { bindField, type FieldOptions } from '../lib/binding.js';
+import { FieldFrame } from '../lib/field-layout.js';
+import * as fields from '../lib/fields.js';
 import * as checkbox from '../lib/native-checkbox.js';
 
 /** Keeps checked state and native form participation inside the installed checkbox. */

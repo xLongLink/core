@@ -1,8 +1,9 @@
+import * as recharts from 'recharts';
+
+import { ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '../lib/chart.js';
 import * as data from '../lib/charts/data.js';
 import { ChartFrame } from '../lib/charts/frame.js';
-import * as recharts from 'recharts';
 import type { ValueChartProps } from '../lib/charts/types.js';
-import { ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from '../lib/chart.js';
 
 /** Shows radial values against an explicit zero-to-max scale rather than an inferred percentage. */
 export function RadialBarChart<Row extends object>({

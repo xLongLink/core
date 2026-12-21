@@ -1,3 +1,4 @@
+import { CheckIcon, XIcon } from 'lucide-react';
 import * as React from 'react';
 import {
     useCallback,
@@ -9,13 +10,18 @@ import {
     useState,
     useSyncExternalStore
 } from 'react';
-import { Cascader, CascaderEmpty, CascaderList, CascaderPanel, CascaderStatus } from '../cascader/cascader.js';
-import type { CascaderItemState, CascaderProps } from '../cascader/cascader.js';
+
+import { cn } from '../../utils.js';
+import { ButtonGroup } from '../button-group.js';
 import { useCascaderActions, useCascaderHighlight } from '../cascader/cascader-context.js';
 import { CascaderFooter } from '../cascader/cascader-footer.js';
 import { CascaderItems } from '../cascader/cascader-item.js';
 import { CascaderInput, CascaderNav } from '../cascader/cascader-nav.js';
 import type { CascaderActionItem, CascaderNode } from '../cascader/cascader-types.js';
+import { Cascader, CascaderEmpty, CascaderList, CascaderPanel, CascaderStatus } from '../cascader/cascader.js';
+import type { CascaderItemState, CascaderProps } from '../cascader/cascader.js';
+import { Button } from '../native-button.js';
+import { Input } from '../native-input.js';
 import { FilterActionsContext, filterControlSizes, type FilterResolutionStore } from './filters-context.js';
 import {
     applyFilterExclusiveSelection,
@@ -36,12 +42,6 @@ import type {
     FilterOption,
     FilterOptionsState
 } from './filters-types.js';
-
-import { cn } from '../../utils.js';
-import { Button } from '../native-button.js';
-import { ButtonGroup } from '../button-group.js';
-import { Input } from '../native-input.js';
-import { CheckIcon, XIcon } from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */
 /*                              The options service                           */

@@ -1,8 +1,10 @@
-import { act, useState } from 'react';
 import { expect, it } from 'bun:test';
-import { DocsLayout, DocsTabs } from '../src/docs';
+
 import { evaluate } from '@mdx-js/mdx';
+import { act, useState } from 'react';
 import * as runtime from 'react/jsx-runtime';
+
+import { DocsLayout, DocsTabs } from '../src/docs';
 import { remarkTabs } from '../src/remark';
 import { withMounted } from './render';
 

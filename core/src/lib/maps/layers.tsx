@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
 import type { FeatureCollection, Point } from 'geojson';
+import { useMemo } from 'react';
+
 import * as mapcn from './renderer.js';
 import type { MapArc, MapMarker, MapRoute } from './types.js';
 

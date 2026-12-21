@@ -1,8 +1,9 @@
-import { cn } from '../utils.js';
-import * as React from 'react';
-import { XIcon } from 'lucide-react';
-import { Button } from './native-button.js';
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
+import { XIcon } from 'lucide-react';
+import * as React from 'react';
+
+import { cn } from '../utils.js';
+import { Button } from './native-button.js';
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
     return <SheetPrimitive.Root data-slot="sheet" {...props} />;

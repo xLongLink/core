@@ -1,10 +1,11 @@
-import { Spinner } from '../lib/spinner.js';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFWorker, RenderTask } from 'pdfjs-dist';
+import { useEffect, useRef, useState } from 'react';
+
+import { useObjectUrl } from '../hooks/use-object-url.js';
 import { previewKind } from '../lib/files.js';
 import { Button } from '../lib/native-button.js';
-import { useEffect, useRef, useState } from 'react';
-import { useObjectUrl } from '../hooks/use-object-url.js';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { PDFWorker, PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist';
+import { Spinner } from '../lib/spinner.js';
 
 export { previewKind };
 export function FileViewer({

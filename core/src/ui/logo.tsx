@@ -1,7 +1,8 @@
 import { ImageOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Spinner } from '../lib/spinner.js';
+
 import { useImageResource } from '../hooks/use-image-resource.js';
+import { Spinner } from '../lib/spinner.js';
 
 /** Displays contained artwork in a fixed frame with a missing-image fallback. */
 export function Logo({

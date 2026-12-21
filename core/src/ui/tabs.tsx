@@ -1,9 +1,10 @@
-import { Spinner } from '../lib/spinner.js';
-import { Suspense, useState, type ComponentProps, type ReactNode } from 'react';
-import { controlProps } from '../lib/props.js';
-import { cn } from '../utils.js';
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { type ComponentProps, type ReactNode, Suspense, useState } from 'react';
+
+import { controlProps } from '../lib/props.js';
+import { Spinner } from '../lib/spinner.js';
+import { cn } from '../utils.js';
 
 type TabItem = { value: string; label: ReactNode; content?: ReactNode; disabled?: boolean; keepMounted?: boolean };
 

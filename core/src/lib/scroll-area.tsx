@@ -1,8 +1,8 @@
 'use client';
 
-import { cn } from '../utils.js';
-
 import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area';
+
+import { cn } from '../utils.js';
 
 function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.Props) {
     return (

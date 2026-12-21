@@ -1,9 +1,10 @@
-import { controlProps } from '../props.js';
-import { Map } from '../../ui/map.js';
 import type { ReactNode } from 'react';
+
+import { Map } from '../../ui/map.js';
+import { controlProps } from '../props.js';
 import { coordinateError } from './data.js';
-import type { MapCoordinate, MapOptions } from './types.js';
 import * as mapcn from './renderer.js';
+import type { MapCoordinate, MapOptions } from './types.js';
 
 const defaultCenter: MapCoordinate = [0, 20];
 

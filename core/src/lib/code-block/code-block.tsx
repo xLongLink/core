@@ -1,14 +1,4 @@
-import { cn } from '../../utils.js';
-import { Button } from '../native-button.js';
 import type { ComponentProps, CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
-import {
-    highlightCode,
-    markdownCodeProps,
-    markdownFences,
-    resolveCodeBlockLanguage,
-    stripNotationComments,
-    toPlainLines
-} from './code-block-highlight.js';
 import {
     Children,
     createContext,
@@ -24,6 +14,17 @@ import {
     useRef,
     useState
 } from 'react';
+
+import { cn } from '../../utils.js';
+import { Button } from '../native-button.js';
+import {
+    highlightCode,
+    markdownCodeProps,
+    markdownFences,
+    resolveCodeBlockLanguage,
+    stripNotationComments,
+    toPlainLines
+} from './code-block-highlight.js';
 import type {
     CodeBlockDiffSpec,
     CodeBlockLevelSpec,

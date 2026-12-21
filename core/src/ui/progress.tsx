@@ -1,6 +1,7 @@
-import { controlProps, type PublicProps } from '../lib/props.js';
-import type { ReactNode } from 'react';
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress';
+import type { ReactNode } from 'react';
+
+import { controlProps, type PublicProps } from '../lib/props.js';
 
 /** Displays progress with an optional label and formatted or custom value. */
 export function Progress({

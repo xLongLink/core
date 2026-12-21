@@ -1,12 +1,12 @@
 'use no memo';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { PointerEvent, ReactNode } from 'react';
-import { useDataGrid } from './data-grid.js';
 import { DirectionProvider, useDirection } from '@base-ui/react/direction-provider';
 import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
 
 import { cn } from '../../utils.js';
+import { useDataGrid } from './data-grid.js';
 
 const MIN_THUMB_SIZE = 24;
 const FALLBACK_SCROLLBAR_SIZE = 12;
