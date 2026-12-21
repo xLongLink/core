@@ -3,7 +3,7 @@
 import { flexRender, Subscribe } from '@tanstack/react-table';
 import type { Cell, Column, Header, Row } from '@tanstack/react-table';
 import { PlusIcon } from 'lucide-react';
-import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type {
     CSSProperties,
     MouseEvent as ReactMouseEvent,

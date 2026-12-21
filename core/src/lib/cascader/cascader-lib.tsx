@@ -858,11 +858,6 @@ export function warnCascaderOnce(key: string, message: string): void {
     console.warn(`[Cascader] ${message}`);
 }
 
-/** Empties the ledger. Tests only; a warning is meant to be seen once. */
-export function resetCascaderWarnings(): void {
-    CASCADER_WARNED.clear();
-}
-
 /** What a dev-time scan of the consumer's `items` found wrong with it. */
 export interface CascaderDataIssues {
     /** Values appearing more than once. First wins, so a duplicate drops a row. */

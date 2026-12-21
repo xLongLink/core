@@ -1,4 +1,4 @@
-import type { FilterDraftStep, FilterIssue, FilterIssueReason, FilterLabels } from './filters-types.js';
+import type { FilterIssue, FilterIssueReason, FilterLabels } from './filters-types.js';
 
 /**
  * The shipped English copy. `stepAnnouncement` (consumer-composed create
@@ -127,11 +127,4 @@ export function filterIssueLabel(
     if (reason === 'reversed-range') return labels.issueRangeOrder;
     if (reason === 'empty-group') return labels.issueEmptyGroup;
     return labels.issueValue;
-}
-
-/** The search placeholder for a step's panel. */
-export function stepPlaceholder(step: FilterDraftStep, labels: FilterLabels): string {
-    if (step === 'field') return labels.searchFields;
-    if (step === 'operator') return labels.searchOperators;
-    return labels.searchOptions;
 }

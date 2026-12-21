@@ -660,13 +660,4 @@ function CascaderSubmenuContent({
     );
 }
 
-/**
- * Whether the footer would render anything, for a wrapper (a separator, a grid
- * row) that has to make the same call `CascaderFooter` already makes.
- */
-export function useCascaderHasActions(): boolean {
-    const { actions } = useCascaderActions();
-    return actions.length > 0;
-}
-
 export { CascaderAction, CascaderFooter, CascaderSubmenu, CascaderSubmenuContent, CascaderSubmenuTrigger };

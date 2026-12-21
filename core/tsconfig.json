@@ -4,6 +4,8 @@
         "module": "NodeNext",
         "types": ["node"],
         "strict": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
         "declaration": true,
         "noEmitOnError": true,
         "jsx": "react-jsx",

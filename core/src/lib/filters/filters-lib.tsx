@@ -344,11 +344,6 @@ export function warnFilterOnce(key: string, message: string): void {
     console.warn(`[filters] ${message}`);
 }
 
-/** Clears the warn-once memory. For tests. */
-export function resetFilterWarnings(): void {
-    warned.clear();
-}
-
 export interface FilterSchemaIssues {
     /** Ids that are empty, or that collide with a sibling. */
     duplicatePaths: string[];

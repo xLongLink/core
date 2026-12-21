@@ -890,14 +890,6 @@ export async function highlightCode(code: string, options: CodeBlockHighlightOpt
     return reuseUnchangedLines(signature, lines);
 }
 
-/** Test seam: drops the singleton and every cached document. */
-export function resetCodeBlockHighlighter(): void {
-    highlighterPromise = null;
-    loadedLanguages.clear();
-    loadedThemes.clear();
-    previousDocuments.clear();
-}
-
 /* -------------------------------------------------------------------------- */
 /*                                    ANSI                                     */
 /* -------------------------------------------------------------------------- */

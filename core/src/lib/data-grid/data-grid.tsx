@@ -37,16 +37,7 @@ import {
     sortFn_textCaseSensitive,
     tableFeatures
 } from '@tanstack/react-table';
-import type {
-    Cell,
-    Column,
-    ColumnFiltersState,
-    ReactTable,
-    RowData,
-    SortingState,
-    Table,
-    TableFeatures
-} from '@tanstack/react-table';
+import type { Cell, Column, ReactTable, RowData, Table, TableFeatures } from '@tanstack/react-table';
 import {
     createContext,
     useCallback,
@@ -390,16 +381,6 @@ export const dataGridCellSelectionCellClasses = cn(
     'data-[cell-fill-target]:data-pinned:bg-[color-mix(in_oklab,var(--primary)_4%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))]'
 );
 
-export type DataGridApiFetchParams = {
-    pageIndex: number;
-    pageSize: number;
-    sorting?: SortingState;
-    filters?: ColumnFiltersState;
-    searchQuery?: string;
-};
-
-export type DataGridApiResponse<T> = { data: T[]; empty: boolean; pagination: { total: number; page: number } };
-
 /**
  * Everything `<DataGrid>` accepts except the two props the provider consumes
  * itself. Kept feature-agnostic: layout and messaging never depend on which
@@ -665,13 +646,6 @@ function createDataGridAutoSizeController<TData extends object>(
         }
     };
 }
-
-export type DataGridRequestParams = {
-    pageIndex: number;
-    pageSize: number;
-    sorting?: SortingState;
-    columnFilters?: ColumnFiltersState;
-};
 
 /** Which spreadsheet operation produced a cell change batch. */
 export type DataGridCellsChangeSource = 'paste' | 'cut' | 'clear' | 'fill' | 'edit';

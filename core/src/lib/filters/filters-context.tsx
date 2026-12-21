@@ -447,16 +447,6 @@ export function useFilterRowPending(id: string): boolean {
     );
 }
 
-/** Whether THIS rule may show an error yet. */
-export function useFilterTouched(id: string): boolean {
-    const store = useContext(FilterRowStateContext);
-    return useSyncExternalStore(
-        store.subscribe,
-        () => store.has(id),
-        () => false
-    );
-}
-
 /** The whole focus snapshot, so the caller re-renders on EVERY move anywhere
  *  in the row. A chip wants `useFilterChipFocused` or `useFilterSegmentFocus`
  *  below instead. */
