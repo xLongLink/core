@@ -45,6 +45,56 @@ it('copies source including final newlines independently of the bounded surface 
     );
 });
 
+it('copies the full source while a selected diff line is folded', async () => {
+    const code = 'if (ready) {\n    run();\n}';
+    await withMounted(
+        <CodeBlock code={code} language="js" foldable selectable diff={{ added: [2] }}>
+            <CodeBlockCopyButton />
+        </CodeBlock>,
+        async (output) => {
+            const line = await vi.waitFor(() => {
+                const added = output.querySelector<HTMLElement>('[data-diff="add"]');
+                if (!added) throw new Error('Expected an added line');
+                return added;
+            });
+            const fold = output.querySelector<HTMLButtonElement>('[aria-label^="Fold lines"]');
+            const copy = output.querySelector<HTMLButtonElement>('[aria-label="Copy code"]');
+            if (!fold || !copy) throw new Error('Expected fold and copy controls');
+
+            await actAsync(() => line.click());
+            await actAsync(() => fold.click());
+            expect(output.textContent).not.toContain('run();');
+            await actAsync(() => copy.click());
+            await expect(navigator.clipboard.readText()).resolves.toBe(code);
+            await actAsync(() => fold.click());
+            expect(output.querySelector('[aria-selected="true"]')?.textContent).toContain('run();');
+        }
+    );
+});
+
+it('copies the latest source after streaming finishes', async () => {
+    function Stream() {
+        const [streaming, setStreaming] = useState(true);
+        return (
+            <>
+                <button onClick={() => setStreaming(false)}>Finish</button>
+                <CodeBlock code={streaming ? 'first' : 'first\nsecond'} streaming={streaming}>
+                    <CodeBlockCopyButton />
+                </CodeBlock>
+            </>
+        );
+    }
+
+    await withMounted(<Stream />, async (output) => {
+        const finish = output.querySelector('button');
+        const copy = output.querySelector<HTMLButtonElement>('[aria-label="Copy code"]');
+        if (!finish || !copy) throw new Error('Expected stream and copy controls');
+        await actAsync(() => finish.click());
+        await actAsync(() => copy.click());
+        await expect(navigator.clipboard.readText()).resolves.toBe('first\nsecond');
+    });
+});
+
 it('announces a denied clipboard write and permits a successful retry', async () => {
     // Denied browser permission must not claim success or disclose exception details.
     await navigator.clipboard.writeText('existing clipboard');

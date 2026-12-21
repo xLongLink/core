@@ -19,8 +19,6 @@ import { cn } from '../../utils.js';
 import { Button } from '../native-button.js';
 import {
     highlightCode,
-    markdownCodeProps,
-    markdownFences,
     resolveCodeBlockLanguage,
     stripNotationComments,
     toPlainLines
@@ -48,30 +46,15 @@ import type {
 type CodeBlockConfigValue = {
     language?: string;
     resolvedLanguage?: string;
-    showLineNumbers: boolean;
     wrap: boolean;
     setWrap: (wrap: boolean) => void;
-    wrapControlled: boolean;
     expanded: boolean;
     setExpanded: (expanded: boolean) => void;
     collapsible: boolean;
-    streaming: boolean;
     contentId: string;
 };
 
-type CodeBlockDocumentValue = {
-    code: string;
-    lines: CodeBlockLine[];
-    selected: Set<number>;
-    selectable: boolean;
-    toggleLine: (line: number, extend: boolean) => void;
-    clearSelection: () => void;
-    foldable: boolean;
-    foldRegions: CodeBlockFoldRegion[];
-    folded: Set<number>;
-    toggleFold: (start: number) => void;
-    setFolded: (folded: number[]) => void;
-};
+type CodeBlockDocumentValue = { code: string; lines: CodeBlockLine[] };
 
 const CodeBlockConfigContext = createContext<CodeBlockConfigValue | null>(null);
 
@@ -112,20 +95,6 @@ function useInternalConfig(part: string): CodeBlockConfigValue {
     }
 
     return context;
-}
-
-function useCodeBlockConfig(part: string): CodeBlockConfigValue & { code: string } {
-    const context = useContext(CodeBlockConfigContext);
-    const document = useContext(CodeBlockDocumentContext);
-
-    if (!context || !document) {
-        throw new Error(`${part} must be used within a CodeBlock`);
-    }
-
-    /* `code` lives on the DOCUMENT context (it changes per streamed chunk);
-     keeping it out of the config is what lets chrome that ignores the source
-     skip those re-renders. The public hook still returns it. */
-    return useMemo(() => ({ ...context, code: document.code }), [context, document.code]);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1032,61 +1001,17 @@ function CodeBlock({
         () => ({
             language,
             resolvedLanguage,
-            showLineNumbers,
             wrap,
             setWrap,
-            wrapControlled: wrapProp !== undefined,
             expanded: isExpanded,
             setExpanded,
             collapsible,
-            streaming,
             contentId
         }),
-        [
-            language,
-            resolvedLanguage,
-            showLineNumbers,
-            wrap,
-            setWrap,
-            wrapProp,
-            isExpanded,
-            setExpanded,
-            collapsible,
-            streaming,
-            contentId
-        ]
+        [language, resolvedLanguage, wrap, setWrap, isExpanded, setExpanded, collapsible, contentId]
     );
 
-    const clearSelection = useCallback(() => commitSelection([]), [commitSelection]);
-
-    const documentValue = useMemo<CodeBlockDocumentValue>(
-        () => ({
-            code: source,
-            lines,
-            selected: selectedSet,
-            selectable,
-            toggleLine,
-            clearSelection,
-            foldable,
-            foldRegions,
-            folded: foldedSet,
-            toggleFold,
-            setFolded: commitFolded
-        }),
-        [
-            source,
-            lines,
-            selectedSet,
-            selectable,
-            toggleLine,
-            clearSelection,
-            foldable,
-            foldRegions,
-            foldedSet,
-            toggleFold,
-            commitFolded
-        ]
-    );
+    const documentValue = useMemo(() => ({ code: source, lines }), [source, lines]);
 
     const visibleLines = collapsible && !isExpanded ? maxLines : undefined;
 
@@ -2004,134 +1929,6 @@ export type CodeBlockLineActionsProps = {
  * block, rendered inside the active row: a 2,000 line file mounts one button
  * group, not 2,000.
  */
-const LANGUAGE_EXTENSIONS: Record<string, string> = {
-    bash: 'sh',
-    c: 'c',
-    cpp: 'cpp',
-    csharp: 'cs',
-    css: 'css',
-    diff: 'patch',
-    docker: 'dockerfile',
-    go: 'go',
-    graphql: 'graphql',
-    html: 'html',
-    java: 'java',
-    javascript: 'js',
-    json: 'json',
-    jsx: 'jsx',
-    kotlin: 'kt',
-    markdown: 'md',
-    php: 'php',
-    python: 'py',
-    ruby: 'rb',
-    rust: 'rs',
-    sql: 'sql',
-    swift: 'swift',
-    toml: 'toml',
-    tsx: 'tsx',
-    typescript: 'ts',
-    xml: 'xml',
-    yaml: 'yaml'
-};
-
-export type CodeBlockDownloadButtonProps = {
-    /** Text to save. Defaults to the block's code with notation stripped. */
-    value?: string;
-    /** Defaults to `code.<ext>` from the block's language. */
-    filename?: string;
-    onDownload?: (filename: string) => void;
-    /** `pinned` floats over the surface; `inline` sits in a header. */
-    position?: 'auto' | 'pinned' | 'inline';
-    alwaysVisible?: boolean;
-    /** Accessible name, for localisation. */
-    label?: string;
-} & Omit<ComponentProps<typeof Button>, 'value'>;
-
-/**
- * Saves the block's code as a file - the sibling the copy button was missing
- * for builder-style output, where the result IS a file and disk is the next
- * step. Same placement contract as the copy button.
- */
-function CodeBlockDownloadButton({
-    value,
-    filename,
-    onDownload,
-    position = 'auto',
-    alwaysVisible = false,
-    label,
-    className,
-    variant = 'ghost',
-    size,
-    children,
-    ...props
-}: CodeBlockDownloadButtonProps) {
-    const context = useContext(CodeBlockConfigContext);
-    const codeDocument = useContext(CodeBlockDocumentContext);
-    const inHeader = useContext(CodeBlockHeaderContext);
-
-    const resolvedPosition = position === 'auto' ? (inHeader ? 'inline' : 'pinned') : position;
-
-    const resolvedSize = size ?? (resolvedPosition === 'inline' ? 'icon-sm' : 'icon');
-
-    const handleClick = useCallback(() => {
-        const fallback = codeDocument?.code || codeDocument?.lines.map((line) => line.text).join('\n');
-
-        const payload = stripNotationComments(value ?? fallback ?? '');
-
-        if (!payload || typeof window === 'undefined') return;
-
-        const extension = LANGUAGE_EXTENSIONS[context?.resolvedLanguage ?? ''] ?? 'txt';
-
-        const name = filename ?? `code.${extension}`;
-
-        const url = URL.createObjectURL(new Blob([payload], { type: 'text/plain;charset=utf-8' }));
-
-        const anchor = window.document.createElement('a');
-        anchor.href = url;
-        anchor.download = name;
-        anchor.click();
-        /* Deferred: revoking synchronously races the browser starting the save. */
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        onDownload?.(name);
-    }, [value, filename, context, codeDocument, onDownload]);
-
-    return (
-        <Button
-            type="button"
-            data-slot="code-block-download"
-            data-position={resolvedPosition}
-            aria-label={label ?? 'Download code'}
-            variant={variant}
-            size={resolvedSize}
-            onClick={handleClick}
-            className={cn(
-                'shrink-0 [&_svg]:size-3.5',
-                resolvedPosition === 'pinned' &&
-                    'absolute top-(--code-block-copy-top) right-(--code-block-copy-inset) z-20',
-                resolvedPosition === 'pinned' &&
-                    !alwaysVisible &&
-                    'opacity-0 transition-opacity group-hover/code-block:opacity-100 focus-visible:opacity-100',
-                className
-            )}
-            {...props}
-        >
-            {children ?? (
-                <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                >
-                    <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-                </svg>
-            )}
-        </Button>
-    );
-}
-
 function CodeBlockLineActions({ children, side = 'end' }: CodeBlockLineActionsProps) {
     const registry = useContext(CodeBlockActionsContext);
     const owner = useRef({}).current;
@@ -2145,54 +1942,6 @@ function CodeBlockLineActions({ children, side = 'end' }: CodeBlockLineActionsPr
     return null;
 }
 
-/**
- * Live folding for anything composed inside the block - a "fold all" control,
- * a region count. Mirrors `useCodeBlockSelection`; region and start numbers
- * are source-based like every line spec.
- */
-function useCodeBlockFolding() {
-    const document = useContext(CodeBlockDocumentContext);
-
-    if (!document) {
-        throw new Error('useCodeBlockFolding must be used within a CodeBlock');
-    }
-
-    const { foldable, foldRegions, folded, toggleFold, setFolded } = document;
-
-    const foldedStarts = useMemo(() => [...folded].sort((a, b) => a - b), [folded]);
-
-    const foldAll = useCallback(() => setFolded(foldRegions.map((region) => region.start)), [setFolded, foldRegions]);
-
-    const unfoldAll = useCallback(() => setFolded([]), [setFolded]);
-
-    return { foldable, regions: foldRegions, foldedStarts, toggleFold, foldAll, unfoldAll };
-}
-
-/**
- * Live selection for anything composed inside the block - a line action, a
- * header control. Returns the selected lines as a sorted array plus the same
- * toggle the rows use, so an "add selection to chat" affordance can act on the
- * whole range instead of only the hovered line.
- */
-function useCodeBlockSelection() {
-    const document = useContext(CodeBlockDocumentContext);
-
-    if (!document) {
-        throw new Error('useCodeBlockSelection must be used within a CodeBlock');
-    }
-
-    const { selected, selectable, toggleLine, clearSelection } = document;
-
-    const selectedLines = useMemo(() => [...selected].sort((a, b) => a - b), [selected]);
-
-    return { selectable, selectedLines, toggleLine, clearSelection };
-}
-
-/* Re-exported so a consumer wires an AI transcript from one import path. */
-export { markdownCodeProps, markdownFences };
-
-export { ansiToLines, parseUnifiedDiff } from './code-block-highlight.js';
-
 export type {
     CodeBlockDiffSpec,
     CodeBlockHighlightOptions,
@@ -2201,7 +1950,6 @@ export type {
     CodeBlockLineActionsRender,
     CodeBlockLineSpec,
     CodeBlockLineState,
-    CodeBlockPatchFile,
     CodeBlockThemes,
     CodeBlockToken,
     CodeBlockTransformer,
@@ -2211,15 +1959,11 @@ export type {
 export {
     CodeBlock,
     CodeBlockCopyButton,
-    CodeBlockDownloadButton,
     CodeBlockExpandButton,
     CodeBlockHeader,
     CodeBlockLanguage,
     CodeBlockLineActions,
     CodeBlockTitle,
     CodeBlockContent,
-    CodeBlockWrapToggle,
-    useCodeBlockConfig,
-    useCodeBlockFolding,
-    useCodeBlockSelection
+    CodeBlockWrapToggle
 };
