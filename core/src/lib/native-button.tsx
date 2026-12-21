@@ -8,7 +8,8 @@ const buttonVariants = cva(
     {
         variants: {
             variant: {
-                primary: 'bg-primary text-primary-foreground hover:bg-primary/80',
+                primary: 'bg-invert text-invert-foreground hover:bg-invert/80',
+                accent: 'bg-primary text-primary-foreground hover:bg-primary/80',
                 outline:
                     'border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground dark:bg-input/30',
                 secondary:
@@ -16,7 +17,7 @@ const buttonVariants = cva(
                 ghost: 'hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground',
                 destructive:
                     'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
-                link: 'text-primary underline-offset-4 hover:underline'
+                link: 'text-muted-foreground underline-offset-4 hover:underline'
             },
             size: {
                 default: 'h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',

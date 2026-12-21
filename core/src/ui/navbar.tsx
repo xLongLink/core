@@ -42,7 +42,7 @@ export function Navbar({
         <header
             data-slot="navbar"
             className={cn(
-                'px-4 text-foreground [--primary:var(--foreground)] [--primary-foreground:var(--background)] sm:px-8',
+                'px-4 text-foreground sm:px-8',
                 (!fixed || scrolled) && 'inset-shadow-[0_-1px_var(--border)]',
                 fixed ? 'fixed inset-x-0 top-0 z-30' : 'bg-background',
                 fixed && scrolled && 'bg-background/50 backdrop-blur-sm'
@@ -75,7 +75,6 @@ function Links({ items, close }: { items: readonly NavbarItem[]; close?: () => v
             href={href}
             isExternalLink={isExternalLink}
             variant={variant}
-            tone={close || variant ? undefined : 'muted'}
             size={variant && !close ? 'sm' : undefined}
             onClick={close}
         >

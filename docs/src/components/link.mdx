@@ -10,7 +10,7 @@ import { Box, Button, Dialog, FileViewer, Link, Stack } from '@xlonglink/core/ui
 Inside Core's [Router](/docs#connect-react-router), `Link` uses client-side navigation for internal routes.
 Downloads and external URLs use browser navigation. Without `Router`, links work as regular anchors.
 
-Use `tone="muted"` on text links to soften both the text and the hover underline.
+Text links use muted gray by default. Use `variant="accent"` to highlight an important action.
 
 export const file = new Blob(['A sample document preview.'], {
   type: 'text/plain'
@@ -21,7 +21,7 @@ export function Example() {
 
   return (
     <Stack>
-      <Link href="/components/button" tone="muted">Button documentation</Link>
+      <Link href="/components/button">Button documentation</Link>
       <Link
         href="data:text/plain,A%20sample%20document."
         download="sample-document.txt"
@@ -63,7 +63,7 @@ export function Example() {
 
   return (
     <Stack>
-      <Link href="/components/button" tone="muted">Button documentation</Link>
+      <Link href="/components/button">Button documentation</Link>
       <Link
         href="data:text/plain,A%20sample%20document."
         download="sample-document.txt"
@@ -98,7 +98,7 @@ export function Example() {
 | `download` | `string \| boolean` | - |
 | `disabled` | `boolean` | - |
 | `isExternalLink` | `boolean` | `false` |
-| `variant` | `"link" \| "primary" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| null` | `"link"` |
+| `variant` | `"link" \| "primary" \| "accent" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| null` | `"link"` |
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg" \| null` | - |
 | `fullWidth` | `boolean` | `false` |
 | `children` | `ReactNode` | - |
