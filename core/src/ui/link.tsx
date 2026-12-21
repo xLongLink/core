@@ -14,6 +14,7 @@ type LinkProps = Omit<
 > &
     VariantProps<typeof buttonVariants> & {
         href: string;
+        tone?: 'muted';
         download?: string | boolean;
         disabled?: boolean;
         isExternalLink?: boolean;
@@ -25,6 +26,7 @@ type LinkProps = Omit<
 export function Link(props: LinkProps) {
     const {
         variant = 'link',
+        tone,
         size = variant === 'link' ? null : 'default',
         ref,
         fullWidth,
@@ -57,6 +59,7 @@ export function Link(props: LinkProps) {
         tabIndex: blocked ? 0 : anchor.tabIndex,
         className: cn(
             buttonVariants({ variant, size }),
+            variant === 'link' && tone === 'muted' && 'text-muted-foreground',
             'gap-1.5 align-baseline whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50',
             fullWidth && 'w-full'
         ),
