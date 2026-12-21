@@ -11,15 +11,13 @@
         background: var(--background);
     }
     .documentation {
-        --frame: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
         --header-height: 80px;
-        background: var(--background);
-        color: var(--foreground);
+        --frame: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
         font: 400 16px/1.6 var(--font-sans, var(--longlink-sans));
-        min-height: 100dvh;
-        isolation: isolate;
-        position: relative;
 
+        @media (max-width: 640px) {
+            --header-height: 64px;
+        }
         &[data-variant='library'] {
             --primary: var(--longlink-library);
         }
@@ -84,9 +82,6 @@
             width: 28px;
             max-height: 32px;
         }
-        .docs-menu {
-            display: none;
-        }
         h1,
         h2,
         h3 {
@@ -94,34 +89,6 @@
             letter-spacing: -0.04em;
             color: var(--foreground);
             line-height: 1.25;
-        }
-        .reader {
-            min-height: calc(100dvh - var(--header-height));
-            grid-template-columns: 1fr minmax(0, 640px) 1fr;
-        }
-        .reader > nav {
-            max-width: 240px;
-            max-height: calc(100dvh - var(--header-height) - 24px);
-            scrollbar-width: none;
-            color: var(--muted-foreground);
-        }
-        .reader > nav a {
-            border-left: 1px solid var(--border);
-            outline-offset: -2px;
-        }
-        .reader > nav [aria-current] {
-            border-color: var(--primary);
-        }
-        .reader > article {
-            grid-column: 2;
-        }
-        article {
-            min-width: 0;
-            color: var(--muted-foreground);
-            font-size: 18px;
-            line-height: 1.78;
-            padding: 72px 0;
-            overflow-wrap: anywhere;
         }
         article a {
             color: var(--primary);
@@ -148,20 +115,12 @@
             background: var(--muted-foreground);
             margin: 20px auto;
         }
-        .section-name {
-            color: var(--foreground);
-            font: 500 12px/20px var(--font-sans, var(--longlink-sans));
-        }
         h2 {
             font-size: 32px;
             margin: 70px 0 16px;
         }
         .reader :is([id], a, button) {
             scroll-margin-top: calc(var(--header-height) + 24px);
-        }
-        .table-scroll table {
-            margin: 0;
-            overflow-wrap: normal;
         }
         table {
             position: relative;
@@ -271,21 +230,8 @@
             font-size: clamp(17px, 2vw, 20px);
             line-height: 1.5;
         }
-        .hero .install-command {
-            margin-top: 28px;
-        }
         .install-command {
             --frame-mask: var(--longlink-command-border);
-        }
-        @container (min-width: 700px) {
-            .landing .install-command {
-                width: calc((100% - 20px) / 2);
-            }
-        }
-        @container (min-width: 1060px) {
-            .landing .install-command {
-                width: calc((100% - 40px) / 3);
-            }
         }
         .install-command .code-block {
             padding-top: 0;
@@ -317,8 +263,6 @@
         }
         .guide-card {
             background: radial-gradient(ellipse at 50% 32%, var(--card), var(--muted) 88%);
-            border: 1px solid var(--border);
-            color: var(--muted-foreground);
         }
         .guide-card strong {
             font-size: 24px;
@@ -326,28 +270,10 @@
             line-height: 1.25;
             color: var(--foreground);
         }
-        .guide-card:is(:hover, :focus-visible) {
-            border-color: var(--muted-foreground);
-            color: var(--foreground);
-        }
-        .guide-card > svg {
-            width: min(100%, 264px);
-            height: 174px;
-            align-self: center;
-            margin-bottom: 24px;
-        }
         .guide-card > svg text {
             fill: currentColor;
             stroke: none;
             font: 500 14px var(--font-mono, var(--longlink-mono));
-        }
-        @media (prefers-reduced-motion: no-preference) {
-            .guide-card {
-                transition: transform 0.2s;
-            }
-            .guide-card:is(:hover, :focus-visible) {
-                transform: translateY(-3px);
-            }
         }
         @media (max-width: 640px) {
             .hero h1 {
@@ -433,36 +359,6 @@
             background: var(--frame);
             mask: linear-gradient(135deg, #000b, #0001 36% 68%, #0009), var(--longlink-hatching);
             mask-composite: intersect, add;
-        }
-        @media (max-width: 1100px) {
-            .reader {
-                grid-template-columns: 180px minmax(0, 640px);
-                justify-content: center;
-            }
-        }
-        @media (max-width: 800px) {
-            .reader > article {
-                grid-column: 1;
-            }
-            .reader {
-                grid-template-columns: minmax(0, 640px);
-            }
-            .docs-menu {
-                display: grid;
-            }
-            .reader > nav {
-                max-width: none;
-                z-index: 1;
-                background: var(--background);
-            }
-            article {
-                padding-top: 44px;
-            }
-        }
-        @media (max-width: 640px) {
-            :scope.documentation {
-                --header-height: 64px;
-            }
         }
     }
 }

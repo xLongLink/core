@@ -1,7 +1,9 @@
 @source "./*.tsx";
 
 @theme inline {
+    --color-background: var(--background);
     --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
     --color-foreground: var(--foreground);
     --color-primary: var(--primary);
     --color-border: var(--border);

@@ -188,7 +188,7 @@ export function Landing({ children, className }: LandingProps) {
     return (
         <main
             className={cn(
-                'landing @container m-auto grid grid-cols-1 w-[min(1390px,100%-48px)]',
+                'landing @container/landing m-auto grid grid-cols-1 w-[min(1390px,100%-48px)]',
                 'gap-[clamp(60px,11vh,124px)] pt-[clamp(88px,11vh,136px)] pb-21 max-[641px]:gap-12 max-[641px]:py-14',
                 className
             )}
@@ -204,7 +204,13 @@ export function Hero({ children, className }: LandingProps) {
 
 export function InstallCommand({ children, className }: { children: string; className?: string }) {
     return (
-        <div className={cn('install-command max-w-[450px]', className)}>
+        <div
+            className={cn(
+                'install-command max-w-[450px] [.hero_&]:mt-7',
+                '@min-[700px]/landing:w-[calc((100%-20px)/2)] @min-[1060px]/landing:w-[calc((100%-40px)/3)]',
+                className
+            )}
+        >
             <CodeBlock>
                 <code>{children}</code>
             </CodeBlock>
@@ -217,7 +223,10 @@ export function GuideCard({ href, children, className }: LandingProps & { href: 
         <Anchor
             className={cn(
                 'guide-card flex min-w-0 max-w-[450px] flex-[1_1_340px] flex-col gap-3',
-                'rounded-[18px] p-[clamp(22px,2vw,32px)] text-pretty',
+                'rounded-[18px] border border-solid border-border p-[clamp(22px,2vw,32px)] text-pretty text-muted-foreground',
+                'hover:border-muted-foreground hover:text-foreground focus-visible:border-muted-foreground focus-visible:text-foreground',
+                'motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-[3px] motion-safe:focus-visible:-translate-y-[3px]',
+                '[&>svg]:mb-6 [&>svg]:h-[174px] [&>svg]:w-full [&>svg]:max-w-[264px] [&>svg]:self-center',
                 className
             )}
             href={href}
@@ -255,7 +264,7 @@ export function DocsTabs({ children }: { children: ReactElement<{ 'data-label': 
 export function DocsTable(props: ComponentProps<'table'>) {
     return (
         <div className="table-scroll overflow-x-auto my-6 -mx-1 p-1">
-            <table {...props} className={cn('sketch-frame', props.className)} />
+            <table {...props} className={cn('sketch-frame m-0 wrap-normal', props.className)} />
         </div>
     );
 }
@@ -355,7 +364,7 @@ export function DocsLayout({
             {Boolean(navigation?.length) && (
                 <button
                     type="button"
-                    className="docs-menu"
+                    className="min-[801px]:hidden"
                     aria-label="Documentation navigation"
                     aria-expanded={open}
                     onClick={() => setMenu(open ? undefined : { path: currentPath })}
@@ -366,7 +375,10 @@ export function DocsLayout({
         </div>
     );
     return (
-        <div className={cn('documentation', className)} data-variant={variant}>
+        <div
+            className={cn('documentation relative isolate min-h-dvh bg-background text-foreground', className)}
+            data-variant={variant}
+        >
             {renderHeader ? (
                 <CustomHeader>{renderHeader(controls)}</CustomHeader>
             ) : (
@@ -393,7 +405,13 @@ export function DocsLayout({
                 </header>
             )}
             {navigation ? (
-                <main className="reader grid gap-10 px-7 max-[801px]:gap-0 max-[801px]:px-5">
+                <main
+                    className={cn(
+                        'reader grid min-h-[calc(100dvh-var(--header-height))] gap-10 px-7',
+                        'grid-cols-[minmax(0,640px)] max-[801px]:justify-center max-[801px]:gap-0 max-[801px]:px-5',
+                        'min-[801px]:grid-cols-[180px_minmax(0,1fr)] min-[1101px]:grid-cols-[1fr_minmax(0,640px)_1fr]'
+                    )}
+                >
                     {navigation.length > 0 && (
                         <Sidebar
                             pages={navigation}
@@ -444,7 +462,10 @@ function Sidebar({
     for (const [i, item] of pages.entries()) {
         links.push(
             <PageLink
-                className="flex min-h-8 items-center gap-2 pl-3.5 max-[801px]:px-2"
+                className={cn(
+                    'flex min-h-8 items-center gap-2 pl-3.5 max-[801px]:px-2',
+                    'border-l [border-left-style:solid] border-border -outline-offset-2 aria-[current=page]:border-primary'
+                )}
                 onClick={onNavigate}
                 key={item.url}
                 to={item.url}
@@ -472,7 +493,9 @@ function Sidebar({
     return (
         <nav
             className={cn(
-                'sticky top-(--header-height) grid gap-4.5 self-start overflow-auto text-[14px] max-[801px]:flex-wrap max-[801px]:gap-y-2',
+                'sticky top-(--header-height) grid gap-4.5 self-start overflow-auto text-[14px] text-muted-foreground',
+                'max-h-[calc(100dvh-var(--header-height)-24px)] [scrollbar-width:none] min-[801px]:max-w-60',
+                'max-[801px]:z-1 max-[801px]:flex-wrap max-[801px]:gap-y-2 max-[801px]:bg-background',
                 open ? 'max-[801px]:flex' : 'max-[801px]:hidden'
             )}
             aria-label="Documentation"
@@ -504,9 +527,14 @@ function Article({
         </>
     );
     return (
-        <article>
+        <article
+            className={cn(
+                'min-w-0 w-full max-w-[640px] justify-self-center min-[801px]:col-start-2',
+                'py-18 max-[801px]:pt-11 text-[18px] leading-[1.78] wrap-anywhere text-muted-foreground'
+            )}
+        >
             {page?.section && (
-                <div className="section-name flex items-center justify-center gap-2.5 uppercase tracking-[.08em]">
+                <div className="flex items-center justify-center gap-2.5 text-[12px] leading-5 font-medium tracking-[.08em] text-foreground uppercase">
                     <PageIcon icon={page.sectionIcon ?? page.icon} size={18} />
                     {page.section}
                 </div>
