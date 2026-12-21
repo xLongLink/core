@@ -10,6 +10,8 @@ import gfm from 'remark-gfm';
 import { VFile } from 'vfile';
 import { matter } from 'vfile-matter';
 
+import { pagePath } from './page-path';
+
 const highlight = {
     themes: { light: 'github-light', dark: 'github-dark' },
     defaultColor: false,
@@ -57,12 +59,7 @@ if (import.meta.main) {
     const template = await Bun.file(`${dir}/index.html`).text();
     const html = template.replace('<base href="/"', `<base href="${base}"`);
     const pages = Object.keys(import.meta.glob('./src/**/*.{md,mdx,jsx}'));
-    await Promise.all(
-        pages.map(async (file) => {
-            const url = file.replace('./src', '').replace(/(?:\/index)?\.(?:mdx?|jsx)$/u, '');
-            await Bun.write(`${dir}${url}/index.html`, html);
-        })
-    );
+    await Promise.all(pages.map((file) => Bun.write(`${dir}${pagePath(file)}/index.html`, html)));
 }
 
 export default mdx;

@@ -8,6 +8,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, useLocation } from 'react-router';
 
+import { pagePath } from './page-path';
 import LandingPage from './src/index';
 
 function GuideLink({ href, children, ...props }) {
@@ -32,7 +33,7 @@ const pages = Object.entries(files)
     .map(([path, load]) => ({
         ...metadata[path],
         source: path.replace('./', ''),
-        url: path.replace('./src', '').replace(/(?:\/index)?\.(?:mdx?|jsx)$/u, ''),
+        url: pagePath(path),
         Content: lazy(load)
     }))
     .toSorted(
@@ -86,7 +87,7 @@ function ScrollToSection({ children }) {
         } catch {
             // Keep malformed fragments as literal IDs.
         }
-        document.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView();
+        document.getElementById(id)?.scrollIntoView();
     }, [location]);
     return children;
 }
