@@ -7,6 +7,7 @@ export default function Example() {
         <Stack gap={5}>
             <Box background="outline">
                 <Navbar
+                    bordered={false}
                     brand="Store"
                     href="/"
                     items={[
@@ -22,6 +23,7 @@ export default function Example() {
     brand="Store"
     href="/"
     homeLabel="Store home"
+    bordered={false}
     controls={<ThemeToggle />}
     items={[
         { label: 'Orders', href: '/orders' },
@@ -30,6 +32,7 @@ export default function Example() {
 />`}
             />
             <Text as="p">Use fixed to overlay the page. The background and border appear as you scroll.</Text>
+            <Text as="p">Set bordered to false when the surrounding layout provides its own divider.</Text>
         </Stack>
     );
 }

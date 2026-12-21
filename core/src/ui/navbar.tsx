@@ -17,6 +17,7 @@ export function Navbar({
     homeLabel = 'Home',
     items,
     controls,
+    bordered = true,
     fixed = false,
     'aria-label': label = 'Main navigation'
 }: {
@@ -25,6 +26,7 @@ export function Navbar({
     homeLabel?: string;
     items: readonly NavbarItem[];
     controls?: ReactNode;
+    bordered?: boolean;
     fixed?: boolean;
     'aria-label'?: string;
 }) {
@@ -43,7 +45,7 @@ export function Navbar({
             data-slot="navbar"
             className={cn(
                 'px-4 text-foreground sm:px-8',
-                (!fixed || scrolled) && 'inset-shadow-[0_-1px_var(--border)]',
+                bordered && (!fixed || scrolled) && 'inset-shadow-[0_-1px_var(--border)]',
                 fixed ? 'fixed inset-x-0 top-0 z-30' : 'bg-background',
                 fixed && scrolled && 'bg-background/50 backdrop-blur-sm'
             )}
