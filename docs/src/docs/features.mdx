@@ -36,7 +36,7 @@ export function Install() {
 ## Tabs
 
 The docs starter includes tabs. For an existing MDX site, add `remarkTabs` from
-`@xlonglink/core/remark` to `remarkPlugins` and `DocsTabs` from
+`@xlonglink/core/markdown` to `remarkPlugins` and `DocsTabs` from
 `@xlonglink/core/docs` to the MDX components.
 
 :::tabs
@@ -145,4 +145,5 @@ flowchart LR
 ```
 ````
 
-[React setup](/docs#connect-react-router) · `@shikijs/rehype`: `addLanguageClass: true`
+The [Markdown setup](/docs#markdown-and-mdx-in-an-existing-bun-app) uses `rehypeHighlight`
+to preserve the language class that identifies Mermaid diagrams.

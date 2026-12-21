@@ -2,8 +2,7 @@ import { rm } from 'node:fs/promises';
 import path from 'node:path';
 
 import { compile } from '@mdx-js/mdx';
-import shiki from '@shikijs/rehype';
-import { remarkTabs } from '@xlonglink/core/remark';
+import { rehypeHighlight, remarkTabs } from '@xlonglink/core/markdown';
 import type { BunPlugin } from 'bun';
 import slug from 'rehype-slug';
 import gfm from 'remark-gfm';
@@ -12,19 +11,13 @@ import { matter } from 'vfile-matter';
 
 import { pagePath } from './page-path';
 
-const highlight = {
-    themes: { light: 'github-light', dark: 'github-dark' },
-    defaultColor: false,
-    addLanguageClass: true
-};
-
 async function loadGuide({ path: source, namespace }: Bun.OnLoadArgs): Promise<Bun.OnLoadResult> {
     const file = new VFile({ path: source, value: await Bun.file(source).text() });
     matter(file, { strip: true });
     if (namespace === 'frontmatter') {
         return { contents: JSON.stringify(file.data.matter), loader: 'json' };
     }
-    const code = await compile(file, { remarkPlugins: [gfm, remarkTabs], rehypePlugins: [slug, [shiki, highlight]] });
+    const code = await compile(file, { remarkPlugins: [gfm, remarkTabs], rehypePlugins: [slug, rehypeHighlight] });
     return { contents: String(code), loader: 'js', resolveDir: path.dirname(source) };
 }
 

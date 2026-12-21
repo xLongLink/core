@@ -47,6 +47,7 @@ bun add -d @mdx-js/mdx remark-gfm
 ```js
 // markdown.js
 import { compile } from '@mdx-js/mdx';
+import { rehypeHighlight, remarkTabs } from '@xlonglink/core/markdown';
 import gfm from 'remark-gfm';
 
 export default {
@@ -55,7 +56,8 @@ export default {
     build.onLoad({ filter: /\.mdx?$/ }, async ({ path }) => {
       const value = await Bun.file(path).text();
       const code = await compile({ path, value }, {
-        remarkPlugins: [gfm]
+        remarkPlugins: [gfm, remarkTabs],
+        rehypePlugins: [rehypeHighlight]
       });
       return { contents: String(code), loader: 'js' };
     });

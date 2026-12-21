@@ -15,7 +15,6 @@
       },
       "devDependencies": {
         "@mdx-js/mdx": "^3.1.1",
-        "@shikijs/rehype": "^4.6.1",
         "@types/bun": "1.5.0",
         "rehype-slug": "^6.0.0",
         "remark-gfm": "^4.0.1",
@@ -39,8 +38,6 @@
     "@shikijs/langs": ["@shikijs/langs@4.6.1", "", { "dependencies": { "@shikijs/types": "4.6.1" } }, "sha512-i03/MF+GCF4BlafJuojpJEcq6oDXNSRJ3BECJbts/C+s/EZG7m/T76RVxzOZloiKgxLyEt4pmfOvXgl2fJno7Q=="],
 
     "@shikijs/primitive": ["@shikijs/primitive@4.6.1", "", { "dependencies": { "@shikijs/types": "4.6.1", "@shikijs/vscode-textmate": "^10.1.0", "@types/hast": "^3.0.5" } }, "sha512-iOKuil68JfiDNmdbPojpOCv0tuznlJVy2vQJv5RBrREw7mpQIedcvzMLjk+kWoHzIor80Xqq2BEv30QFnhc4fQ=="],
-
-    "@shikijs/rehype": ["@shikijs/rehype@4.6.1", "", { "dependencies": { "@shikijs/types": "4.6.1", "@types/hast": "^3.0.5", "hast-util-to-string": "^3.0.1", "shiki": "4.6.1", "unified": "^11.0.5", "unist-util-visit": "^5.2.0" } }, "sha512-Y/SDdvOCNOic4LcpQ8segj+TlHIo9LYfT+ll2Q49Uq1Ggy8U7XudY4x53KeDZiumZADROPTstUe36So6pvH69A=="],
 
     "@shikijs/themes": ["@shikijs/themes@4.6.1", "", { "dependencies": { "@shikijs/types": "4.6.1" } }, "sha512-o2HwYlLvvxmVug8UGrCTrMhgRhNSya393fgH5gZR2KKthhAUCmTHmUdME/qIGtSKlmWCtyoi8CCTjtpFEdTJJA=="],
 

@@ -40,6 +40,8 @@ import yaml from 'shiki/langs/yaml.mjs';
 import githubDark from 'shiki/themes/github-dark.mjs';
 import githubLight from 'shiki/themes/github-light.mjs';
 
+import { DEFAULT_CODE_BLOCK_THEMES } from './themes.js';
+
 /**
  * One themed slice of a line. `color`/`colorDark` emit as `--cb-c`/`--cb-cd`
  * custom properties, so one rule pair on the `<pre>` theme-switches the whole
@@ -222,8 +224,6 @@ export const codeBlockThemes: Record<string, () => Promise<unknown>> = {
     'css-variables': () =>
         Promise.resolve(createCssVariablesTheme({ name: 'css-variables', variablePrefix: '--code-', fontStyle: true }))
 };
-
-export const DEFAULT_CODE_BLOCK_THEMES: CodeBlockThemes = { light: 'github-light', dark: 'github-dark' };
 
 /** Resolves an alias and reports whether the grammar is actually available. */
 export function resolveCodeBlockLanguage(language?: string): string | undefined {
