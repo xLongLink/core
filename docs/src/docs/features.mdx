@@ -33,6 +33,54 @@ export function Install() {
 }
 ```
 
+## Tabs
+
+The docs starter includes tabs. For an existing MDX site, add `remarkTabs` from
+`@xlonglink/core/remark` to `remarkPlugins` and `DocsTabs` from
+`@xlonglink/core/docs` to the MDX components.
+
+:::tabs
+
+```bash title="Bun"
+bun add @xlonglink/core
+```
+
+```bash title="npm"
+npm install @xlonglink/core
+```
+
+:::
+
+````md
+:::tabs
+
+```bash title="Bun"
+bun add @xlonglink/core
+```
+
+```bash title="npm"
+npm install @xlonglink/core
+```
+
+:::
+````
+
+Use four colons around the group when a tab contains prose or multiple blocks.
+
+```md
+::::tabs
+
+:::tab{label="Bun"}
+Run `bun install` to install dependencies.
+:::
+
+:::tab{label="npm"}
+Run `npm install` to install dependencies.
+:::
+
+::::
+```
+
 ## Interactive previews
 
 Import `@xlonglink/core/styles.css` once in `main.jsx`. Use an outlined `Box` around the example.

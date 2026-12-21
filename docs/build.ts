@@ -4,6 +4,7 @@ import { compile } from '@mdx-js/mdx';
 import gfm from 'remark-gfm';
 import { matter } from 'vfile-matter';
 import path from 'node:path';
+import { remarkTabs } from '@xlonglink/core/remark';
 import { rm } from 'node:fs/promises';
 import shiki from '@shikijs/rehype';
 import slug from 'rehype-slug';
@@ -20,7 +21,7 @@ async function loadGuide({ path: source, namespace }: Bun.OnLoadArgs): Promise<B
     if (namespace === 'frontmatter') {
         return { contents: JSON.stringify(file.data.matter), loader: 'json' };
     }
-    const code = await compile(file, { remarkPlugins: [gfm], rehypePlugins: [slug, [shiki, highlight]] });
+    const code = await compile(file, { remarkPlugins: [gfm, remarkTabs], rehypePlugins: [slug, [shiki, highlight]] });
     return { contents: String(code), loader: 'js', resolveDir: path.dirname(source) };
 }
 

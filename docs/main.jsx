@@ -1,7 +1,7 @@
 import './style.css';
 import { BrowserRouter, Link, useLocation } from 'react-router';
 import { Button, Icon } from '@xlonglink/core/ui';
-import { CodeBlock, DocsTable } from '@xlonglink/core/docs';
+import { CodeBlock, DocsTable, DocsTabs } from '@xlonglink/core/docs';
 import { Suspense, lazy, useEffect } from 'react';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { Documentation } from '@xlonglink/core/layouts';
@@ -21,7 +21,7 @@ function GuideLink({ href, children, ...props }) {
     );
 }
 
-const components = { a: GuideLink, pre: CodeBlock, table: DocsTable };
+const components = { a: GuideLink, pre: CodeBlock, table: DocsTable, DocsTabs };
 const files = import.meta.glob(['./src/**/*.{md,mdx,jsx}', '!./src/index.jsx']);
 const metadata = {
     ...import.meta.glob('./src/**/*.{md,mdx}', { eager: true, query: '?frontmatter', import: 'default' }),

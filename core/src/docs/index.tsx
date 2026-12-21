@@ -6,6 +6,7 @@ import {
     type ComponentProps,
     type ComponentPropsWithoutRef,
     type ComponentType,
+    type ReactElement,
     type ReactNode
 } from 'react';
 import {
@@ -92,6 +93,7 @@ import {
 import { GitHubIcon } from './github.js';
 import { cn } from '../utils.js';
 import { CodeBlock as CodeExample } from '../lib/code-block.js';
+import { Tabs } from '../ui/tabs.js';
 import { Diagram } from './diagram.js';
 
 // # Pages
@@ -234,6 +236,19 @@ export function GuideCards({ children, className }: LandingProps) {
 }
 
 // # Content blocks
+export function DocsTabs({ children }: { children: ReactElement<{ 'data-label': string; children: ReactNode }>[] }) {
+    const items = children.map(({ props }) => ({
+        value: props['data-label'],
+        label: props['data-label'],
+        content: props.children
+    }));
+    return (
+        <div className="[&_[role=tab]]:w-auto [&_[role=tab]]:px-3 [&_[role=tabpanel]>:first-child]:mt-1">
+            <Tabs variant="line" items={items} />
+        </div>
+    );
+}
+
 export function DocsTable(props: ComponentProps<'table'>) {
     return (
         <div className="table-scroll overflow-x-auto my-6 -mx-1 p-1">

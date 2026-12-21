@@ -1,6 +1,6 @@
 import '@xlonglink/core/styles.css';
 import { BrowserRouter, Link, useLocation } from 'react-router';
-import { CodeBlock, DocsTable } from '@xlonglink/core/docs';
+import { CodeBlock, DocsTable, DocsTabs } from '@xlonglink/core/docs';
 import { Documentation } from '@xlonglink/core/layouts';
 import { createRoot } from 'react-dom/client';
 import pages from './build' with { type: 'macro' };
@@ -18,7 +18,7 @@ function GuideLink({ href, children, ...props }) {
     );
 }
 
-const components = { a: GuideLink, pre: CodeBlock, table: DocsTable };
+const components = { a: GuideLink, pre: CodeBlock, table: DocsTable, DocsTabs };
 const files = import.meta.glob('./src/**/*.{md,mdx,jsx}', { eager: true });
 const navigation = pages()
     .filter(({ source }) => files[`./${source}`].default)

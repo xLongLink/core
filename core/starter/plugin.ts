@@ -4,6 +4,7 @@ import { compile } from '@mdx-js/mdx';
 import gfm from 'remark-gfm';
 import { matter } from 'vfile-matter';
 import path from 'node:path';
+import { remarkTabs } from '@xlonglink/core/remark';
 import shiki from '@shikijs/rehype';
 import slug from 'rehype-slug';
 
@@ -23,7 +24,10 @@ const plugin: BunPlugin = {
             const file = new VFile({ path: source, value: await Bun.file(source).text() });
             matter(file, { strip: true });
             const frontmatter = `export const frontmatter = ${JSON.stringify(file.data.matter)};\n`;
-            const code = await compile(file, { remarkPlugins: [gfm], rehypePlugins: [slug, [shiki, highlight]] });
+            const code = await compile(file, {
+                remarkPlugins: [gfm, remarkTabs],
+                rehypePlugins: [slug, [shiki, highlight]]
+            });
             return { contents: frontmatter + String(code), loader: 'js', resolveDir: path.dirname(source) };
         });
     }
