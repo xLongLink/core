@@ -7,6 +7,9 @@ section: Actions
 import { useState } from 'react';
 import { Box, Button, Dialog, FileViewer, Link, Stack } from '@xlonglink/core/ui';
 
+Inside Core's [Router](/docs#connect-react-router), `Link` uses client-side navigation for internal routes.
+Downloads and external URLs use browser navigation. Without `Router`, links work as regular anchors.
+
 export const file = new Blob(['A sample document preview.'], {
   type: 'text/plain'
 });
@@ -16,7 +19,7 @@ export function Example() {
 
   return (
     <Stack>
-      <Link href="./button">Button documentation</Link>
+      <Link href="/components/button">Button documentation</Link>
       <Link
         href="data:text/plain,A%20sample%20document."
         download="sample-document.txt"
@@ -58,7 +61,7 @@ export function Example() {
 
   return (
     <Stack>
-      <Link href="./button">Button documentation</Link>
+      <Link href="/components/button">Button documentation</Link>
       <Link
         href="data:text/plain,A%20sample%20document."
         download="sample-document.txt"

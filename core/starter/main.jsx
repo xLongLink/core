@@ -1,25 +1,11 @@
 import '@xlonglink/core/styles.css';
-import { CodeBlock, DocsTable, DocsTabs } from '@xlonglink/core/docs';
+import { docsComponents, useGuidePath } from '@xlonglink/core/docs';
 import { Documentation } from '@xlonglink/core/layouts';
-import { useEffect } from 'react';
+import { Router, ScrollToSection } from '@xlonglink/core/router';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, useLocation } from 'react-router';
 
 import pages from './build' with { type: 'macro' };
 
-function GuideLink({ href, children, ...props }) {
-    return href?.startsWith('/') && !href.startsWith('//') ? (
-        <Link to={href} {...props}>
-            {children}
-        </Link>
-    ) : (
-        <a href={href} {...props}>
-            {children}
-        </a>
-    );
-}
-
-const components = { a: GuideLink, pre: CodeBlock, table: DocsTable, DocsTabs };
 const files = import.meta.glob('./src/**/*.{md,mdx,jsx}', { eager: true });
 const navigation = pages()
     .filter(({ source }) => files[`./${source}`].default)
@@ -40,7 +26,7 @@ const navigation = pages()
                             <Content />
                         </div>
                     ) : (
-                        <Content components={components} />
+                        <Content components={docsComponents} />
                     )}
                 </>
             )
@@ -51,32 +37,19 @@ const navigation = pages()
     );
 
 function App() {
-    const { pathname, hash } = useLocation();
-    const path = pathname.replace(/\/index\.html$|\.html$|\/+$/u, '') || '/';
+    const path = useGuidePath();
     const page = navigation.find(({ url }) => url === path);
-    useEffect(() => {
-        if (!hash) {
-            window.scrollTo(0, 0);
-            return;
-        }
-        let id = hash.slice(1);
-        try {
-            id = decodeURIComponent(id);
-        } catch {
-            // Keep malformed fragments as literal IDs.
-        }
-        document.getElementById(id)?.scrollIntoView();
-    }, [path, hash]);
 
     return (
-        <Documentation navigation={navigation} currentPath={path} link={Link}>
+        <Documentation navigation={navigation}>
+            <ScrollToSection />
             {page?.element ?? <h1>Page not found</h1>}
         </Documentation>
     );
 }
 
 createRoot(document.querySelector('#root')).render(
-    <BrowserRouter basename={new URL(document.baseURI).pathname}>
+    <Router>
         <App />
-    </BrowserRouter>
+    </Router>
 );

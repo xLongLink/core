@@ -23,7 +23,8 @@ Applications describe what to display. Core decides how to display it.
 - DO put reusable controls in `ui/` and page structures in `layouts/`.
 - DON'T require a router, query client, SDK, sandbox, or LongLink runtime.
 - DON'T expose third-party configuration or re-export unrelated library APIs.
-- DO leave routing, API calls, permissions, and business rules to the application.
+- DO keep React Router integration optional and isolated in `@xlonglink/core/router`.
+- DO leave route definitions, API calls, permissions, and business rules to the application.
 
 ## Implementation
 

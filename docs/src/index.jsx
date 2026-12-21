@@ -46,7 +46,7 @@ export default function LandingPage(layout) {
                     <InstallCommand>bun add @xlonglink/core</InstallCommand>
                 </Hero>
                 <GuideCards>
-                    <GuideCard href="getting-started">
+                    <GuideCard href="/getting-started">
                         <Sketch
                             viewBox="0 0 264 152"
                             aria-hidden="true"
@@ -77,7 +77,7 @@ export default function LandingPage(layout) {
                         </Sketch>
                         <strong>Getting started</strong>
                     </GuideCard>
-                    <GuideCard href="docs">
+                    <GuideCard href="/docs">
                         <Sketch viewBox="0 0 264 152" aria-hidden="true">
                             <Hatch d="M52 30l102-9 9 108-103 9z" />
                             <Stroke fill={paper} d="M61 18h82l24 24v87H61z" />
@@ -89,7 +89,7 @@ export default function LandingPage(layout) {
                         </Sketch>
                         <strong>Docs</strong>
                     </GuideCard>
-                    <GuideCard href="brand">
+                    <GuideCard href="/brand">
                         <Sketch
                             viewBox="0 0 264 152"
                             aria-hidden="true"

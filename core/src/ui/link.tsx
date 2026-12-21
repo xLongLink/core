@@ -4,6 +4,7 @@ import type { AnchorHTMLAttributes, MouseEvent, Ref } from 'react';
 
 import { useConfirmAction } from '../hooks/use-confirm-action.js';
 import { buttonVariants } from '../lib/native-button.js';
+import { Anchor } from '../lib/navigation.js';
 import { Spinner } from '../lib/spinner.js';
 import { cn } from '../utils.js';
 
@@ -70,12 +71,12 @@ export function Link(props: LinkProps) {
     };
 
     return (
-        <a {...anchorProps} href={href || undefined} download={download}>
+        <Anchor {...anchorProps} href={href || undefined} download={download} isExternalLink={isExternalLink}>
             {isPending && <Spinner />}
             {children}
             {opensNewTab && <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />}
             {opensNewTab && <span className="sr-only">(opens in new tab)</span>}
-        </a>
+        </Anchor>
     );
 }
 

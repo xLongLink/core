@@ -31,8 +31,8 @@ async function loadGuide({ path: source, namespace }: Bun.OnLoadArgs): Promise<B
 const mdx: BunPlugin = {
     name: 'mdx',
     setup(build) {
-        // Linked Core and the docs must share one React instance.
-        build.onResolve({ filter: /^react(?:-dom)?(?:\/.*)?$/u }, async ({ path: specifier }) => ({
+        // Linked Core and the docs must share React and router contexts.
+        build.onResolve({ filter: /^react(?:-dom|-router)?(?:\/.*)?$/u }, async ({ path: specifier }) => ({
             path: await Bun.resolve(specifier, process.cwd())
         }));
         build.onResolve({ filter: /\.mdx?\?frontmatter$/u }, ({ path: source, importer }) => ({

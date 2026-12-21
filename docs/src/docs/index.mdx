@@ -84,65 +84,47 @@ await Bun.build({
 
 ## Connect React Router
 
+Wrap the site in `Router` from Core. It uses the existing React Router context
+or creates a browser router. `Documentation` reads the active path automatically.
+
 ```jsx
-import {
-  BrowserRouter,
-  Link,
-  Outlet,
-  Route,
-  Routes,
-  useLocation
-} from 'react-router';
-import {
-  CodeBlock,
-  DocsTable
-} from '@xlonglink/core/docs';
+import { docsComponents, useGuidePath } from '@xlonglink/core/docs';
 import { Documentation } from '@xlonglink/core/layouts';
+import { Router, ScrollToSection } from '@xlonglink/core/router';
 import '@xlonglink/core/styles.css';
 import Introduction from './introduction.md';
 import Examples from './examples.mdx';
 import Reference from './reference.jsx';
 
-const components = { pre: CodeBlock, table: DocsTable };
 const navigation = [
-  { title: 'Introduction', url: '/' },
-  { title: 'Examples', url: '/examples' },
-  { title: 'Reference', url: '/reference' }
+  { title: 'Introduction', url: '/', Content: Introduction },
+  { title: 'Examples', url: '/examples', Content: Examples },
+  { title: 'Reference', url: '/reference', Content: Reference }
 ];
 
-function Layout() {
-  const { pathname } = useLocation();
+function Guide() {
+  const path = useGuidePath();
+  const Content = navigation.find(page => page.url === path)?.Content;
   return (
-    <Documentation
-      navigation={navigation}
-      currentPath={pathname}
-      link={Link}
-    >
-      <Outlet />
+    <Documentation navigation={navigation}>
+      <ScrollToSection />
+      {Content ? <Content components={docsComponents} /> : <h1>Page not found</h1>}
     </Documentation>
   );
 }
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route
-            index
-            element={<Introduction components={components} />}
-          />
-          <Route
-            path="examples"
-            element={<Examples components={components} />}
-          />
-          <Route path="reference" element={<Reference />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <Router>
+      <Guide />
+    </Router>
   );
 }
 ```
+
+`docsComponents` connects Markdown links, code blocks, tables, and tabs to Core.
+For lazy pages, place `ScrollToSection` inside the same `Suspense` boundary as the page.
+Omit it if your app already handles scrolling.
 
 [Sidebar navigation](/docs/navigation) · [Documentation features](/docs/features)
 
@@ -158,5 +140,6 @@ The starter writes HTML for each route. For a subdirectory, set the base path:
 bun run build --base /docs/
 ```
 
-In an existing app, set `BrowserRouter`’s `basename` to the deployment path.
+Core reads the deployment path from `<base href="/docs/">` when it creates the router.
+If your app supplies a router, set its `basename` instead.
 Serve `index.html` for routes without an HTML file.

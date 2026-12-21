@@ -2,10 +2,13 @@ import { expect, it } from 'bun:test';
 
 import { evaluate } from '@mdx-js/mdx';
 import { useState } from 'react';
+import { MemoryRouter } from 'react-router';
 import * as runtime from 'react/jsx-runtime';
 
-import { DocsLayout, DocsTabs } from '../src/docs';
+import { docsComponents, DocsLayout, DocsTabs, useGuidePath } from '../src/docs';
 import { remarkTabs } from '../src/remark';
+import { Router } from '../src/router';
+import { Link } from '../src/ui/link';
 import { actAsync, withMounted } from './render';
 
 it('switches from a titled fence to a tab with prose and code without consuming inline colons', async () => {
@@ -38,6 +41,39 @@ deploy
         expect(panel.textContent).toContain('main:app on localhost:8000');
         expect(panel.querySelector('pre').textContent.trim()).toBe('deploy');
     });
+});
+
+it('shares the host router across Markdown, UI links, and documentation navigation', async () => {
+    const { default: Guide } = await evaluate('[Read next](/second#example)', runtime);
+    const navigation = [
+        { url: '/first', title: 'First' },
+        { url: '/second', title: 'Second' }
+    ];
+    function Page() {
+        const path = useGuidePath();
+        return (
+            <DocsLayout navigation={navigation}>
+                {path === '/first' ? <Guide components={docsComponents} /> : <Link href="/first">Return</Link>}
+            </DocsLayout>
+        );
+    }
+    await withMounted(
+        <MemoryRouter basename="/manual" initialEntries={['/manual/first/index.html']}>
+            <Router>
+                <Page />
+            </Router>
+        </MemoryRouter>,
+        async (root) => {
+            const active = () => root.querySelector('[aria-current="page"]').textContent;
+            expect(active()).toBe('First');
+            await actAsync(() => root.querySelector('a[href="/manual/second#example"]').click());
+            expect(active()).toBe('Second');
+            await actAsync(() => root.querySelector('article a[href="/manual/first"]:not([rel])').click());
+            expect(active()).toBe('First');
+            await actAsync(() => root.querySelector('a[rel="next"]').click());
+            expect(active()).toBe('Second');
+        }
+    );
 });
 
 it('tracks routed children and adjacent pages across navigation', async () => {

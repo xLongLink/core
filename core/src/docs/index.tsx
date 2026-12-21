@@ -86,12 +86,14 @@ import {
     isValidElement,
     type ReactElement,
     type ReactNode,
+    useContext,
     useEffect,
     useRef,
     useState
 } from 'react';
 
 import { CodeBlock as CodeExample } from '../lib/code-block.js';
+import { Anchor, PathContext } from '../lib/navigation.js';
 import { Tabs } from '../ui/tabs.js';
 import { cn } from '../utils.js';
 import { Diagram } from './diagram.js';
@@ -212,7 +214,7 @@ export function InstallCommand({ children, className }: { children: string; clas
 
 export function GuideCard({ href, children, className }: LandingProps & { href: string }) {
     return (
-        <a
+        <Anchor
             className={cn(
                 'guide-card flex min-w-0 max-w-[450px] flex-[1_1_340px] flex-col gap-3',
                 'rounded-[18px] p-[clamp(22px,2vw,32px)] text-pretty',
@@ -221,7 +223,7 @@ export function GuideCard({ href, children, className }: LandingProps & { href: 
             href={href}
         >
             {children}
-        </a>
+        </Anchor>
     );
 }
 
@@ -294,12 +296,15 @@ export interface DocsLayoutProps {
     className?: string;
 }
 
-function Anchor({ to, ...props }: Omit<ComponentPropsWithoutRef<'a'>, 'href'> & { to: string }) {
-    return (
-        <a href={to} {...props}>
-            {props.children}
-        </a>
-    );
+export const docsComponents = { a: Anchor, pre: CodeBlock, table: DocsTable, DocsTabs };
+
+export function useGuidePath() {
+    const pathname = useContext(PathContext);
+    return pathname?.replace(/\/index\.html$|\.html$|\/+$/u, '') || '/';
+}
+
+function PageAnchor({ to, ...props }: Omit<ComponentPropsWithoutRef<'a'>, 'href'> & { to: string }) {
+    return <Anchor href={to} {...props} />;
 }
 
 function CustomHeader({ children }: { children: ReactNode }) {
@@ -326,7 +331,7 @@ function CustomHeader({ children }: { children: ReactNode }) {
 
 export function DocsLayout({
     navigation,
-    currentPath,
+    currentPath: suppliedPath,
     home,
     logo,
     github,
@@ -334,11 +339,13 @@ export function DocsLayout({
     renderHeader,
     edit,
     updated,
-    link: PageLink = Anchor,
+    link: PageLink = PageAnchor,
     variant = 'platform',
     children,
     className
 }: DocsLayoutProps) {
+    const path = useGuidePath();
+    const currentPath = suppliedPath ?? path;
     const [menu, setMenu] = useState<{ path?: string }>();
     const open = menu !== undefined && menu.path === currentPath;
     const index = navigation?.findIndex((item) => item.url === currentPath) ?? -1;

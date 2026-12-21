@@ -1,29 +1,16 @@
 import './style.css';
 import { Logo } from '@xlonglink/core/brand';
-import { CodeBlock, DocsTable, DocsTabs } from '@xlonglink/core/docs';
+import { docsComponents, useGuidePath } from '@xlonglink/core/docs';
 import { Documentation } from '@xlonglink/core/layouts';
+import { Router, ScrollToSection } from '@xlonglink/core/router';
 import { Button, Icon } from '@xlonglink/core/ui';
 import { ThemeProvider, useTheme } from 'next-themes';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, useLocation } from 'react-router';
 
 import { pagePath } from './page-path';
 import LandingPage from './src/index';
 
-function GuideLink({ href, children, ...props }) {
-    return href?.startsWith('/') && !href.startsWith('//') ? (
-        <Link to={href} {...props}>
-            {children}
-        </Link>
-    ) : (
-        <a href={href} {...props}>
-            {children}
-        </a>
-    );
-}
-
-const components = { a: GuideLink, pre: CodeBlock, table: DocsTable, DocsTabs };
 const files = import.meta.glob(['./src/**/*.{md,mdx,jsx}', '!./src/index.jsx']);
 const metadata = {
     ...import.meta.glob('./src/**/*.{md,mdx}', { eager: true, query: '?frontmatter', import: 'default' }),
@@ -69,64 +56,43 @@ const layout = {
     home: { href: '/', title: 'LongLink Core' },
     logo: <Logo size={28} aria-hidden />,
     github: 'https://github.com/xLongLink/core',
-    actions: <ThemeToggle />,
-    link: Link
+    actions: <ThemeToggle />
 };
 
-/** Scroll after lazy content has mounted. */
-function ScrollToSection({ children }) {
-    const location = useLocation();
-    useEffect(() => {
-        if (!location.hash) {
-            window.scrollTo(0, 0);
-            return;
-        }
-        let id = location.hash.slice(1);
-        try {
-            id = decodeURIComponent(id);
-        } catch {
-            // Keep malformed fragments as literal IDs.
-        }
-        document.getElementById(id)?.scrollIntoView();
-    }, [location]);
-    return children;
-}
-
 function App() {
-    const location = useLocation();
-    const pathname = location.pathname.toLowerCase().replace(/\/index\.html$|\.html$|\/+$/u, '') || '/';
+    const pathname = useGuidePath().toLowerCase();
     if (pathname === '/') {
         return (
-            <ScrollToSection>
+            <>
+                <ScrollToSection />
                 <LandingPage {...layout} />
-            </ScrollToSection>
+            </>
         );
     }
 
     const page = pages.find(({ url }) => url === pathname);
-    const content = page && <page.Content components={components} />;
+    const content = page && <page.Content components={docsComponents} />;
     return (
         <Documentation
             {...layout}
             navigation={sidebars.get(page?.section) ?? navigation}
-            currentPath={pathname}
+            currentPath={page?.url}
             updated={page?.updated}
             edit={page && `${layout.github}/edit/main/docs/${page.source}`}
         >
             <Suspense fallback={<output>Loading guide…</output>}>
-                <ScrollToSection>
-                    <h1>{page?.title ?? 'Page not found'}</h1>
-                    {page?.source.endsWith('.jsx') ? <div className="docs-view">{content}</div> : content}
-                </ScrollToSection>
+                <ScrollToSection />
+                <h1>{page?.title ?? 'Page not found'}</h1>
+                {page?.source.endsWith('.jsx') ? <div className="docs-view">{content}</div> : content}
             </Suspense>
         </Documentation>
     );
 }
 
 createRoot(document.querySelector('#root')).render(
-    <BrowserRouter basename={new URL(document.baseURI).pathname}>
+    <Router>
         <ThemeProvider attribute="class" storageKey="ll-theme">
             <App />
         </ThemeProvider>
-    </BrowserRouter>
+    </Router>
 );

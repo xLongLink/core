@@ -2,10 +2,50 @@ import { expect, it, vi } from 'bun:test';
 
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
+import { MemoryRouter, useLocation } from 'react-router';
 
+import { Router } from '../src/router';
 import { Button } from '../src/ui/button';
 import { Link } from '../src/ui/link';
 import { actAsync, withMounted } from './render';
+
+it('preserves native destinations and lets a click handler cancel router navigation', async () => {
+    function Path() {
+        return <output>{useLocation().pathname}</output>;
+    }
+    await withMounted(
+        <MemoryRouter basename="/app" initialEntries={['/app/start']}>
+            <Router>
+                <Link href="/next" onClick={(event) => event.preventDefault()}>
+                    Stay
+                </Link>
+                <Link href="/download" download="">
+                    Download
+                </Link>
+                <Link href="//example.org">External</Link>
+                <Link href="mailto:person@example.org">Email</Link>
+                <Link href="/outside" isExternalLink>
+                    New tab
+                </Link>
+                <Link href="/next" target="_blank">
+                    Open next in a new tab
+                </Link>
+                <Path />
+            </Router>
+        </MemoryRouter>,
+        async (root) => {
+            const [stay, download, external, email, outside, newTab] = root.querySelectorAll('a');
+            expect(download.getAttribute('href')).toBe('/download');
+            expect(external.getAttribute('href')).toBe('//example.org');
+            expect(email.getAttribute('href')).toBe('mailto:person@example.org');
+            expect(outside.getAttribute('href')).toBe('/outside');
+            expect(newTab.getAttribute('href')).toBe('/app/next');
+            expect(stay.getAttribute('href')).toBe('/app/next');
+            await actAsync(() => stay.click());
+            expect(root.querySelector('output')?.textContent).toBe('/start');
+        }
+    );
+});
 
 it('Button preserves keyboard focus and blocks duplicate actions without submitting the form', async () => {
     let release = () => {};

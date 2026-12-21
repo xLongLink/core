@@ -18,7 +18,7 @@ const highlight = {
 const plugin: BunPlugin = {
     name: 'mdx',
     setup(build) {
-        build.onResolve({ filter: /^react(?:-dom)?(?:\/.*)?$/u }, async ({ path: specifier }) => ({
+        build.onResolve({ filter: /^react(?:-dom|-router)?(?:\/.*)?$/u }, async ({ path: specifier }) => ({
             path: await Bun.resolve(specifier, process.cwd())
         }));
         build.onLoad({ filter: /\.mdx?$/u }, async ({ path: source }) => {

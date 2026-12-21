@@ -23,7 +23,7 @@ share prop names. For example, `Select` and `Combobox` both use `options`,
 
 Compose existing components and adjust their defaults through props. Core handles
 styling, responsive layouts, keyboard navigation, and focus. Pass data and
-callbacks through props. Keep routing, permissions, and business rules in your app.
+callbacks through props. Keep route definitions, permissions, and business rules in your app.
 
 | Import from | Use it for |
 | --- | --- |
@@ -31,6 +31,7 @@ callbacks through props. Keep routing, permissions, and business rules in your a
 | `@xlonglink/core/layouts` | Page layouts such as [Dashboard](docs/src/layouts/dashboard.mdx) and [Documentation](docs/src/layouts/documentation.mdx) |
 | `@xlonglink/core/brand` | [Logos](docs/src/brand/assets.mdx) and [brand colors](docs/src/brand/index.mdx) |
 | `@xlonglink/core/hooks` | Shared UI behavior such as `useConfirm`, `useSidebar`, and `useTable` |
+| `@xlonglink/core/router` | Optional [React Router integration](docs/src/docs/index.mdx#connect-react-router) for links and page navigation |
 
 For [sketches](docs/src/drawing/index.mdx) and [React illustrations](docs/src/drawing/react.mdx), use `@xlonglink/core/brand/drawing`.
 

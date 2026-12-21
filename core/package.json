@@ -38,6 +38,7 @@
         "./ui/*": "./dist/ui/*.js",
         "./docs": "./dist/docs/index.js",
         "./remark": "./dist/remark.js",
+        "./router": "./dist/router.js",
         "./layouts": "./dist/layouts/index.js",
         "./styles.css": "./src/ui/styles.css",
         "./docs/styles.css": "./src/docs/styles.css",
@@ -82,10 +83,14 @@
         "react-dom": "^19.0.0",
         "react-error-boundary": "^6.1.7",
         "react-hook-form": "^7.93.0",
+        "react-router": "^8.5.5",
         "recharts": "^3.11.0",
         "shiki": "^4.6.1",
         "sonner": "^2.0.8",
         "zod": "^4.6.7"
+    },
+    "peerDependenciesMeta": {
+        "react-router": { "optional": true }
     },
     "devDependencies": {
         "@maplibre/maplibre-gl-style-spec": "^27.6.0",
@@ -106,6 +111,7 @@
         "react-dom": "^19.2.0",
         "react-error-boundary": "^6.1.7",
         "react-hook-form": "^7.93.0",
+        "react-router": "8.5.5",
         "recharts": "3.11.0",
         "remark-parse": "^11.0.0",
         "shadcn": "4.24.1",

@@ -2,9 +2,31 @@ import { expect, it, vi } from 'bun:test';
 
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
+import { MemoryRouter, useLocation } from 'react-router';
 
+import { Router } from '../src/router';
 import { Button, Dropdown } from '../src/ui';
 import { actAsync, withMounted } from './render';
+
+it('navigates through the host router from a portaled menu', async () => {
+    const user = userEvent.setup();
+    function Page() {
+        return <output>{useLocation().pathname}</output>;
+    }
+    await withMounted(
+        <MemoryRouter>
+            <Router>
+                <Dropdown trigger="Account" items={[{ type: 'link', label: 'Team', href: '/team' }]} />
+                <Page />
+            </Router>
+        </MemoryRouter>,
+        async (output) => {
+            output.querySelector('button')?.focus();
+            await actAsync(() => user.keyboard('{ArrowDown}{Enter}'));
+            expect(output.querySelector('output')?.textContent).toBe('/team');
+        }
+    );
+});
 
 it('keeps a retry action open and follows a rich link by keyboard', async () => {
     const user = userEvent.setup();

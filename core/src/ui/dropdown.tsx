@@ -2,6 +2,7 @@ import type { IconName } from 'lucide-react/dynamic';
 import type { ComponentProps, ComponentType, ReactElement, ReactNode } from 'react';
 
 import * as menu from '../lib/dropdown-menu.js';
+import { Anchor } from '../lib/navigation.js';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
 
@@ -78,7 +79,12 @@ function Items({ items, link: Link }: Pick<DropdownProps, 'items' | 'link'>) {
                             ) : Link ? (
                                 <Link to={item.href} target={target} rel={rel} />
                             ) : (
-                                <a href={item.href} target={target} rel={rel} />
+                                <Anchor
+                                    href={item.href}
+                                    target={target}
+                                    rel={rel}
+                                    isExternalLink={item.isExternalLink}
+                                />
                             )
                         }
                     >
