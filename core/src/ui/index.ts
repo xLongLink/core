@@ -30,6 +30,7 @@ export { Progress } from './progress.js';
 export { Tabs, resolveTabValue } from './tabs.js';
 export { Empty } from './empty.js';
 export { Menu, type MenuItem } from './menu.js';
+export { Navbar, type NavbarItem } from './navbar.js';
 export { Icon } from './icon.js';
 export { Link } from './link.js';
 export { Currency } from './currency.js';
