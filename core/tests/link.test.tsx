@@ -5,9 +5,41 @@ import { useState } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 
 import { Router } from '../src/router';
+import { Breadcrumbs } from '../src/ui/breadcrumbs';
 import { Button } from '../src/ui/button';
 import { Link } from '../src/ui/link';
 import { actAsync, withMounted } from './render';
+
+it('turns a breadcrumb ancestor into the current page after navigation', async () => {
+    function Trail() {
+        const items = [
+            { label: 'Store' },
+            { label: 'Orders', href: '/orders' },
+            { label: 'Order 42', href: '/orders/42' }
+        ];
+        return <Breadcrumbs items={useLocation().pathname === '/orders' ? items.slice(0, 2) : items} />;
+    }
+
+    await withMounted(
+        <MemoryRouter basename="/app" initialEntries={['/app/orders/42']}>
+            <Router>
+                <Trail />
+            </Router>
+        </MemoryRouter>,
+        async (root) => {
+            const ancestor = root.querySelector('a');
+            if (!ancestor) throw new Error('Missing orders link');
+            expect(ancestor.getAttribute('href')).toBe('/app/orders');
+            expect(root.querySelector('[aria-current="page"]')?.textContent).toBe('Order 42');
+
+            await actAsync(() => ancestor.click());
+
+            expect(root.querySelector('[aria-current="page"]')?.textContent).toBe('Orders');
+            expect(root.querySelector('a')).toBeNull();
+            expect(root.textContent).not.toContain('Order 42');
+        }
+    );
+});
 
 it('preserves native destinations and lets a click handler cancel router navigation', async () => {
     function Path() {

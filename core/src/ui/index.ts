@@ -108,6 +108,7 @@ export {
     BreadcrumbSeparator,
     BreadcrumbEllipsis
 } from './breadcrumb.js';
+export { Breadcrumbs, type BreadcrumbEntry } from './breadcrumbs.js';
 export {
     Sidebar,
     SidebarContent,
