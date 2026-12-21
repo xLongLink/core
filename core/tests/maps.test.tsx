@@ -36,6 +36,24 @@ const engines = vi.hoisted(() => ({ maps: [] as Engine[], failNext: false }));
 
 // Replace only the WebGL engine; mapcn's layer lifecycle and the application selection remain real.
 void vi.mock('maplibre-gl', () => ({
+    AttributionControl: class {
+        element = document.createElement('details');
+        constructor({ customAttribution }: { customAttribution?: string }) {
+            const summary = document.createElement('summary');
+            summary.textContent = 'Attribution';
+            this.element.append(summary);
+            if (customAttribution) {
+                this.element.append(customAttribution);
+                this.element.open = true;
+            }
+        }
+        onAdd() {
+            return this.element;
+        }
+        onRemove() {
+            this.element.remove();
+        }
+    },
     getWorkerUrl: () => 'bundled-worker',
     Map: class implements Engine {
         painter = {};
@@ -48,15 +66,22 @@ void vi.mock('maplibre-gl', () => ({
         center: [number, number];
         zoom: number;
 
-        constructor(options: { center: [number, number]; zoom: number; style: unknown }) {
+        container: HTMLElement;
+        controls: { onRemove: () => void }[] = [];
+        constructor(options: { center: [number, number]; zoom: number; style: unknown; container: HTMLElement }) {
             if (engines.failNext) {
                 engines.failNext = false;
                 throw new Error('WebGL initialization failed');
             }
             this.center = options.center;
+            this.container = options.container;
             this.zoom = options.zoom;
             this.styles = [options.style];
             engines.maps.push(this);
+        }
+        addControl(control: { onAdd: () => HTMLElement; onRemove: () => void }) {
+            this.controls.push(control);
+            this.container.append(control.onAdd());
         }
         on(event: string, layer: string | Listener, callback?: Listener) {
             const key = typeof layer === 'string' ? `${event}:${layer}` : event;
@@ -126,6 +151,7 @@ void vi.mock('maplibre-gl', () => ({
             this.fire('style.load');
         }
         remove() {
+            for (const control of this.controls) control.onRemove();
             this.removed = true;
             this.layers.clear();
             this.sources.clear();
@@ -207,6 +233,29 @@ async function loadMap() {
     });
     return map;
 }
+
+it.each([true, false])('starts compact credits closed and allows reopening (late source: %s)', async (late) => {
+    const user = userEvent.setup();
+    await withMounted(
+        <ViewMap blank attributionControl={late ? undefined : { customAttribution: 'Swiss cantons' }} />,
+        async (output) => {
+            await loadMap();
+            const credits = output.querySelector('details');
+            const toggle = credits?.querySelector('summary');
+            if (!credits || !toggle) throw new Error('Expected map attribution');
+            if (late) {
+                credits.append('Swiss cantons');
+                credits.open = true;
+            }
+            expect(credits.open).toBe(false);
+            await actAsync(() => user.click(toggle));
+            expect(credits.open).toBe(true);
+            expect(credits.textContent).toContain('Swiss cantons');
+            await actAsync(() => user.click(toggle));
+            expect(credits.open).toBe(false);
+        }
+    );
+});
 
 /** Finds the actual interactive layer installed by mapcn. */
 function selectionLayer(map: Engine) {

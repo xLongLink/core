@@ -206,6 +206,33 @@ function getViewport(map: MapLibreGL.Map): MapViewport {
     return { center: [center.lng, center.lat], zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
 }
 
+function compactAttribution(lib: MapLibreModule, options?: MapLibreGL.AttributionControlOptions): MapLibreGL.IControl {
+    const control = new lib.AttributionControl({ ...options, compact: true });
+    const lifetime = new AbortController();
+    return {
+        onAdd(map) {
+            const element = control.onAdd(map);
+            if (!(element instanceof HTMLDetailsElement)) return element;
+
+            // Credits can arrive with the first source. Use the native toggle once so MapLibre owns its state.
+            const collapse = () => {
+                if (!element.open) return;
+                const summary = element.querySelector('summary');
+                if (!summary) return;
+                element.addEventListener('click', (event) => event.stopPropagation(), { once: true });
+                summary.click();
+            };
+            if (element.open) collapse();
+            else element.addEventListener('toggle', collapse, { once: true, signal: lifetime.signal });
+            return element;
+        },
+        onRemove() {
+            lifetime.abort();
+            control.onRemove();
+        }
+    };
+}
+
 const Map = forwardRef<MapRef, MapProps>(function Map(
     { children, className, styles, blank = false, projection, viewport, onViewportChange, loading = false, ...props },
     ref
@@ -259,6 +286,8 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
 
                 // Latest props, not the first render's
                 const { props, viewport, resolvedTheme, mapStyles } = initOptionsRef.current;
+                const { attributionControl } = props;
+                const compact = attributionControl !== false && attributionControl?.compact !== false;
                 const initialStyle = resolvedTheme === 'dark' ? mapStyles.dark : mapStyles.light;
                 currentStyleRef.current = initialStyle;
 
@@ -267,12 +296,14 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
                     container: containerRef.current,
                     style: initialStyle,
                     renderWorldCopies: false,
-                    attributionControl: { compact: true },
                     ...props,
+                    attributionControl: compact ? false : attributionControl,
                     ...viewport
                 });
                 if (!instance.painter) throw new lib.GPUInitializationError({}, null);
                 map = instance;
+
+                if (compact) instance.addControl(compactAttribution(lib, attributionControl), 'bottom-right');
 
                 // Track load state
                 instance.on('load', () => setIsLoaded(true));

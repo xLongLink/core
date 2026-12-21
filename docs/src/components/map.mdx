@@ -46,6 +46,7 @@ export function Example() {
 | --- | --- | --- |
 | `children` | `ReactNode` | - |
 | `blank` | `boolean` | `false` |
+| `attributionControl` | `{ customAttribution?: string \| string[], compact?: boolean }` | Compact, initially closed |
 | `center` | `[number, number]` | - |
 | `zoom` | `number` | - |
 | `projection` | `{ type: "mercator" \| "globe" }` | - |
@@ -53,3 +54,6 @@ export function Example() {
 | `onViewportChange` | `(viewport: MapViewport) => void` | - |
 | `ref` | `Ref<MapLibreGL.Map>` | - |
 | `loading` | `boolean` | `false` |
+
+Add credits for your own data with `attributionControl={{ customAttribution: 'Source name' }}`.
+Set `compact: false` to keep credits visible.
