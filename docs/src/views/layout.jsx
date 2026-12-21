@@ -128,6 +128,21 @@ export default function Cards() {
                     </Stack>
                 </Stack>
             </Card>
+            <Card href="/components/tile" label="Tile">
+                <Stack gap={3}>
+                    <Sketch viewBox="0 0 210 110" aria-hidden width="100%" height={112}>
+                        <Hatch d="M77 77h59V20h6v63H77z" />
+                        <Stroke d="M72 15h64v62H72zM82 92h44" />
+                        <Stroke color="accent" d="M91 46h26M104 33v26" />
+                    </Sketch>
+                    <Stack direction="horizontal" align="center" justify="between">
+                        <Text size="base" weight="medium">
+                            Tile
+                        </Text>
+                        <Icon icon="chevron-right" size="sm" tone="muted" aria-hidden />
+                    </Stack>
+                </Stack>
+            </Card>
         </Grid>
     );
 }
