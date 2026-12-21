@@ -1,4 +1,3 @@
-/* Landing and sketch frames adapted from xLongLink/vitetheme (Apache-2.0). */
 @layer theme, base, components, utilities;
 @import '../brand/styles.css';
 @import '../ui/code-block.css';

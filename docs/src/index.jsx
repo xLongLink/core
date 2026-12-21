@@ -8,7 +8,6 @@ export default function LandingPage(layout) {
     return (
         <Documentation {...layout}>
             <div aria-hidden className="landing-glow" />
-            {/* Adapted from xLongLink/vitetheme's Contours.vue (Apache-2.0). */}
             <svg className="landing-contours" viewBox="0 0 1536 900" preserveAspectRatio="none" aria-hidden fill="none">
                 <path
                     opacity=".22"
