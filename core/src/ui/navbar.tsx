@@ -61,7 +61,7 @@ export function Navbar({
                     <div className="hidden items-center gap-6 lg:flex">
                         <Links items={items} />
                     </div>
-                    {!desktop && <MobileMenu items={items} />}
+                    <div className="lg:hidden">{!desktop && <MobileMenu items={items} />}</div>
                 </div>
             </nav>
         </header>
@@ -87,21 +87,19 @@ function Links({ items, close }: { items: readonly NavbarItem[]; close?: () => v
 function MobileMenu({ items }: { items: readonly NavbarItem[] }) {
     const [open, setOpen] = useState(false);
     return (
-        <div className="lg:hidden">
-            <Sheet
-                title="Navigation"
-                open={open}
-                onOpenChange={setOpen}
-                trigger={
-                    <Button variant="ghost" size="icon" aria-label="Open navigation">
-                        <Menu aria-hidden size={20} />
-                    </Button>
-                }
-            >
-                <Stack as="nav" aria-label="Public pages" gap={4}>
-                    <Links items={items} close={() => setOpen(false)} />
-                </Stack>
-            </Sheet>
-        </div>
+        <Sheet
+            title="Navigation"
+            open={open}
+            onOpenChange={setOpen}
+            trigger={
+                <Button variant="ghost" size="icon" aria-label="Open navigation">
+                    <Menu aria-hidden size={20} />
+                </Button>
+            }
+        >
+            <Stack as="nav" aria-label="Public pages" gap={4}>
+                <Links items={items} close={() => setOpen(false)} />
+            </Stack>
+        </Sheet>
     );
 }
