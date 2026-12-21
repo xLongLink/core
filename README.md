@@ -13,12 +13,22 @@ React components, drawing tools, and brand assets for LongLink applications and 
 
 <br />
 
-## What it does
+## Design philosophy
 
-- 🧩 **React components**: Build responsive layouts with [Stack](docs/src/components/stack.mdx) and [Grid](docs/src/components/grid.mdx), then add forms, tables, charts, and maps.
-- 📚 **Documentation**: Share a [React layout](docs/src/docs/index.mdx) across JSX, Markdown and MDX pages.
-- ✏️ **Drawing tools**: Create [sketches](docs/src/drawing/index.mdx) with SVG or Canvas, or compose [React illustrations](docs/src/drawing/react.mdx).
-- 🎨 **Brand assets**: Use LongLink’s [colors and typography](docs/src/brand/index.mdx) and [logos](docs/src/brand/assets.mdx).
+**Your application describes what to display. Core decides how to display it.**
+
+Compose existing components and use props to adjust their defaults. Core handles
+styling, responsive layouts, keyboard navigation, and focus. Pass data and
+callbacks through props. Keep routing, permissions, and business rules in your app.
+
+| Import from | Use it for |
+| --- | --- |
+| `@xlonglink/core/ui` | Controls and layout components such as `Button`, [Stack](docs/src/components/stack.mdx), and [Grid](docs/src/components/grid.mdx) |
+| `@xlonglink/core/layouts` | Page layouts such as [Dashboard](docs/src/layouts/dashboard.mdx) and [Documentation](docs/src/layouts/documentation.mdx) |
+| `@xlonglink/core/brand` | [Logos](docs/src/brand/assets.mdx) and [brand colors](docs/src/brand/index.mdx) |
+| `@xlonglink/core/hooks` | Shared UI behavior such as `useConfirm`, `useSidebar`, and `useTable` |
+
+For [sketches](docs/src/drawing/index.mdx) and [React illustrations](docs/src/drawing/react.mdx), use `@xlonglink/core/brand/drawing`.
 
 <br />
 
@@ -36,18 +46,18 @@ Import the stylesheet once, then import the components you use:
 import '@xlonglink/core/styles.css';
 import { Button, Stack } from '@xlonglink/core/ui';
 
-export function FormActions() {
+export function FormActions({ onSave, onCancel }) {
   return (
     <Stack direction="horizontal" gap={2}>
-      <Button type="submit">Save</Button>
-      <Button type="reset" variant="outline">Reset</Button>
+      <Button onClick={onSave}>Save</Button>
+      <Button variant="outline" onClick={onCancel}>Cancel</Button>
     </Stack>
   );
 }
 ```
 
-Core owns styling and interaction defaults. Use layout components for spacing
-and alignment. Connect your data and event handlers through props.
+`Stack` spaces the buttons. The application decides what Save and Cancel do.
+
 To [apply a shadcn theme](docs/src/getting-started.mdx#apply-a-shadcn-theme),
 define its `:root` and `.dark` variables after the Core stylesheet.
 
@@ -61,9 +71,7 @@ define its `:root` and `.dark` variables after the Core stylesheet.
 - Replace `@xlonglink/core/react` with `@xlonglink/core/brand` for `Logo`, `Loader`,
   and `Wordmark`. Import drawing components and utilities from `@xlonglink/core/brand/drawing`.
 - Import `useSidebar` from `@xlonglink/core/hooks`. `useTable` now defaults to `dataGridFeatures`.
-- Import UI styles from `@xlonglink/core/styles.css`. Documentation sites use
-  `@xlonglink/core/docs/styles.css` instead.
-- Supply data and callbacks from your application. Core works without a router or query client.
+- Import `@xlonglink/core/styles.css` once. It includes the documentation styles.
 
 Browse the [component examples](https://xlonglink.github.io/core/) or follow the [React setup](docs/src/docs/index.mdx) to add documentation to your app.
 
