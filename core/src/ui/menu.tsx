@@ -9,7 +9,8 @@ import { cn } from '../utils.js';
 import { Icon } from './icon.js';
 
 type Panel = { type?: never; value: string; label: string; icon?: IconName; content?: ReactNode };
-type Entry = Panel | { type: 'submenu'; label: string; icon?: IconName; items: readonly Panel[] };
+type Entry =
+    Panel | { type: 'submenu'; label: string; icon?: IconName; defaultOpen?: boolean; items: readonly Panel[] };
 export type MenuItem = Entry | { type: 'group'; label: string; items: readonly Entry[] };
 
 export function Menu({
@@ -68,7 +69,7 @@ export function Menu({
     function renderEntry(entry: Entry) {
         if (entry.type !== 'submenu') return renderPanel(entry);
         return (
-            <Collapsible.Root key={`submenu:${entry.label}`}>
+            <Collapsible.Root key={`submenu:${entry.label}`} defaultOpen={entry.defaultOpen}>
                 <Collapsible.Trigger
                     type="button"
                     render={<Button variant="ghost" className="group/section w-full justify-start text-start" />}

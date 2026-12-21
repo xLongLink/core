@@ -9,6 +9,29 @@ import { Field } from '../src/ui/field';
 import { Input } from '../src/ui/input';
 import { actAsync, withMounted } from './render';
 
+it('keeps alerts open on outside clicks and allows Escape before submission', async () => {
+    const user = userEvent.setup();
+    const changed = vi.fn();
+    await withMounted(
+        <Dialog
+            role="alertdialog"
+            title="Remove access?"
+            defaultOpen
+            onOpenChange={changed}
+            footer={<Button>Cancel</Button>}
+        />,
+        async () => {
+            const overlay = document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]');
+            if (!overlay) throw new Error('Missing alert overlay');
+            await actAsync(() => user.click(overlay));
+            expect(changed).not.toHaveBeenCalled();
+            expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain('Remove access?');
+            await actAsync(() => user.keyboard('{Escape}'));
+            expect(changed.mock.calls[0]?.[0]).toBe(false);
+        }
+    );
+});
+
 it('closes without submitting and submits from the owned footer', async () => {
     const saved: FormData[] = [];
     const opened = vi.fn();

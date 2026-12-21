@@ -81,9 +81,14 @@ export function Example() {
 | `onOpenChange` | `(open, eventDetails) => void` | - |
 | `size` | `"sm" \| "md" \| "lg" \| "full"` | `"md"` |
 | `title` | `string` | - |
+| `role` | `"dialog" \| "alertdialog"` | `"dialog"` |
 | `layout` | `"default" \| "custom"` | `"default"` |
 | `description` | `string` | - |
 | `trigger` | `ReactElement` | - |
 | `children` | `ReactNode` | - |
 | `footer` | `ReactNode` | - |
 | `dismissible` | `boolean` | `true` |
+
+Use `role="alertdialog"` for a decision that needs an explicit response. Provide
+actions in the footer, with Cancel first. Outside clicks leave the alert open.
+Set `dismissible={false}` to block Escape while an action runs.

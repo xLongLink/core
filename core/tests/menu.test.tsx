@@ -176,6 +176,7 @@ it('supports keyboard disclosure without submitting and leaves modified or cance
                             {
                                 type: 'submenu',
                                 label: 'Advanced',
+                                defaultOpen: true,
                                 items: [{ value: 'billing', label: 'Billing', content: 'Billing settings' }]
                             }
                         ]
@@ -188,10 +189,13 @@ it('supports keyboard disclosure without submitting and leaves modified or cance
             const link = output.querySelector<HTMLAnchorElement>('a[href="#billing"]');
 
             if (!trigger || !link) throw new Error('Expected the billing navigation');
+            expect(trigger.getAttribute('aria-expanded')).toBe('true');
             await actAsync(async () => {
                 trigger.focus();
                 await user.keyboard('{Enter}');
             });
+            expect(trigger.getAttribute('aria-expanded')).toBe('false');
+            await actAsync(() => user.keyboard('{Enter}'));
             expect(trigger.getAttribute('aria-expanded')).toBe('true');
             await actAsync(() => user.tab());
             expect(document.activeElement).toBe(link);

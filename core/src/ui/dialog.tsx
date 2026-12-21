@@ -1,3 +1,4 @@
+import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { XIcon } from 'lucide-react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
@@ -25,6 +26,7 @@ export function Dialog({
     onVisibilityChange,
     onOpenChange,
     title,
+    role = 'dialog',
     size = 'md',
     layout = 'default',
     description,
@@ -32,8 +34,9 @@ export function Dialog({
     footer,
     children,
     dismissible = true
-}: Pick<ComponentProps<typeof DialogRoot>, 'open' | 'defaultOpen' | 'onOpenChange'> & {
+}: Pick<DialogPrimitive.Root.Props, 'open' | 'defaultOpen' | 'onOpenChange'> & {
     title: string;
+    role?: 'dialog' | 'alertdialog';
     onVisibilityChange?: (open: boolean) => void;
     size?: keyof typeof sizes;
     layout?: 'default' | 'custom';
@@ -47,12 +50,15 @@ export function Dialog({
     if (layout !== 'default' && layout !== 'custom') throw new Error('Dialog layout must be default or custom.');
     const standard = layout === 'default';
     const hasBody = children != null && children !== false;
+    const alert = role === 'alertdialog';
+    const Root = alert ? AlertDialog.Root : DialogPrimitive.Root;
+    const showCloseButton = dismissible && !alert;
 
     return (
-        <DialogRoot
+        <Root
             open={open}
             defaultOpen={defaultOpen}
-            disablePointerDismissal={!dismissible}
+            disablePointerDismissal={alert || !dismissible}
             onOpenChange={(nextOpen, details) => {
                 if (!nextOpen && !dismissible) {
                     details.cancel();
@@ -67,7 +73,7 @@ export function Dialog({
                 render={(props, state) => (
                     <DialogPopup {...props} open={state.open} onVisibilityChange={onVisibilityChange} />
                 )}
-                showCloseButton={dismissible}
+                showCloseButton={showCloseButton}
                 className={cn(
                     'flex min-h-0 max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden! p-0 sm:max-w-[calc(100dvw-2rem)]',
                     sizes[size]
@@ -77,7 +83,7 @@ export function Dialog({
                     className={cn(
                         standard ? 'shrink-0 p-4' : 'sr-only',
                         standard && hasBody && 'pb-0',
-                        standard && dismissible && 'pr-12'
+                        standard && showCloseButton && 'pr-12'
                     )}
                 >
                     <DialogTitle>{title}</DialogTitle>
@@ -92,12 +98,8 @@ export function Dialog({
                     <DialogFooter className="m-0 mt-auto shrink-0">{footer}</DialogFooter>
                 )}
             </DialogContent>
-        </DialogRoot>
+        </Root>
     );
-}
-
-function DialogRoot({ ...props }: DialogPrimitive.Root.Props) {
-    return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
