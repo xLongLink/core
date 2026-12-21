@@ -3,22 +3,22 @@ import { BrowserRouter, useHref, useInRouterContext, useLinkClickHandler, useLoc
 
 import { AnchorContext, PathContext } from './lib/navigation.js';
 
-function RouterAnchor({ href, onClick, ...props }: ComponentProps<'a'>) {
+function RouterAnchor({ href, ...props }: ComponentProps<'a'>) {
     const path = href?.trim();
-    const internal =
-        path &&
-        !/^(?:[a-z][a-z\d+.-]*:|[/\\]{2})/iu.test(path) &&
-        (props.download === undefined || props.download === false);
+    const download = props.download !== undefined && props.download !== false;
+    const internal = path && !download && !/^(?:[a-z][a-z\d+.-]*:|[/\\]{2})/iu.test(path);
     const to = internal ? path : '.';
     const resolved = useHref(to);
     const navigate = useLinkClickHandler(to, { target: props.target });
+    // Keep the same anchor focused when a pending action removes its href.
+    if (!internal) return <a {...props} href={href} />;
     return (
         <a
             {...props}
-            href={internal ? resolved : href}
+            href={resolved}
             onClick={(event) => {
-                onClick?.(event);
-                if (internal && !event.defaultPrevented) navigate(event);
+                props.onClick?.(event);
+                if (!event.defaultPrevented) navigate(event);
             }}
         />
     );

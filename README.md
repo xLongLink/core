@@ -32,7 +32,7 @@ callbacks through props. Keep route definitions, permissions, and business rules
 | `@xlonglink/core/brand` | [Logos](docs/src/brand/assets.mdx) and [brand colors](docs/src/brand/index.mdx) |
 | `@xlonglink/core/hooks` | Shared UI behavior such as `useConfirm`, `useSidebar`, and `useTable` |
 | `@xlonglink/core/router` | Optional [React Router integration](docs/src/docs/index.mdx#connect-react-router) for links and page navigation |
-| `@xlonglink/core/markdown` | [Markdown and MDX plugins](docs/src/docs/index.mdx#markdown-and-mdx-in-an-existing-bun-app) for tabs and syntax highlighting |
+| `@xlonglink/core/markdown` | [Markdown and MDX preset](docs/src/docs/index.mdx#markdown-and-mdx-in-an-existing-bun-app) for GitHub Flavored Markdown, tabs, heading IDs, and syntax highlighting |
 
 For [sketches](docs/src/drawing/index.mdx) and [React illustrations](docs/src/drawing/react.mdx), use `@xlonglink/core/brand/drawing`.
 

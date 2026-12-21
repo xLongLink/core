@@ -47,6 +47,39 @@ it('preserves native destinations and lets a click handler cancel router navigat
     );
 });
 
+it('keeps focus and removes the destination while a routed link is pending', async () => {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await withMounted(
+        <MemoryRouter basename="/app" initialEntries={['/app/start']}>
+            <Router>
+                <Link
+                    href="/next"
+                    onClick={(event) => {
+                        event.preventDefault();
+                        return promise;
+                    }}
+                >
+                    Continue
+                </Link>
+            </Router>
+        </MemoryRouter>,
+        async (root) => {
+            const link = root.querySelector('a');
+            if (!link) throw new Error('Missing link');
+            link.focus();
+            try {
+                await actAsync(() => link.click());
+                expect(document.activeElement === link).toBe(true);
+                expect(link.hasAttribute('href')).toBe(false);
+            } finally {
+                await actAsync(resolve);
+            }
+            expect(document.activeElement === link).toBe(true);
+            expect(link.getAttribute('href')).toBe('/app/next');
+        }
+    );
+});
+
 it('Button preserves keyboard focus and blocks duplicate actions without submitting the form', async () => {
     let release = () => {};
 

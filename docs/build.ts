@@ -2,10 +2,8 @@ import { rm } from 'node:fs/promises';
 import path from 'node:path';
 
 import { compile } from '@mdx-js/mdx';
-import { rehypeHighlight, remarkTabs } from '@xlonglink/core/markdown';
+import { markdown } from '@xlonglink/core/markdown';
 import type { BunPlugin } from 'bun';
-import slug from 'rehype-slug';
-import gfm from 'remark-gfm';
 import { VFile } from 'vfile';
 import { matter } from 'vfile-matter';
 
@@ -17,7 +15,7 @@ async function loadGuide({ path: source, namespace }: Bun.OnLoadArgs): Promise<B
     if (namespace === 'frontmatter') {
         return { contents: JSON.stringify(file.data.matter), loader: 'json' };
     }
-    const code = await compile(file, { remarkPlugins: [gfm, remarkTabs], rehypePlugins: [slug, rehypeHighlight] });
+    const code = await compile(file, markdown);
     return { contents: String(code), loader: 'js', resolveDir: path.dirname(source) };
 }
 

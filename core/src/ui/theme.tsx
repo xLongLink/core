@@ -1,14 +1,17 @@
 import { ThemeProvider as NextThemeProvider } from 'next-themes';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
-import { useTheme } from '../hooks/use-theme.js';
+import { ThemeReady, useTheme } from '../hooks/use-theme.js';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
+
     return (
         <NextThemeProvider attribute="class" storageKey="ll-theme">
-            {children}
+            <ThemeReady value={mounted}>{children}</ThemeReady>
         </NextThemeProvider>
     );
 }
