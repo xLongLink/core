@@ -12,13 +12,14 @@ import { Loader, Logo, Wordmark } from '@xlonglink/core/brand';
 
 <>
   <Logo size={48} />
-  <Wordmark width={180} />
+  <Wordmark size="md" />
   <Loader variant="intro" />
   <Loader variant="outro" />
 </>;
 ```
 
 - `color`: inherited text color by default
+- `Wordmark`: use `size="md"` for a 1.5rem height in navigation. An explicit `width` takes precedence. The default width is 180px.
 - `Loader` with reduced motion: static logo
 
 ## Canvas

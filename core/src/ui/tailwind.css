@@ -1,6 +1,7 @@
 @import 'maplibre-gl/dist/maplibre-gl.css' layer(base);
 @import './code-block.css';
 @source "../../dist/ui/*.js";
+@source "../../dist/brand/wordmark.js";
 @source "../../dist/layouts/*.js";
 @source "../../dist/lib/**/*.js";
 
@@ -12,6 +13,26 @@
     @media (prefers-color-scheme: dark) {
         @scope (html:not(.light, .dark, [data-theme]), [data-theme='system']:not(.light, .dark)) to (.dark, .light, [data-theme]) {
             @slot;
+        }
+    }
+}
+
+@layer components {
+    [data-slot='logo-light'] {
+        display: contents;
+    }
+
+    [data-slot='logo-dark'] {
+        display: none;
+    }
+
+    @variant dark {
+        [data-slot='logo-light'] {
+            display: none;
+        }
+
+        [data-slot='logo-dark'] {
+            display: contents;
         }
     }
 }

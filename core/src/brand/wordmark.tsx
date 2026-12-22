@@ -1,8 +1,17 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
-export function Wordmark({ width = 180, ...props }: ComponentPropsWithoutRef<'svg'>) {
+export function Wordmark({ size, width, ...props }: ComponentPropsWithoutRef<'svg'> & { size?: 'md' }) {
+    const medium = size === 'md' && width === undefined;
     return (
-        <svg viewBox="0 0 1939 291" width={width} fill="currentColor" role="img" aria-label="LongLink" {...props}>
+        <svg
+            viewBox="0 0 1939 291"
+            width={medium ? undefined : (width ?? 180)}
+            className={medium ? 'inline-block h-6 w-auto max-w-none align-middle' : undefined}
+            fill="currentColor"
+            role="img"
+            aria-label="LongLink"
+            {...props}
+        >
             <path
                 transform="scale(.25)"
                 fillRule="evenodd"

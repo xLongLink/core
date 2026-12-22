@@ -7,31 +7,39 @@ import { Spinner } from '../lib/spinner.js';
 /** Displays contained artwork in a fixed frame with a missing-image fallback. */
 export function Logo({
     src,
+    darkSrc,
     alt,
     loading = false,
     variant = 'table',
     padding = 'none'
 }: {
     src?: string | Blob | null;
+    darkSrc?: string | Blob | null;
     loading?: boolean;
     alt: string;
     variant?: 'table' | 'detail';
     padding?: 'none' | 'default';
 }) {
     const source = typeof src === 'string' ? src.trim() || null : loading ? undefined : (src ?? null);
+    const dark = typeof darkSrc === 'string' ? darkSrc.trim() : darkSrc;
     const detail = variant === 'detail';
+    const content = { alt, detail, padded: padding === 'default' };
+    const primary = <LogoContent key={typeof source === 'string' ? source : undefined} src={source} {...content} />;
 
     return (
         <span
             className={`relative inline-flex ${detail ? 'size-18' : 'size-10'} shrink-0 items-center justify-center overflow-hidden rounded-lg border border-muted bg-muted align-middle`}
         >
-            <LogoContent
-                key={typeof source === 'string' ? source : undefined}
-                src={source}
-                alt={alt}
-                detail={detail}
-                padded={padding === 'default'}
-            />
+            {dark && dark !== source ? (
+                <>
+                    <span data-slot="logo-light">{primary}</span>
+                    <span data-slot="logo-dark">
+                        <LogoContent key={typeof dark === 'string' ? dark : undefined} src={dark} {...content} />
+                    </span>
+                </>
+            ) : (
+                primary
+            )}
         </span>
     );
 }
