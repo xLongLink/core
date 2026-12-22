@@ -2,12 +2,18 @@ import { expect, it } from 'bun:test';
 
 import { useState } from 'react';
 
-import { Dashboard } from '../src/layouts/dashboard';
+import { Dashboard, DashboardLoading } from '../src/layouts/dashboard';
 import { Grid } from '../src/ui/grid';
 import { Item } from '../src/ui/item';
 import { Stack } from '../src/ui/stack';
 import { Tabs } from '../src/ui/tabs';
 import { actAsync, withMounted } from './render';
+
+it('reserves the viewport only for full-page loading', async () => {
+    await withMounted(<DashboardLoading fullPage />, (output) => {
+        expect(output.querySelector<HTMLElement>('[role="status"]')?.style.minHeight).toBe('100dvh');
+    });
+});
 
 it('keeps navigation available while replacing the loader with dashboard content', async () => {
     function Orders() {
@@ -30,6 +36,7 @@ it('keeps navigation available while replacing the loader with dashboard content
         const orders = output.querySelector<HTMLButtonElement>('nav button');
         if (!orders) throw new Error('Missing navigation');
         expect(output.querySelector('[role="status"][aria-label="Loading orders"] svg')).not.toBeNull();
+        expect(output.querySelector<HTMLElement>('[role="status"]')?.style.minHeight).toBe('');
         expect(output.querySelector('h1')).toBeNull();
 
         await actAsync(() => orders.click());

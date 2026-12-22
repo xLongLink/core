@@ -28,9 +28,14 @@ export type DashboardProps = {
     children?: ReactNode;
 };
 
-export function DashboardLoading({ label = 'Loading page' }: { label?: string }) {
+export function DashboardLoading({ label = 'Loading page', fullPage }: { label?: string; fullPage?: boolean }) {
     return (
-        <div role="status" aria-label={label} className="flex flex-1 items-center justify-center">
+        <div
+            role="status"
+            aria-label={label}
+            className="flex flex-1 items-center justify-center"
+            style={fullPage ? { minHeight: '100dvh' } : undefined}
+        >
             <Loader aria-hidden />
         </div>
     );
