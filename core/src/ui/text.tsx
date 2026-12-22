@@ -6,6 +6,7 @@ import { cn } from '../utils.js';
 export interface TextProps extends Omit<PublicProps<ComponentPropsWithoutRef<'span'>>, 'color'> {
     as?: 'span' | 'p';
     font?: 'mono';
+    multiline?: boolean;
     maxLines?: number;
     size?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl';
     weight?: 'normal' | 'medium' | 'semibold' | 'bold';
@@ -18,6 +19,7 @@ export interface TextProps extends Omit<PublicProps<ComponentPropsWithoutRef<'sp
 export function Text({
     as: Component = 'span',
     font,
+    multiline = false,
     maxLines = 0,
     size,
     weight,
@@ -31,7 +33,9 @@ export function Text({
             data-slot="text"
             {...props}
             className={cn(
-                font === 'mono' && 'font-mono wrap-anywhere',
+                'wrap-anywhere',
+                font === 'mono' && 'font-mono',
+                multiline && maxLines !== 1 && 'whitespace-pre-line',
                 size &&
                     {
                         xs: 'text-xs',

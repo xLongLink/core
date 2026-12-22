@@ -8,8 +8,8 @@ import { Box, Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
-    <Text as="p" size="sm" tone="muted">
-      Build <Text font="mono">a493feb</Text>
+    <Text as="p" size="sm" tone="muted" multiline>
+      {'Deployment complete\nBuild '}<Text font="mono">a493feb</Text>
     </Text>
   );
 }
@@ -25,8 +25,8 @@ import { Text } from '@xlonglink/core/ui';
 
 export function Example() {
   return (
-    <Text as="p" size="sm" tone="muted">
-      Build <Text font="mono">a493feb</Text>
+    <Text as="p" size="sm" tone="muted" multiline>
+      {'Deployment complete\nBuild '}<Text font="mono">a493feb</Text>
     </Text>
   );
 }
@@ -44,6 +44,8 @@ export function Example() {
 | `tone` | `"default" \| "muted" \| "destructive"` | - |
 | `align` | `"start" \| "center" \| "end"` | - |
 | `tabularNums` | `boolean` | - |
+| `multiline` | `boolean` | `false` |
 | `maxLines` | `number` | `0` |
 
-Use `font="mono"` for identifiers. Long identifiers wrap to fit the available space.
+Long words wrap to fit the available space. Use `multiline` to preserve line breaks.
+`maxLines={1}` keeps text on one line and truncates overflow.
