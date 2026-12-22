@@ -1,7 +1,8 @@
 import rough from 'roughjs';
+import type { RoughGenerator } from 'roughjs/bin/generator.js';
 
 // Rough.js declares an ESM default but ships module.exports to Node.
-const pen = (rough as unknown as typeof rough.default).generator();
+const pen = (rough as unknown as { generator(): RoughGenerator }).generator();
 
 export const strokeWidth = { outline: 1.65, accent: 3, hatch: 0.9 } as const;
 export const hatchOpacity = 0.6;

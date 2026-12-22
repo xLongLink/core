@@ -9,6 +9,37 @@ import { Stack } from '../src/ui/stack';
 import { Tabs } from '../src/ui/tabs';
 import { actAsync, withMounted } from './render';
 
+it('keeps navigation available while replacing the loader with dashboard content', async () => {
+    function Orders() {
+        const [loading, setLoading] = useState(true);
+        return (
+            <Dashboard
+                navigation={
+                    <button type="button" onClick={() => setLoading(false)}>
+                        Orders
+                    </button>
+                }
+                loading={loading && 'Loading orders'}
+            >
+                <h1>Order history</h1>
+            </Dashboard>
+        );
+    }
+
+    await withMounted(<Orders />, async (output) => {
+        const orders = output.querySelector<HTMLButtonElement>('nav button');
+        if (!orders) throw new Error('Missing navigation');
+        expect(output.querySelector('[role="status"][aria-label="Loading orders"] svg')).not.toBeNull();
+        expect(output.querySelector('h1')).toBeNull();
+
+        await actAsync(() => orders.click());
+
+        expect(output.querySelector('nav button')).toBe(orders);
+        expect(output.querySelector('[role="status"]')).toBeNull();
+        expect(output.querySelector('h1')?.textContent).toBe('Order history');
+    });
+});
+
 it('keeps dashboard content mounted when the sidebar collapses', async () => {
     await withMounted(
         <Dashboard navigation={<a href="/orders">Orders</a>} breadcrumb="Orders">

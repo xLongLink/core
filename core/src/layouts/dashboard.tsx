@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from 'react';
 
+import { Loader } from '../brand/loader.js';
 import { useSidebar } from '../hooks/use-sidebar.js';
 import { Separator } from '../ui/separator.js';
 import {
@@ -23,22 +24,32 @@ export type DashboardProps = {
     sidebarFooter?: ReactNode;
     breadcrumb?: ReactNode;
     actions?: ReactNode;
-    children: ReactNode;
+    loading?: boolean | string;
+    children?: ReactNode;
 };
 
+export function DashboardLoading({ label = 'Loading page' }: { label?: string }) {
+    return (
+        <div role="status" aria-label={label} className="flex flex-1 items-center justify-center">
+            <Loader aria-hidden />
+        </div>
+    );
+}
+
 /** Keeps the main surface mounted when the sidebar switches between a rail and a drawer. */
-export function Dashboard(props: DashboardProps) {
+export function Dashboard({ loading, children, ...props }: DashboardProps) {
+    const content = loading ? <DashboardLoading label={typeof loading === 'string' ? loading : undefined} /> : children;
     if (props.navigation == null && props.sidebarHeader == null && props.sidebarFooter == null) {
         return (
             <Surface breadcrumb={props.breadcrumb} actions={props.actions}>
-                {props.children}
+                {content}
             </Surface>
         );
     }
     return (
         <TooltipProvider>
             <SidebarProvider>
-                <DashboardShell {...props} />
+                <DashboardShell {...props}>{content}</DashboardShell>
             </SidebarProvider>
         </TooltipProvider>
     );
