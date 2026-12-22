@@ -424,6 +424,10 @@ it('searches option labels, recovers from no results, and submits a value rather
 
             if (!input || !form) throw new Error('Expected searchable selection');
             const user = userEvent.setup();
+            const trigger = output.querySelector<HTMLButtonElement>('[aria-label="Show options"]');
+            if (!trigger) throw new Error('Expected a named combobox trigger');
+            await actAsync(() => user.click(trigger));
+            await vi.waitFor(() => expect(input.getAttribute('aria-expanded')).toBe('true'));
             await actAsync(() => user.type(input, 'Unavailable'));
             await vi.waitFor(() =>
                 expect(document.querySelector('[data-slot="combobox-empty"]')?.textContent).toBe('No matching people')
@@ -437,6 +441,11 @@ it('searches option labels, recovers from no results, and submits a value rather
             await actAsync(() => user.keyboard('{ArrowDown}{Enter}'));
             await vi.waitFor(() => expect(new FormData(form).get('assignee')).toBe('person-93'));
             expect(input.value).toBe('Elena Rossi');
+            const clear = output.querySelector<HTMLButtonElement>('[aria-label="Clear selection"]');
+            if (!clear) throw new Error('Expected a named clear button');
+            await actAsync(() => user.click(clear));
+            expect(input.value).toBe('');
+            expect(new FormData(form).get('assignee')).not.toBe('person-93');
         }
     );
 });
@@ -601,7 +610,10 @@ it('preserves thumb focus and range values while editing the internally composed
         expect(output.querySelector('output')?.textContent).toBe('30,80');
         expect(document.activeElement).toBe(focused);
         const thumbs = Array.from(output.querySelectorAll<HTMLInputElement>('input[type="range"]'));
-        expect(thumbs.map((thumb) => thumb.getAttribute('aria-label'))).toStrictEqual(['Budget 1', 'Budget 2']);
+        expect(thumbs.map((thumb) => thumb.getAttribute('aria-label'))).toStrictEqual([
+            'Minimum Budget',
+            'Maximum Budget'
+        ]);
         for (const thumb of thumbs) {
             expect(document.getElementById(thumb.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
                 'Choose a budget range.'

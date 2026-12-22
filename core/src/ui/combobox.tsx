@@ -114,6 +114,7 @@ function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Tr
     return (
         <ComboboxPrimitive.Trigger
             data-slot="combobox-trigger"
+            aria-label="Show options"
             className={cn(
                 "not-disabled:not-data-disabled:not-aria-disabled:cursor-pointer [&_svg:not([class*='size-'])]:size-4",
                 className
@@ -130,6 +131,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
     return (
         <ComboboxPrimitive.Clear
             data-slot="combobox-clear"
+            aria-label="Clear selection"
             render={<InputGroupButton variant="ghost" size="icon-xs" />}
             className={cn(className)}
             {...props}

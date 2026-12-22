@@ -70,7 +70,11 @@ function SliderField<Value extends number | readonly number[] = number>({
                                 onFocus={onFocus}
                                 aria-label={
                                     thumbs.length > 1
-                                        ? `${attributes['aria-label'] ?? field.label ?? 'Value'} ${index + 1}`
+                                        ? thumbLabel(
+                                              attributes['aria-label'] ?? field.label ?? 'Value',
+                                              index,
+                                              thumbs.length
+                                          )
                                         : attributes['aria-label']
                                 }
                                 aria-labelledby={thumbs.length > 1 ? undefined : attributes['aria-labelledby']}
@@ -87,11 +91,17 @@ function SliderField<Value extends number | readonly number[] = number>({
 
 export const Slider = bindField(SliderField, (props) => props.min ?? 0);
 
+function thumbLabel(label: string, index: number, count: number) {
+    if (count === 2) return `${index === 0 ? 'Minimum' : 'Maximum'} ${label}`;
+    return `${label} ${index + 1}`;
+}
+
 function SliderControl({ className, ...props }: SliderPrimitive.Control.Props) {
     return (
         <SliderPrimitive.Control
             className={cn(
                 'relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col',
+                'data-[orientation=horizontal]:min-h-8 data-[orientation=vertical]:min-w-8',
                 'not-data-disabled:cursor-pointer data-disabled:cursor-not-allowed',
                 className
             )}
