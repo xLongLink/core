@@ -1,10 +1,23 @@
 import { expect, it, vi } from 'bun:test';
 
+import { within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
-import { Checkbox, Combobox, Field, Form, Input, RadioGroup, Select, Slider, Switch, Textarea } from '../src/ui';
+import {
+    Checkbox,
+    CheckboxGroup,
+    Combobox,
+    Field,
+    Form,
+    Input,
+    RadioGroup,
+    Select,
+    Slider,
+    Switch,
+    Textarea
+} from '../src/ui';
 import { actAsync, withMounted } from './render';
 
 it('focuses the invalid text field and preserves its descriptions after correction', async () => {
@@ -232,6 +245,85 @@ it.each([Select, Combobox])(
         );
     }
 );
+
+it('submits checked options under one name and restores the initial selection on reset', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    await withMounted(
+        <form>
+            <Field name="teams" label="Teams">
+                <CheckboxGroup
+                    defaultValue={['design']}
+                    options={[
+                        { value: 'design', label: 'Design' },
+                        { value: 'engineering', label: 'Engineering' },
+                        { value: 'private', label: 'Private', disabled: true }
+                    ]}
+                />
+            </Field>
+            <button type="reset">Reset</button>
+        </form>,
+        async (output) => {
+            const form = output.querySelector('form');
+            if (!form) throw new Error('Expected a team selection form');
+            const group = within(form).getByRole('group', { name: 'Teams' });
+
+            // Act
+            await actAsync(() => user.click(within(group).getByText('Engineering')));
+            await actAsync(() => user.click(within(group).getByText('Private')));
+
+            // Assert
+            expect(new FormData(form).getAll('teams')).toStrictEqual(['design', 'engineering']);
+            await actAsync(() => user.click(within(form).getByText('Reset')));
+            expect(new FormData(form).getAll('teams')).toStrictEqual(['design']);
+        }
+    );
+});
+
+it('focuses the first available checkbox on validation and submits the corrected selection', async () => {
+    // Arrange
+    const saved: string[][] = [];
+    function Example() {
+        const form = useForm<{ teams: string[] }>();
+        return (
+            <Form
+                form={form}
+                onSubmit={form.handleSubmit(({ teams }) => {
+                    saved.push(teams);
+                })}
+            >
+                <Field name="teams" label="Teams" required>
+                    <CheckboxGroup
+                        options={[
+                            { value: 'private', label: 'Private', disabled: true },
+                            { value: 'design', label: 'Design' },
+                            { value: 'engineering', label: 'Engineering' }
+                        ]}
+                    />
+                </Field>
+                <button type="submit">Save</button>
+            </Form>
+        );
+    }
+    await withMounted(<Example />, async (output) => {
+        const user = userEvent.setup();
+        const save = within(output).getByText('Save');
+        const design = within(output).getByRole('checkbox', { name: 'Design' });
+
+        // Act
+        await actAsync(() => user.click(save));
+        expect(saved).toStrictEqual([]);
+        expect(document.activeElement).toBe(design);
+        await actAsync(() => user.click(design));
+        expect(design.getAttribute('aria-checked')).toBe('true');
+        await actAsync(() => user.click(within(output).getByRole('checkbox', { name: 'Engineering' })));
+        await actAsync(() => user.click(design));
+        await actAsync(() => user.click(save));
+
+        // Assert
+        expect(saved).toStrictEqual([['engineering']]);
+    });
+});
 
 it.each([Checkbox, Switch])('submits boolean changes and restores the form default', async (Control) => {
     const saved = vi.fn();

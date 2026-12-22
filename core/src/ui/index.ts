@@ -42,6 +42,7 @@ export { Field } from './field.js';
 export { Input } from './input.js';
 export { Textarea } from './textarea.js';
 export { Checkbox } from './checkbox.js';
+export { CheckboxGroup } from './checkbox-group.js';
 export { Switch } from './switch.js';
 export { Slider } from './slider.js';
 export { Select } from './select.js';

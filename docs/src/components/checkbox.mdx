@@ -5,7 +5,7 @@ section: Forms
 ---
 
 import { useState } from 'react';
-import { Box, Checkbox, Field } from '@xlonglink/core/ui';
+import { Box, Checkbox, CheckboxGroup, Field } from '@xlonglink/core/ui';
 
 export function Example() {
   const [approved, setApproved] = useState(true);
@@ -53,3 +53,48 @@ export function Example() {
 | `value` | `boolean` | - |
 | `onChange` | `(value: boolean) => void` | - |
 | `disabled` | `boolean` | - |
+
+## CheckboxGroup
+
+Use `CheckboxGroup` to select zero or more options. Each option needs a unique string value.
+`Field` supplies the group label and the shared form name.
+
+<Box role="region" aria-label="CheckboxGroup preview" background="outline" padding={6} align="center">
+  <Field name="channels" label="Notifications">
+    <CheckboxGroup
+      defaultValue={['email']}
+      options={[
+        { value: 'email', label: 'Email' },
+        { value: 'push', label: 'Push notifications' },
+        { value: 'sms', label: 'SMS', disabled: true }
+      ]}
+    />
+  </Field>
+</Box>
+
+```jsx
+import { CheckboxGroup, Field } from '@xlonglink/core/ui';
+
+<Field name="channels" label="Notifications">
+  <CheckboxGroup
+    defaultValue={['email']}
+    options={[
+      { value: 'email', label: 'Email' },
+      { value: 'push', label: 'Push notifications' },
+      { value: 'sms', label: 'SMS', disabled: true }
+    ]}
+  />
+</Field>
+```
+
+Use `value` and `onChange` for a controlled selection. For native forms, read the
+selected values with `new FormData(form).getAll('channels')`.
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `options` | `readonly FormOption[]` | Required |
+| `value` | `string[]` | - |
+| `defaultValue` | `string[]` | `[]` |
+| `onChange` | `(value: string[]) => void` | - |
+| `disabled` | `boolean` | `false` |
+| `readOnly` | `boolean` | `false` |
