@@ -10,7 +10,7 @@ import logo from '@xlonglink/core/assets/longlink-logo-light.svg';
 export function Example() {
   return (
     <Box width={160} background="primary">
-      <Image src={logo} alt="LongLink" ratio={1} />
+      <Image src={logo} alt="LongLink" ratio={1} fit="contain" maxHeight={120} />
     </Box>
   );
 }
@@ -28,7 +28,7 @@ import logo from '@xlonglink/core/assets/longlink-logo-light.svg';
 export function Example() {
   return (
     <Box width={160} background="primary">
-      <Image src={logo} alt="LongLink" ratio={1} />
+      <Image src={logo} alt="LongLink" ratio={1} fit="contain" maxHeight={120} />
     </Box>
   );
 }
@@ -41,3 +41,10 @@ export function Example() {
 | `src` | `string \| Blob` | - |
 | `alt` | `string` | - |
 | `ratio` | `number` | - |
+| `fit` | `"cover" \| "contain"` | `"cover"` |
+| `maxHeight` | `number` | - |
+| `hideOnError` | `boolean` | `false` |
+
+Set `maxHeight` in pixels to limit the height of a full-width image.
+Use `fit="contain"` to show the entire image without cropping.
+Use `hideOnError` for optional images that should disappear if loading fails.

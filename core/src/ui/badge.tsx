@@ -1,10 +1,11 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { controlProps, type PublicProps } from '../lib/props.js';
+import { Text } from './text.js';
 
 const badgeVariants = cva(
     [
-        'relative inline-flex shrink-0 items-center justify-center w-fit border font-medium whitespace-nowrap outline-none transition-shadow',
+        'relative inline-flex max-w-full items-center justify-center w-fit border font-medium whitespace-nowrap outline-none transition-shadow',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
         '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-3'
     ],
@@ -36,8 +37,12 @@ interface BadgeProps extends PublicProps<React.ComponentProps<'span'>> {
     radius?: VariantProps<typeof badgeVariants>['radius'];
 }
 
-function Badge({ variant, size, radius, ...props }: BadgeProps) {
-    return <span {...controlProps(props)} data-slot="badge" className={badgeVariants({ variant, size, radius })} />;
+function Badge({ variant, size, radius, children, ...props }: BadgeProps) {
+    return (
+        <span {...controlProps(props)} data-slot="badge" className={badgeVariants({ variant, size, radius })}>
+            {typeof children === 'string' ? <Text maxLines={1}>{children}</Text> : children}
+        </span>
+    );
 }
 
 export { Badge, type BadgeProps };
