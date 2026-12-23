@@ -5,30 +5,35 @@ section: Layout components
 ---
 
 import { useState } from 'react';
-import { Box, Button, Dialog, Field, Input } from '@xlonglink/core/ui';
+import { Box, Button, Dialog, Field, Input, Sheet, Stack, Text, Tooltip, TooltipProvider } from '@xlonglink/core/ui';
 
 export function Example() {
   const [open, setOpen] = useState(false);
+  const [reference, setReference] = useState('PO-871');
+  const [draft, setDraft] = useState(reference);
 
   return (
     <Dialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next) => {
+        if (next) setDraft(reference);
+        setOpen(next);
+      }}
       title="Order details"
       description="Review this order before continuing."
-      trigger={<Button variant="outline">Open dialog</Button>}
+      trigger={<Button variant="outline">Edit reference</Button>}
       footer={
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setOpen(false)}
-        >
-          Done
-        </Button>
+        <>
+          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={() => {
+            setReference(draft);
+            setOpen(false);
+          }}>Save reference</Button>
+        </>
       }
     >
       <Field name="reference" label="Reference">
-        <Input defaultValue="PO-871" />
+        <Input value={draft} onChange={setDraft} />
       </Field>
     </Dialog>
   );
@@ -46,26 +51,31 @@ import { Button, Dialog, Field, Input } from '@xlonglink/core/ui';
 
 export function Example() {
   const [open, setOpen] = useState(false);
+  const [reference, setReference] = useState('PO-871');
+  const [draft, setDraft] = useState(reference);
 
   return (
     <Dialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next) => {
+        if (next) setDraft(reference);
+        setOpen(next);
+      }}
       title="Order details"
       description="Review this order before continuing."
-      trigger={<Button variant="outline">Open dialog</Button>}
+      trigger={<Button variant="outline">Edit reference</Button>}
       footer={
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setOpen(false)}
-        >
-          Done
-        </Button>
+        <>
+          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={() => {
+            setReference(draft);
+            setOpen(false);
+          }}>Save reference</Button>
+        </>
       }
     >
       <Field name="reference" label="Reference">
-        <Input defaultValue="PO-871" />
+        <Input value={draft} onChange={setDraft} />
       </Field>
     </Dialog>
   );
@@ -92,3 +102,27 @@ export function Example() {
 Use `role="alertdialog"` for a decision that needs an explicit response. Provide
 actions in the footer, with Cancel first. Outside clicks leave the alert open.
 Set `dismissible={false}` to block Escape while an action runs.
+
+## Bottom sheet
+
+<Box role="region" aria-label="Sheet preview" background="outline" padding={4}>
+  <Stack direction="horizontal" wrap="wrap" align="center" justify="between">
+    <TooltipProvider>
+      <Tooltip label="Shipment reference: 9400111899223856928410">
+        <Text tabIndex={0}>Order PO-871</Text>
+      </Tooltip>
+    </TooltipProvider>
+    <Sheet
+      side="bottom"
+      title="Tracking numbers"
+      trigger={<Button variant="outline" size="sm">Packages</Button>}
+      footer={<Text size="sm">24 packages</Text>}
+    >
+      <Stack>
+        {Array.from({ length: 24 }, (_, i) => (
+          <Text key={i} font="mono">94001118992238569284{i + 11}</Text>
+        ))}
+      </Stack>
+    </Sheet>
+  </Stack>
+</Box>

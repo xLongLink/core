@@ -5,6 +5,7 @@ import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { useConfirmAction } from '../hooks/use-confirm-action.js';
 import { useDialogActivity } from '../hooks/use-dialog-activity.js';
 import { ConfirmationContext, type ConfirmationOptions } from '../lib/confirmation.js';
+import { DialogFooter } from '../lib/dialog-footer.js';
 import { Button } from '../lib/native-button.js';
 
 /** Owns confirmation rendering and retains failed actions for retry. */
@@ -92,7 +93,7 @@ export function ConfirmationProvider({
                                     </div>
                                 )}
                             </div>
-                            <div className="-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end">
+                            <DialogFooter className="-mx-4 -mb-4">
                                 <Button
                                     ref={cancel}
                                     type="button"
@@ -118,7 +119,7 @@ export function ConfirmationProvider({
                                 <span role="status" className="sr-only">
                                     {isPending ? 'Loading' : ''}
                                 </span>
-                            </div>
+                            </DialogFooter>
                         </AlertDialog.Popup>
                     </AlertDialog.Portal>
                 </AlertDialog.Root>

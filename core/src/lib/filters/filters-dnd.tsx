@@ -54,30 +54,15 @@ function contains(box: FilterDropBox, x: number, y: number, grow = 0): boolean {
 }
 
 /**
- * How far a ROW reaches past its own rect when hit tested: HALF the sibling
- * gap, which is `gap-3`, so six. `FILTER_ROW_GAP_CLASS` is the other half of
- * one measurement; this moves whenever that does.
- *
- * The seam between adjacent rows is inside NEITHER rect, so a pointer aimed
- * between two rows fell through to whatever did enclose it: at the top level
- * nothing did, so the cursor said `no-drop`; one level in it was the group.
- * Half the gap makes siblings tile, and the depth sort keeps the child ahead of
- * that group. Rows only: zones are explicit strips.
- */
-export const FILTER_ROW_SEAM_PX = 6;
-
-/**
  * Zones before rows, then the DEEPEST box: a group's rect encloses everything
  * it holds, so a nested condition would otherwise resolve to its whole group.
- * `seam` is a parameter, not the constant inlined, so the tiling rule itself is
- * a table test.
  */
 export function resolveFilterDrop<T extends FilterDropBox>(
     zones: T[],
     rows: T[],
     x: number,
     y: number,
-    seam: number = FILTER_ROW_SEAM_PX
+    seam: number
 ): FilterDropResolution<T> | null {
     let zone: T | null = null;
     for (const candidate of zones) {
@@ -164,6 +149,7 @@ type MeasuredBox = FilterDropBox & { el: HTMLElement; card: HTMLElement | null }
 interface Surface {
     zones: MeasuredBox[];
     rows: MeasuredBox[];
+    seam: number;
     /**
      * Rects are captured ONCE, so one subtraction against this scrollTop corrects
      * for scrolling instead of a per-move `getBoundingClientRect`. THE ELEMENT,
@@ -253,6 +239,7 @@ function collectSurface(root: HTMLElement, dragged: HTMLElement): Surface {
     return {
         zones,
         rows,
+        seam: parseFloat(getComputedStyle(dragged.parentElement ?? root).rowGap) / 2 || 0,
         viewport,
         viewportRect: viewport?.getBoundingClientRect() ?? null,
         startScrollTop: viewport?.scrollTop ?? 0
@@ -396,7 +383,7 @@ function startDrag(event: React.PointerEvent<HTMLElement>, nodeId: string, optio
         badgeEl.dataset.slot = 'filters-drag-copy';
         badgeEl.className =
             'bg-primary text-primary-foreground absolute -end-1.5 -top-1.5 flex ' +
-            'size-4 items-center justify-center rounded-full text-[10px] leading-none';
+            'size-4 items-center justify-center rounded-full text-xs leading-none';
         badgeEl.textContent = '+';
         // Legible BEFORE the release, or Alt is discoverable only by error.
         badgeEl.hidden = !copy;
@@ -454,7 +441,7 @@ function startDrag(event: React.PointerEvent<HTMLElement>, nodeId: string, optio
         // see `Surface.viewport`, a mirror misses the user's own scroll.
         const scrolled = surface.viewport?.scrollTop ?? surface.startScrollTop;
         const drift = scrolled - surface.startScrollTop;
-        const resolved = resolveFilterDrop(surface.zones, surface.rows, x, y + drift);
+        const resolved = resolveFilterDrop(surface.zones, surface.rows, x, y + drift, surface.seam);
         const noop = isFilterDropNoop(resolved, origin, copy);
         // A no-op commits as NOTHING, not as a move the tree would discard.
         hit = noop ? null : resolved;

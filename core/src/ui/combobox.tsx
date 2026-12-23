@@ -277,14 +277,15 @@ function ComboboxChip({
         <ComboboxPrimitive.Chip
             data-slot="combobox-chip"
             className={cn(
-                'flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0',
+                'flex min-h-6 w-fit min-w-0 max-w-full items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium wrap-anywhere text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0',
                 className
             )}
             {...props}
         >
-            {children}
+            <span className="min-w-0">{children}</span>
             {showRemove && (
                 <ComboboxPrimitive.ChipRemove
+                    aria-label={`Remove ${props['aria-label']}`}
                     render={<Button variant="ghost" size="icon-xs" />}
                     className="-ml-1 opacity-50 hover:opacity-100"
                     data-slot="combobox-chip-remove"

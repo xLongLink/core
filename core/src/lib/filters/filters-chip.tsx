@@ -127,7 +127,7 @@ function FilterPathSeparator() {
         <ChevronRightIcon
             aria-hidden="true"
             data-slot="filter-path-separator"
-            className="text-muted-foreground mx-[3px] inline-block size-3 shrink-0 self-center align-[calc(0.3635em_-_0.375rem)]"
+            className="text-muted-foreground mx-0.75 inline-block size-3 shrink-0 self-center align-[calc(0.3635em_-_0.375rem)]"
         />
     );
 }
@@ -765,6 +765,15 @@ function FilterChipImpl<V, O>({ rule, index }: FilterChipProps<V>) {
     const { pathText, pathLabel, pathCollapsed, operatorLabel, valueLabel, valueText, valueFullText, valueEmpty } =
         useFilterRuleDisplay<V, O>(rule, field, operator);
 
+    const chipClasses = cn(
+        'min-w-0 max-w-full flex-wrap gap-px overflow-clip rounded-lg border wrap-anywhere',
+        '*:h-auto *:max-w-full *:grow *:justify-center *:rounded-none *:border-0 *:ring *:ring-border *:focus-visible:outline-2 *:focus-visible:-outline-offset-2 *:focus-visible:outline-ring',
+        // Leave room for the menu button when the last label wraps.
+        sizes.button === 'sm'
+            ? '*:min-h-6.5 *:nth-last-2:max-w-[calc(100%_-_--spacing(7)_-_1px)]'
+            : '*:min-h-7.5 *:nth-last-2:max-w-[calc(100%_-_--spacing(8)_-_1px)]'
+    );
+
     if (!field) {
         // A rule pointing at a field the schema no longer has. Dropping it loses a
         // saved view's data; rendering nothing leaves an invisible condition still
@@ -773,6 +782,8 @@ function FilterChipImpl<V, O>({ rule, index }: FilterChipProps<V>) {
         return (
             <ButtonGroup
                 data-slot="filter-chip"
+                orientation={null}
+                className={chipClasses}
                 data-unknown=""
                 role="group"
                 aria-label={actions.labels.filterLabel(rule.path.join(actions.labels.pathSeparator))}
@@ -833,11 +844,8 @@ function FilterChipImpl<V, O>({ rule, index }: FilterChipProps<V>) {
             data-incomplete={incomplete || undefined}
             data-rule-id={rule.id}
             tabIndex={isTabStop ? 0 : -1}
-            className={cn(
-                /* Sera is an underline style, so the boxed segments are normalised to
-           its bottom-border-only look or the chip reads as a mix of both. */
-                ''
-            )}
+            orientation={null}
+            className={chipClasses}
             onFocusCapture={() => {
                 if (!focused) focusStore.set({ id: rule.id, segment: null, autoOpen: false });
             }}
@@ -854,7 +862,7 @@ function FilterChipImpl<V, O>({ rule, index }: FilterChipProps<V>) {
                 {field.icon}
                 {/* Zero gap INSIDE the path, so the separator's own margin is the only
             air around a chevron; `gap-1.5` used to stack 6px a side on it. */}
-                <span className="flex items-center">{pathLabel}</span>
+                <span className="min-w-0">{pathLabel}</span>
             </ButtonGroupText>
 
             <FilterOperatorPopover
@@ -891,8 +899,6 @@ function FilterChipImpl<V, O>({ rule, index }: FilterChipProps<V>) {
                  "+2" badge, and "plus two" says nothing about two people. It
                  grows to the whole list when the editor cannot be opened,
                  since locked it must carry what a press no longer reveals. */
-                            /* The pointer's route to the same thing, and only when there is
-                 more to say than the segment already says. */
                             title={valueFullText === valueText ? undefined : valueFullText}
                             className={cn(
                                 'hover:bg-accent bg-background dark:bg-input/30 cursor-default',

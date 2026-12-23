@@ -113,9 +113,9 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
 
     const defaultProps: Partial<DataGridPaginationProps> = {
         sizes: [5, 10, 25, 50, 100],
-        sizesSkeleton: <Skeleton className="h-8 w-44" />,
+        sizesSkeleton: <Skeleton className="h-8 w-44 max-w-full" />,
         moreLimit: 5,
-        infoSkeleton: <Skeleton className="h-8 w-60" />,
+        infoSkeleton: <Skeleton className="h-8 w-60 max-w-full" />,
         rowsPerPageLabel: i18n.labels.rowsPerPage,
         previousPageLabel: i18n.labels.previousPage,
         nextPageLabel: i18n.labels.nextPage,
@@ -147,16 +147,18 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
         <div
             data-slot="data-grid-pagination"
             className={cn(
-                'flex grow flex-col flex-wrap items-center justify-between gap-2.5 py-2.5 sm:flex-row sm:py-0',
+                '@container/pagination flex min-w-0 grow flex-wrap items-center justify-between gap-2.5',
                 mergedProps.className
             )}
         >
-            <div className="order-2 flex flex-wrap items-center gap-x-2.5 pb-2.5 sm:order-1 sm:pb-0">
+            <div className="flex min-w-0 flex-wrap items-center justify-center gap-2 @max-xl/pagination:order-last @max-xl/pagination:w-full @max-xl/pagination:pb-2">
                 {isLoading ? (
                     mergedProps.sizesSkeleton
                 ) : (
                     <>
-                        <div className="text-muted-foreground text-sm">{mergedProps.rowsPerPageLabel}</div>
+                        <div className="text-center text-sm wrap-anywhere text-muted-foreground">
+                            {mergedProps.rowsPerPageLabel}
+                        </div>
                         <Select
                             value={`${pageSize}`}
                             onValueChange={(value) => {
@@ -190,16 +192,16 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
                     </>
                 )}
             </div>
-            <div className="order-1 flex flex-col items-center justify-center gap-2.5 pt-2.5 sm:order-2 sm:flex-row sm:justify-end sm:pt-0">
+            <div className="flex min-w-0 flex-wrap items-center justify-end gap-2.5 @max-xl/pagination:w-full @max-xl/pagination:flex-col-reverse @max-xl/pagination:pt-2">
                 {isLoading ? (
                     mergedProps.infoSkeleton
                 ) : (
                     <>
-                        <div className="text-muted-foreground order-2 text-sm text-nowrap sm:order-1">
+                        <div className="max-w-full text-center text-sm wrap-anywhere text-muted-foreground">
                             {paginationInfo}
                         </div>
                         {pageCount > 1 && (
-                            <div className="order-1 flex flex-wrap items-center justify-center gap-1 sm:flex-nowrap">
+                            <div className="flex max-w-full flex-wrap items-center justify-center gap-1">
                                 <Button
                                     size="icon-sm"
                                     variant="ghost"
@@ -221,6 +223,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
                                             aria-current={pageIndex === item.index ? 'page' : undefined}
                                             className={cn(
                                                 PAGE_BUTTON_WIDTH_CLASS,
+                                                '@max-2xs/pagination:hidden',
                                                 'px-1.5 text-sm',
                                                 'text-muted-foreground',
                                                 {
@@ -243,7 +246,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
                                         <Button
                                             key={`ellipsis-${item.direction}`}
                                             size="icon-sm"
-                                            className={btnBaseClasses}
+                                            className={cn(btnBaseClasses, '@max-2xs/pagination:hidden')}
                                             variant="ghost"
                                             aria-label={i18n.labels.goToPage(item.target + 1)}
                                             onClick={() => table.setPageIndex(item.target)}

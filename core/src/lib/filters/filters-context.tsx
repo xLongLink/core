@@ -177,10 +177,7 @@ export function filterReadOnlyProps(state: { disabled: boolean; readOnly: boolea
 export interface FilterControlSizes {
     /** Labelled buttons: the row cells, both triggers, the panel footer. */
     button: 'sm' | 'default';
-    /** Icon-only buttons, and also the CHIP's height: a chip is an
-     *  `items-stretch` `ButtonGroup` and no style gives its text segment a
-     *  height, so the segments stretch to the kebab, the one child that has one.
-     *  Sizing the kebab sizes the pill. */
+    /** Icon-only buttons in the builder and on each chip. */
     icon: 'icon-sm' | 'icon';
 }
 

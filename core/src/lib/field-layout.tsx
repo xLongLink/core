@@ -4,7 +4,7 @@ import { Fragment, type ReactNode, type Ref, useEffect, useId, useRef, useState 
 import { cn } from '../utils.js';
 import type { FieldProps } from './fields.js';
 
-const fieldVariants = cva('group/field flex w-full gap-2 data-[invalid=true]:text-destructive', {
+const fieldVariants = cva('group/field flex w-full min-w-0 gap-2 wrap-anywhere data-[invalid=true]:text-destructive', {
     variants: {
         orientation: {
             vertical: 'flex-col *:w-full [&>.sr-only]:w-auto',

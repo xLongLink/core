@@ -4,6 +4,33 @@ section: Hooks
 icon: bell
 ---
 
+import { useState } from 'react';
+import { useConfirm } from '@xlonglink/core/hooks';
+import { Box, Button, ConfirmationProvider } from '@xlonglink/core/ui';
+
+export function ArchiveOrder() {
+  const [archived, setArchived] = useState(false);
+  const confirm = useConfirm();
+  if (archived) return <Button onClick={() => setArchived(false)}>Restore order</Button>;
+  return (
+    <Button variant="outline" onClick={() => confirm({
+      title: 'Archive order PO-871?',
+      description: 'You can restore the order later.',
+      cancelLabel: 'Keep order open',
+      actionLabel: 'Move to archive',
+      onAction: () => setArchived(true)
+    })}>
+      Archive order
+    </Button>
+  );
+}
+
+<Box role="region" aria-label="Confirmation preview" background="outline" padding={4} justify="center">
+  <ConfirmationProvider>
+    <ArchiveOrder />
+  </ConfirmationProvider>
+</Box>
+
 ## Example
 
 ```jsx

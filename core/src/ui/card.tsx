@@ -1,6 +1,7 @@
 import type { ComponentProps, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from 'react';
 import * as React from 'react';
 
+import { actionGroupClasses } from '../lib/native-button.js';
 import type { PublicProps } from '../lib/props.js';
 import { cn } from '../utils.js';
 import { Link } from './link.js';
@@ -133,6 +134,7 @@ export function Card({
     const interactive = interactions.length === 1;
     const blocked = disabled || inert;
     const hasBody = children != null && children !== false;
+    const hasHeading = title != null || description != null;
 
     // The surface forwards only its own gestures; native controls supply keyboard and accessibility semantics.
     return (
@@ -212,19 +214,15 @@ export function Card({
                     onKeyDown={blocked ? preventActivationKey : undefined}
                 />
             )}
-            {(title != null || description != null || action != null) && (
-                <CardHeader className={cn('gap-x-3 gap-y-0', hasBody && 'border-b')}>
-                    {title != null && <CardTitle>{title}</CardTitle>}
-                    {description != null && <CardDescription>{description}</CardDescription>}
-                    {action != null && (
-                        <CardAction
-                            className={
-                                title == null && description == null ? 'col-span-2 col-start-1 w-full' : undefined
-                            }
-                        >
-                            {action}
-                        </CardAction>
+            {(hasHeading || action != null) && (
+                <CardHeader className={hasBody ? 'border-b' : undefined}>
+                    {hasHeading && (
+                        <div className="min-w-0 grow basis-40 @max-sm/card-header:basis-full">
+                            {title != null && <CardTitle>{title}</CardTitle>}
+                            {description != null && <CardDescription>{description}</CardDescription>}
+                        </div>
                     )}
+                    {action != null && <CardAction>{action}</CardAction>}
                 </CardHeader>
             )}
             {hasBody && <CardContent className={padding === 'none' ? 'flex-1 px-0' : 'flex-1'}>{children}</CardContent>}
@@ -261,7 +259,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="card-header"
             className={cn(
-                'group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)',
+                '@container/card-header flex flex-wrap items-start gap-x-3 gap-y-2 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing)',
                 className
             )}
             {...props}
@@ -287,7 +285,11 @@ function CardAction({ className, ...props }: React.ComponentProps<'div'>) {
     return (
         <div
             data-slot="card-action"
-            className={cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end', className)}
+            className={cn(
+                actionGroupClasses,
+                'max-w-full items-center only:w-full @max-sm/card-header:w-full',
+                className
+            )}
             {...props}
         />
     );
@@ -301,7 +303,10 @@ function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
     return (
         <div
             data-slot="card-footer"
-            className={cn('flex items-center rounded-b-xl border-t bg-muted/50 p-(--card-spacing)', className)}
+            className={cn(
+                'flex flex-wrap items-center rounded-b-xl border-t bg-muted/50 p-(--card-spacing)',
+                className
+            )}
             {...props}
         />
     );

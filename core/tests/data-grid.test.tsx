@@ -71,6 +71,86 @@ it('sorts computed values before pagination and keeps selection across searches'
     );
 });
 
+it('drops removed records from selection without losing the remaining rows', async () => {
+    const user = userEvent.setup();
+    const rows = [{ id: 1 }, { id: 2 }];
+    let selected: typeof rows = [];
+    function Orders() {
+        const [data, setData] = useState(rows);
+        return (
+            <>
+                <button onClick={() => setData(data === rows ? rows.slice(1) : rows)}>Refresh</button>
+                <DataGrid data={data} selectable onSelectionChange={(value) => (selected = value)} />
+            </>
+        );
+    }
+    await withMounted(<Orders />, async (output) => {
+        const refresh = output.querySelector('button');
+        const all = output.querySelector<HTMLElement>('thead [aria-label="Select all"]');
+        if (!refresh || !all) throw new Error('Missing grid controls');
+        await actAsync(() => user.click(all));
+        expect(selected).toEqual(rows);
+        await actAsync(() => user.click(refresh));
+        expect(selected).toEqual(rows.slice(1));
+        await actAsync(() => user.click(refresh));
+        expect(output.querySelector('tbody [aria-label="Select row"]')?.getAttribute('aria-checked')).toBe('false');
+    });
+});
+
+it('applies a new page size while preserving the search and distinguishes no matches from empty data', async () => {
+    const user = userEvent.setup();
+    const rows = [{ name: 'Box' }, { name: 'Book' }, { name: 'Bag' }];
+    function Orders() {
+        const [size, setSize] = useState(1);
+        const [data, setData] = useState(rows);
+        return (
+            <>
+                <button onClick={() => setSize(2)}>Resize</button>
+                <button onClick={() => setData([])}>Clear orders</button>
+                <DataGrid data={data} columns={[{ key: 'name' }]} pageSize={size} searchable />
+            </>
+        );
+    }
+    await withMounted(<Orders />, async (output) => {
+        const [resize, clear] = output.querySelectorAll('button');
+        const search = output.querySelector<HTMLInputElement>('input[type="search"]');
+        if (!resize || !clear || !search) throw new Error('Missing grid controls');
+        await actAsync(() => user.type(search, 'Bo'));
+        expect(output.textContent).toContain('1 - 1 of 2');
+        await actAsync(() => user.click(resize));
+        expect(output.textContent).toContain('1 - 2 of 2');
+        expect(output.querySelector('tbody')?.textContent).toContain('Book');
+        await actAsync(() => user.type(search, 'z'));
+        const noMatches = output.querySelector('tbody [role="status"]')?.textContent;
+        expect(noMatches).toBeTruthy();
+        await actAsync(() => user.click(clear));
+        const empty = output.querySelector('tbody [role="status"]')?.textContent;
+        expect(empty).toBeTruthy();
+        expect(empty).not.toBe(noMatches);
+    });
+});
+
+it('replaces loading placeholders with the loaded records', async () => {
+    const user = userEvent.setup();
+    function Orders() {
+        const [loading, setLoading] = useState(true);
+        return (
+            <>
+                <button onClick={() => setLoading(false)}>Finish loading</button>
+                <DataGrid data={loading ? [] : [{ name: 'Box' }]} isLoading={loading} />
+            </>
+        );
+    }
+    await withMounted(<Orders />, async (output) => {
+        const finish = output.querySelector('button');
+        if (!finish) throw new Error('Missing loading control');
+        expect(output.querySelector('tbody [data-slot="skeleton"]')).not.toBeNull();
+        await actAsync(() => user.click(finish));
+        expect(output.querySelector('tbody [data-slot="skeleton"]')).toBeNull();
+        expect(output.querySelector('tbody')?.textContent).toContain('Box');
+    });
+});
+
 it('replaces the selected record in single mode without activating the row', async () => {
     // Arrange
     const user = userEvent.setup();

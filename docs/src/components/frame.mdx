@@ -18,6 +18,7 @@ import {
   Input
 } from '@xlonglink/core/ui';
 import { useTable } from '@xlonglink/core/hooks';
+import { ResponsivePreview } from '../../responsive-preview.jsx';
 
 export const files = [
   { name: 'purchase-order-871.pdf', type: 'PDF' },
@@ -46,7 +47,7 @@ export function Example() {
         <DataGridColumnHeader column={column} title="File" />
       )
     },
-    { accessorKey: 'type', header: 'Type' }
+    { accessorKey: 'type', header: 'Type', size: 96 }
   ];
   const table = useTable({
     data,
@@ -83,6 +84,7 @@ export function Example() {
         }
       >
         <Frame
+          title="Order files"
           action={
             <Input
               aria-label="Search files"
@@ -102,9 +104,9 @@ export function Example() {
   );
 }
 
-<Box role="region" aria-label="Frame preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
+<ResponsivePreview label="Frame preview">
   <Example />
-</Box>
+</ResponsivePreview>
 
 ## Example
 
@@ -151,7 +153,7 @@ export function Example() {
         <DataGridColumnHeader column={column} title="File" />
       )
     },
-    { accessorKey: 'type', header: 'Type' }
+    { accessorKey: 'type', header: 'Type', size: 96 }
   ];
   const table = useTable({
     data,
@@ -188,6 +190,7 @@ export function Example() {
         }
       >
         <Frame
+          title="Order files"
           action={
             <Input
               aria-label="Search files"

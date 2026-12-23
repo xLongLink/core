@@ -524,17 +524,11 @@ const CodeBlockLineRow = memo(function CodeBlockLineRow({
                         /* Square, centred in the line box: height matches the width and
                the translate makes up the difference to the 24px line. Open
                regions read darker than folded ones. */
-                        'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 sticky z-20 inline-flex size-(--code-block-fold-width) shrink-0 translate-y-[calc((var(--code-block-line-height)-var(--code-block-fold-width))/2)] cursor-pointer items-center justify-center rounded-[4px] align-top outline-none focus-visible:ring-2',
-                        /* Margins cancel: -(4px + width) then +4px, so the toggle paints
-               in the channel, sits 4px from the code, and the code still
-               starts where a row without a toggle does. An uncancelled
-               margin slid every foldable row and clipped characters. The
-               spacing() shorthand is written as a rem literal because
-               `mr-(--spacing(1))` is not valid Tailwind and generates no
-               rule at all - measured live as a 4px drift. */
-                        '-ml-[calc(var(--code-block-fold-width)+0.25rem)]',
-                        'mr-[0.25rem]',
-                        'left-[calc(var(--code-block-gutter-width)-var(--code-block-fold-width)-0.25rem)]',
+                        'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 sticky z-20 inline-flex size-(--code-block-fold-width) shrink-0 translate-y-[calc((var(--code-block-line-height)-var(--code-block-fold-width))/2)] cursor-pointer items-center justify-center rounded-xs align-top outline-none focus-visible:ring-2',
+                        // Cancel the toggle width and gap so foldable lines stay aligned.
+                        '-ml-[calc(var(--code-block-fold-width)+var(--spacing))]',
+                        'mr-1',
+                        'left-[calc(var(--code-block-gutter-width)-var(--code-block-fold-width)-var(--spacing))]',
                         folded && 'text-muted-foreground/60'
                     )}
                 >
@@ -619,7 +613,7 @@ const CodeBlockLineRow = memo(function CodeBlockLineRow({
                         /* An underline caret: a thin strip on the baseline, the shape a
                terminal uses, instead of a bold block that outweighs the text
                it follows. */
-                        className="ml-0.5 inline-block h-[0.12em] w-[0.55em] translate-y-[0.02em] animate-pulse rounded-[1px] bg-(--code-block-caret-color) motion-reduce:animate-none"
+                        className="ml-0.5 inline-block h-[0.12em] w-[0.55em] translate-y-[0.02em] animate-pulse rounded-full bg-(--code-block-caret-color) motion-reduce:animate-none"
                     />
                 ) : null}
             </span>
@@ -1522,7 +1516,7 @@ function CodeBlockSurface({
                 onScroll={handleScroll}
                 onKeyDown={handleKeyDown}
                 className={cn(
-                    'focus-visible:ring-ring/50 relative min-w-0 rounded-[inherit] outline-none focus-visible:ring-[3px]',
+                    'focus-visible:ring-ring/50 relative min-w-0 rounded-[inherit] outline-none focus-visible:ring-3',
                     /* Composed under an ancestor scroller the surface scrolls NOTHING
              itself: both axes belong to the ancestor, whose viewport picks up
              the pre's overflowing width, and the sticky number cell anchors
@@ -1654,7 +1648,7 @@ function CodeBlockLanguage({ className, children, ...props }: ComponentProps<'sp
             data-slot="code-block-language"
             data-unsupported={!resolvedLanguage || undefined}
             className={cn(
-                'border-border bg-muted/60 text-muted-foreground inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none uppercase',
+                'border-border bg-muted/60 text-muted-foreground inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 font-mono text-xs leading-none uppercase',
                 className
             )}
             {...props}

@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { actionGroupClasses } from '../lib/native-button.js';
 import type { PublicProps } from '../lib/props.js';
 import { cn } from '../utils.js';
 
@@ -26,15 +27,22 @@ export function Frame({
     return (
         <FrameRoot {...props} spacing={spacing} className="min-w-0" style={undefined}>
             {(hasHeading || action != null) && (
-                <FrameHeader className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
+                <FrameHeader>
                     {hasHeading && (
-                        <div className="min-w-0">
+                        <div className="min-w-0 grow basis-40 wrap-anywhere @max-sm/frame-header:basis-full">
                             {title != null && <FrameTitle>{title}</FrameTitle>}
                             {description != null && <FrameDescription>{description}</FrameDescription>}
                         </div>
                     )}
                     {action != null && (
-                        <div className={hasHeading ? 'min-w-0 justify-self-end' : 'col-span-2 min-w-0'}>{action}</div>
+                        <div
+                            className={cn(
+                                actionGroupClasses,
+                                'max-w-full items-center only:w-full @max-sm/frame-header:w-full'
+                            )}
+                        >
+                            {action}
+                        </div>
                     )}
                 </FrameHeader>
             )}
@@ -61,7 +69,7 @@ const frameVariants = cva(
     [
         'relative flex flex-col bg-muted/50 gap-(--frame-gap) px-(--frame-px) py-(--frame-py) rounded-(--frame-radius)',
         '[--frame-radius:--theme(--radius-xl)]',
-        '[--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-header-gap:0rem] [--frame-panel-footer-gap:--spacing(1)]',
+        '[--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-footer-gap:--spacing(1)]',
         '[--frame-panel-px-adjust:0px] [--frame-panel-py-adjust:0px] [--frame-panel-header-px-adjust:0px] [--frame-panel-header-py-adjust:0px] [--frame-panel-footer-px-adjust:0px] [--frame-panel-footer-py-adjust:0px]',
         '[--frame-panel-px:calc(var(--frame-panel-px-base)+var(--frame-panel-px-adjust))] [--frame-panel-py:calc(var(--frame-panel-py-base)+var(--frame-panel-py-adjust))] [--frame-panel-header-px:calc(var(--frame-panel-header-px-base)+var(--frame-panel-header-px-adjust))] [--frame-panel-header-py:calc(var(--frame-panel-header-py-base)+var(--frame-panel-header-py-adjust))] [--frame-panel-footer-px:calc(var(--frame-panel-footer-px-base)+var(--frame-panel-footer-px-adjust))] [--frame-panel-footer-py:calc(var(--frame-panel-footer-py-base)+var(--frame-panel-footer-py-adjust))]',
         '[--frame-panel-bg:var(--card)] [--frame-panel-border-color:var(--border)] [--frame-border-color:var(--border)]',
@@ -155,7 +163,7 @@ function FrameHeader({ className, ...props }: React.ComponentProps<'header'>) {
     return (
         <header
             className={cn(
-                'flex flex-col gap-(--frame-panel-header-gap) px-(--frame-panel-header-px) py-(--frame-panel-header-py)',
+                '@container/frame-header flex flex-wrap items-center gap-x-3 gap-y-2 px-(--frame-panel-header-px) py-(--frame-panel-header-py)',
                 className
             )}
             data-slot="frame-panel-header"

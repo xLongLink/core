@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 
+import { cn } from '../../utils.js';
 import { type ChartConfig, ChartContainer } from '../chart.js';
 import { controlProps } from '../props.js';
 import type { ChartOptions } from './types.js';
@@ -10,6 +11,7 @@ export function ChartFrame({
     label,
     empty,
     error,
+    polarLabels,
     children,
     ...props
 }: Omit<ChartOptions, 'legend' | 'tooltip'> & {
@@ -17,6 +19,7 @@ export function ChartFrame({
     label: string;
     empty?: boolean;
     error?: string;
+    polarLabels?: boolean;
     children: ComponentProps<typeof ChartContainer>['children'];
 }) {
     return (
@@ -25,7 +28,7 @@ export function ChartFrame({
             aria-label={label}
             {...controlProps(props)}
             data-slot="chart-root"
-            className="h-full min-w-0 w-full"
+            className={cn('h-full min-w-0 w-full', polarLabels && 'overflow-x-auto')}
         >
             {error || empty ? (
                 <div
@@ -35,7 +38,13 @@ export function ChartFrame({
                     {error ?? 'No data'}
                 </div>
             ) : (
-                <ChartContainer config={config} className="h-full min-w-0 w-full aspect-auto">
+                <ChartContainer
+                    config={config}
+                    className={cn(
+                        'h-full min-w-0 w-full aspect-auto',
+                        polarLabels && 'min-w-24 px-7 py-5 [&_.recharts-surface]:overflow-visible'
+                    )}
+                >
                     {children}
                 </ChartContainer>
             )}

@@ -16,6 +16,7 @@ import type {
 import { cn } from '../../utils.js';
 import { Button } from '../native-button.js';
 import { Checkbox } from '../native-checkbox.js';
+import { Skeleton } from '../skeleton.js';
 import { Spinner } from '../spinner.js';
 import {
     dataGridCellSelectionCellClasses,
@@ -1736,7 +1737,7 @@ function DataGridTableBodyRowSkeletonCell<TData extends object>({
                 edges.isFirst || edges.isLast ? props.tableClassNames?.edgeCell : ''
             )}
         >
-            {children}
+            {children ?? <Skeleton className="h-4 w-full" />}
         </td>
     );
 }
@@ -1811,10 +1812,10 @@ function DataGridTableBodyRow<TData extends object>({
                 // scrolled content), so they get the same tint pre-mixed over the
                 // background instead of inheriting the translucent row fill.
                 props.getRowStatus &&
-                    'data-[row-status=deleted]:bg-destructive/5 data-[row-status=deleted]:opacity-60 data-[row-status=dirty]:bg-amber-500/5 data-[row-status=new]:bg-green-500/5 data-[row-status=deleted]:[&_td]:line-through',
+                    'data-[row-status=deleted]:bg-destructive/5 data-[row-status=deleted]:opacity-60 data-[row-status=dirty]:bg-warning/5 data-[row-status=new]:bg-success/5 data-[row-status=deleted]:[&_td]:line-through',
                 props.getRowStatus &&
                     props.tableLayout?.columnsPinnable &&
-                    'data-[row-status=deleted]:[&>td[data-pinned]]:bg-[color-mix(in_oklab,var(--destructive)_5%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))] data-[row-status=dirty]:[&>td[data-pinned]]:bg-[color-mix(in_oklab,var(--color-amber-500)_5%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))] data-[row-status=new]:[&>td[data-pinned]]:bg-[color-mix(in_oklab,var(--color-green-500)_5%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))]',
+                    'data-[row-status=deleted]:[&>td[data-pinned]]:bg-[color-mix(in_srgb,var(--destructive)_5%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))] data-[row-status=dirty]:[&>td[data-pinned]]:bg-[color-mix(in_srgb,var(--warning)_5%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))] data-[row-status=new]:[&>td[data-pinned]]:bg-[color-mix(in_srgb,var(--success)_5%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))]',
                 rowStatus === 'new' && props.tableClassNames?.rowNew,
                 rowStatus === 'dirty' && props.tableClassNames?.rowDirty,
                 rowStatus === 'deleted' && props.tableClassNames?.rowDeleted,
@@ -2136,6 +2137,7 @@ function DataGridTableRenderedRow<TData extends object>({
 
 function DataGridTableEmpty() {
     const { i18n, table, props } = useDataGrid();
+    const noMatches = table.options.data.length > 0 && table.getRowCount() === 0;
     const stopObserverRef = useRef<(() => void) | null>(null);
     const visibleColumnCount =
         getDataGridTableOrderedVisibleColumns(table).length + (props.tableLayout?.columnsResizable ? 1 : 0);
@@ -2176,7 +2178,7 @@ function DataGridTableEmpty() {
                         role="status"
                         className="mx-auto box-content max-w-sm p-6 text-balance font-medium tracking-tight"
                     >
-                        {props.emptyMessage || i18n.labels.empty}
+                        {props.emptyMessage || (noMatches ? i18n.labels.filterNoResults : i18n.labels.empty)}
                     </div>
                 </div>
             </td>
@@ -2385,11 +2387,17 @@ function DataGridTableBodyRows<TData extends object>({ table }: { table: DataGri
         const centerVisibleColumns = table.getCenterVisibleLeafColumns();
         const rightVisibleColumns = table.getEndVisibleLeafColumns();
         const hasRightPinnedColumns = hasDataGridTableRightPinnedColumns(table);
+        const hasColumns = leftVisibleColumns.length + centerVisibleColumns.length + rightVisibleColumns.length > 0;
 
         return (
             <>
                 {Array.from({ length: pagination.pageSize }).map((_, rowIndex) => (
                     <DataGridTableBodyRowSkeleton key={rowIndex}>
+                        {!hasColumns && (
+                            <td className="px-3 py-2">
+                                <Skeleton className="h-4 w-full" />
+                            </td>
+                        )}
                         {[...leftVisibleColumns, ...centerVisibleColumns].map((column) => (
                             <DataGridTableBodyRowSkeletonCell column={column} key={column.id}>
                                 {column.columnDef.meta?.skeleton}

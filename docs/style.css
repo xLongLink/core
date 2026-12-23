@@ -1,5 +1,15 @@
 @import '@xlonglink/core/styles.css';
 
+.responsive-preview {
+    container-type: inline-size;
+}
+
+@container (width <= 320px) {
+    .responsive-preview > [data-slot='stack'] > [data-slot='button-group'] {
+        display: none;
+    }
+}
+
 .landing-glow,
 .landing-contours {
     position: absolute;

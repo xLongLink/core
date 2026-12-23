@@ -39,7 +39,7 @@ export function Example() {
   );
 }
 
-<Box role="region" aria-label="BarChart preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
+<Box role="region" aria-label="BarChart preview" align="center" justify="center">
   <Example />
 </Box>
 
@@ -88,7 +88,7 @@ export function Example() {
 | --- | --- | --- |
 | `xTickFormatter` | `(value: string \| number) => string` | - |
 | `yTickFormatter` | `(value: number) => string` | - |
-| `padding` | `number` | `12` with axes, `0` otherwise |
+| `padding` | `number` | With axes: `24` top and right, `12` bottom and left. Otherwise `0`. |
 | `data` | `readonly Row[]` | - |
 | `xKey` | `keyof Row` | - |
 | `axes` | `boolean` | `false` |

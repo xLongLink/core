@@ -62,9 +62,12 @@ export function Example() {
   );
 }
 
-<Box role="region" aria-label="Menu preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
+<Box role="region" aria-label="Menu preview" background="outline" overflow="auto">
   <Example />
 </Box>
+
+Menu places navigation above the active panel when its container is narrower than 48rem.
+At 48rem and wider, navigation sits beside the panel.
 
 ## Example
 

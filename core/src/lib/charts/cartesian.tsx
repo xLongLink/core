@@ -13,7 +13,7 @@ export function CartesianChart<Row extends object>({
     xKey,
     series,
     axes = false,
-    padding = axes ? 12 : 0,
+    padding,
     tooltip,
     legend,
     xTickFormatter,
@@ -26,6 +26,8 @@ export function CartesianChart<Row extends object>({
     children: (series: readonly PreparedSeries<Row>[]) => ReactNode;
 }) {
     const prepared = prepareSeries(data, xKey, series);
+    const edge = padding ?? (axes ? 24 : 0);
+    const inset = padding ?? (axes ? 12 : 0);
 
     return (
         <ChartFrame
@@ -38,7 +40,7 @@ export function CartesianChart<Row extends object>({
             <Chart
                 data={prepared.rows}
                 accessibilityLayer
-                margin={{ top: padding, right: padding, bottom: padding, left: padding }}
+                margin={{ top: edge, right: edge, bottom: inset, left: inset }}
             >
                 {axes && <recharts.CartesianGrid vertical={false} stroke="var(--border)" />}
                 <recharts.XAxis
@@ -46,7 +48,9 @@ export function CartesianChart<Row extends object>({
                     hide={!axes}
                     axisLine={false}
                     tickLine={false}
+                    height="auto"
                     tickMargin={8}
+                    minTickGap={24}
                     tick={{ fill: 'var(--muted-foreground)' }}
                     tickFormatter={xTickFormatter}
                 />
@@ -54,7 +58,7 @@ export function CartesianChart<Row extends object>({
                     hide={!axes}
                     axisLine={false}
                     tickLine={false}
-                    width={48}
+                    width="auto"
                     tick={{ fill: 'var(--muted-foreground)' }}
                     tickFormatter={yTickFormatter}
                 />
