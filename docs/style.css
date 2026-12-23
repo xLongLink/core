@@ -1,5 +1,41 @@
 @import '@xlonglink/core/styles.css';
 
+.foundation-samples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+    gap: calc(4 * var(--spacing));
+}
+
+.foundation-interface,
+.foundation-controls {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.75rem), 1fr));
+}
+
+.foundation-controls {
+    align-items: end;
+}
+
+.foundation-shadows {
+    background: var(--muted);
+    padding: calc(4 * var(--spacing));
+}
+
+.foundation-swatch {
+    height: calc(14 * var(--spacing));
+    background: var(--card);
+    border-width: 1px;
+}
+
+.foundation-radius .foundation-swatch {
+    border-color: var(--input);
+}
+
+.foundation-bar {
+    width: calc(4 * var(--spacing));
+    height: calc(8 * var(--spacing));
+    background: var(--primary);
+}
+
 .landing-glow,
 .landing-contours {
     position: absolute;

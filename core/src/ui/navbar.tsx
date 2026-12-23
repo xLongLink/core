@@ -93,7 +93,7 @@ function MobileMenu({ items }: { items: readonly NavbarItem[] }) {
             open={open}
             onOpenChange={setOpen}
             trigger={
-                <Button variant="ghost" size="icon" aria-label="Open navigation">
+                <Button variant="ghost" size="icon-md" aria-label="Open navigation">
                     <Menu aria-hidden size={20} />
                 </Button>
             }

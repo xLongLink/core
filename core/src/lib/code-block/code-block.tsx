@@ -1697,7 +1697,7 @@ function CodeBlockCopyButton({
     /* A header is chrome, so the button takes the smaller icon rung there and the
      full one when it floats over the code. Both are per-style ladders in the
      shadcn button, so this stays style-aware instead of pinning a pixel size. */
-    const resolvedSize = size ?? (resolvedPosition === 'inline' ? 'icon-sm' : 'icon');
+    const resolvedSize = size ?? (resolvedPosition === 'inline' ? 'icon-sm' : 'icon-md');
 
     function getText() {
         const fallback = codeDocument?.code || codeDocument?.lines.map((line) => line.text).join('\n');

@@ -53,7 +53,7 @@ export function CodeCopy({
         <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="icon-md"
             data-slot="code-block-copy"
             data-copied={copied || undefined}
             data-copy-failed={failed || undefined}

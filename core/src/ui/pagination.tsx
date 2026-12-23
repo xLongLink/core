@@ -52,7 +52,7 @@ export function Pagination(props: {
                     <Button
                         type="button"
                         variant="ghost"
-                        size="icon"
+                        size="icon-md"
                         aria-label="Go to previous page"
                         disabled={page <= 1}
                         focusableWhenDisabled
@@ -67,7 +67,7 @@ export function Pagination(props: {
                             <Button
                                 type="button"
                                 variant={item === page ? 'outline' : 'ghost'}
-                                size="icon"
+                                size="icon-md"
                                 aria-label={`Go to page ${item}`}
                                 aria-current={item === page ? 'page' : undefined}
                                 onClick={() => select(item)}
@@ -85,7 +85,7 @@ export function Pagination(props: {
                     <Button
                         type="button"
                         variant="ghost"
-                        size="icon"
+                        size="icon-md"
                         aria-label="Go to next page"
                         disabled={page >= totalPages}
                         focusableWhenDisabled

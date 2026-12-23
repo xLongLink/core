@@ -309,7 +309,7 @@ const EDITOR_FIELD_GROUP = 'w-full';
 /**
  * Confirm and cancel, an OUTLINE pair FUSED onto the field's trailing edge.
  * Returns a FRAGMENT: `ButtonGroup` fuses with selectors matching DIRECT
- * children only, so a wrapper div renders three separate boxes. `size="icon"`
+ * children only, so a wrapper div renders three separate boxes. `size="icon-md"`
  * because every style's icon button at that size is exactly its input's height.
  */
 function EditorCommitButtons({
@@ -319,10 +319,10 @@ function EditorCommitButtons({
 }: Pick<FilterEditorProps, 'labels'> & { onCancel: () => void; onCommit: () => void }) {
     return (
         <>
-            <Button type="button" variant="outline" size="icon" aria-label={labels.apply} onClick={onCommit}>
+            <Button type="button" variant="outline" size="icon-md" aria-label={labels.apply} onClick={onCommit}>
                 <CheckIcon aria-hidden="true" />
             </Button>
-            <Button type="button" variant="outline" size="icon" aria-label={labels.discard} onClick={onCancel}>
+            <Button type="button" variant="outline" size="icon-md" aria-label={labels.discard} onClick={onCancel}>
                 <XIcon aria-hidden="true" />
             </Button>
         </>

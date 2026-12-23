@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'bun:test';
 
 import userEvent from '@testing-library/user-event';
+import { Save } from 'lucide-react';
 import { useState } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 
@@ -151,7 +152,9 @@ it('Button preserves keyboard focus and blocks duplicate actions without submitt
     try {
         await withMounted(
             <form onSubmit={submit}>
-                <Button onClick={action}>Save</Button>
+                <Button size="icon-md" aria-label="Save" onClick={action}>
+                    <Save aria-hidden="true" />
+                </Button>
             </form>,
             async (output) => {
                 const control = output.querySelector('button');
@@ -162,6 +165,7 @@ it('Button preserves keyboard focus and blocks duplicate actions without submitt
                 await actAsync(() => user.keyboard('{Enter}'));
                 expect(action).toHaveBeenCalledOnce();
                 expect(control.getAttribute('aria-busy')).toBe('true');
+                expect(control.getAttribute('aria-label')).toBe('Save');
                 expect(document.activeElement).toBe(control);
                 await actAsync(() => user.keyboard('{Enter} '));
                 await actAsync(() => control.click());

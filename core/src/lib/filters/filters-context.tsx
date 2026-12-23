@@ -181,7 +181,7 @@ export interface FilterControlSizes {
      *  `items-stretch` `ButtonGroup` and no style gives its text segment a
      *  height, so the segments stretch to the kebab, the one child that has one.
      *  Sizing the kebab sizes the pill. */
-    icon: 'icon-sm' | 'icon';
+    icon: 'icon-sm' | 'icon-md';
 }
 
 /** ONE ladder, keyed off `size`, for every control the chrome renders, because
@@ -197,7 +197,7 @@ export interface FilterControlSizes {
  *  own label to clear. */
 const FILTER_CONTROL_SIZES: Record<FilterActionsContextValue['size'], FilterControlSizes> = {
     sm: { button: 'sm', icon: 'icon-sm' },
-    md: { button: 'md', icon: 'icon' }
+    md: { button: 'md', icon: 'icon-md' }
 };
 
 /** The pair for a bar's size, off anything with a `size`, so a

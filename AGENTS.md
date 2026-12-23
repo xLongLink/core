@@ -13,7 +13,7 @@ Applications describe what to display. Core decides how to display it.
 
 - DO use Lucide for standard interface icons.
 - DON'T add aliases for existing sizes or variants.
-- DO name medium sizes `md`, even when shadcn/ui calls them `default`.
+- DO use `md` for medium controls and `icon-md` for medium icon buttons.
 - DO explain during review why Core needs any differences from upstream.
 - DO preserve Base UI keyboard and focus behavior when composing controls.
 - DO follow shadcn/ui for other size names, component anatomy, variants and default behavior.

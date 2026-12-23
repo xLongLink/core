@@ -23,7 +23,7 @@ export function ThemeToggle() {
         <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="icon-md"
             aria-label={resolvedTheme ? `Switch to ${next} theme` : 'Switch theme'}
             disabled={!resolvedTheme}
             onClick={() => setTheme(next)}
