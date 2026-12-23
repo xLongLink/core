@@ -223,7 +223,10 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
                                                 PAGE_BUTTON_WIDTH_CLASS,
                                                 'px-1.5 text-sm',
                                                 'text-muted-foreground',
-                                                { 'bg-accent text-accent-foreground': pageIndex === item.index }
+                                                {
+                                                    'bg-row-selected font-semibold text-foreground':
+                                                        pageIndex === item.index
+                                                }
                                             )}
                                             onClick={() => {
                                                 if (pageIndex !== item.index) {

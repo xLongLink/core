@@ -906,7 +906,7 @@ function DataGridTableBase({ children }: { children: ReactNode }) {
            inside a Card that is the wrong token, so they follow --card. The
            Card value is a fallback of its own, not --data-grid-surface: set
            here on the table it would beat the consumer's ancestor value. */
-                'in-data-[slot=card]:[--data-grid-card-surface:var(--card)]',
+                'in-data-[slot=card]:[--data-grid-card-surface:var(--card)] in-data-[slot=frame-panel]:[--data-grid-card-surface:var(--card)]',
                 /* Pinned-edge separators are inset box-shadows, which are physical;
            this sign flips them under RTL so each stays on its inline seam. */
                 'rtl:[--data-grid-dir:-1]',
@@ -1679,7 +1679,7 @@ function DataGridTableBodyRowSkeleton({ children }: { children: ReactNode }) {
     return (
         <tr
             className={cn(
-                'hover:bg-muted/40 data-[state=selected]:bg-muted/50',
+                'hover:bg-row-hover data-[state=selected]:bg-row-selected',
                 props.onRowClick && 'cursor-pointer',
                 !props.tableLayout?.stripped &&
                     props.tableLayout?.rowBorder &&
@@ -1795,7 +1795,7 @@ function DataGridTableBodyRow<TData extends object>({
                 context.props.onRowClick?.(row.original);
             }}
             className={cn(
-                'hover:bg-muted/40 data-[state=selected]:bg-muted/50',
+                'hover:bg-row-hover data-[state=selected]:bg-row-selected',
                 /* With the pin affordance on, pinned cells hide scrolled content
            behind an OPAQUE background, which also hides the row's translucent
            hover and selected tints; they get the same tints premixed over the
@@ -1803,7 +1803,7 @@ function DataGridTableBodyRow<TData extends object>({
            an ordering lock leaves cells transparent, so the premix would paint
            a second, different hover colour: gate it on the same flag. */
                 props.tableLayout?.columnsPinnable &&
-                    'hover:[&>td[data-pinned]]:bg-[color-mix(in_oklab,var(--muted)_40%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))] data-[state=selected]:[&>td[data-pinned]]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))]',
+                    'hover:[&>td[data-pinned]]:bg-row-hover data-[state=selected]:[&>td[data-pinned]]:bg-row-selected',
                 props.onRowClick && 'cursor-pointer',
                 // Optional CRUD indications, active only when getRowStatus is
                 // wired; the warning-muted defaults yield to tableClassNames

@@ -15,6 +15,9 @@ const badgeVariants = cva(
                 primary: 'border-transparent bg-primary text-primary-foreground',
                 outline: 'border-border bg-transparent text-foreground',
                 secondary: 'border-transparent bg-secondary text-secondary-foreground',
+                warning: 'border-transparent bg-(--badge-warning) text-(--badge-warning-foreground)',
+                info: 'border-transparent bg-(--badge-info) text-(--badge-info-foreground)',
+                success: 'border-transparent bg-(--badge-success) text-(--badge-success-foreground)',
                 destructive: 'border-transparent bg-destructive/10 text-destructive dark:bg-destructive/20'
             },
             size: {

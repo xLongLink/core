@@ -135,11 +135,11 @@ function Surface({
                     collapsed && 'ps-0'
                 )}
             >
-                <div className="h-full rounded-xl bg-card" />
+                <div className="h-full rounded-xl bg-dashboard" />
             </div>
             <div className={cn('relative z-10 col-start-1 row-start-1 flex min-w-0 flex-col p-2', collapsed && 'ps-0')}>
                 {toolbar && (
-                    <div className="sticky top-2 z-20 flex min-h-14 shrink-0 items-center gap-2 rounded-t-xl bg-card px-4 text-muted-foreground">
+                    <div className="sticky top-2 z-20 flex min-h-14 shrink-0 items-center gap-2 rounded-t-xl bg-dashboard px-4 text-muted-foreground">
                         {trigger}
                         {trigger && breadcrumb != null && (
                             <div className="flex h-5">

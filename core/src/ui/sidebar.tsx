@@ -385,7 +385,10 @@ function SidebarMenuButton({
     tooltip?: string | PublicProps<React.ComponentProps<typeof TooltipContent>>;
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
     const { isMobile, state } = useSidebar();
-    const className = cn(sidebarMenuButtonVariants({ variant, size }));
+    const className = cn(
+        sidebarMenuButtonVariants({ variant, size }),
+        'text-muted-foreground data-active:bg-sidebar-active data-active:hover:bg-sidebar-active data-active:[&>svg]:text-sidebar-primary'
+    );
     const comp = useRender({
         defaultTagName: 'button',
         props: mergeProps<'button'>({ className }, props),

@@ -5,7 +5,10 @@ import { cn } from '../utils.js';
 
 function Table({ wrap = false, ...props }: PublicProps<ComponentProps<'table'>> & { wrap?: boolean }) {
     return (
-        <div data-slot="table-container" className="relative w-full overflow-x-auto">
+        <div
+            data-slot="table-container"
+            className="relative w-full overflow-x-auto rounded-lg bg-card text-card-foreground"
+        >
             <table
                 data-slot="table"
                 data-wrap={wrap || undefined}
@@ -17,7 +20,7 @@ function Table({ wrap = false, ...props }: PublicProps<ComponentProps<'table'>> 
 }
 
 function TableHeader(props: PublicProps<ComponentProps<'thead'>>) {
-    return <thead data-slot="table-header" className="[&_tr]:border-b" {...controlProps(props)} />;
+    return <thead data-slot="table-header" className="bg-muted [&_tr]:border-b" {...controlProps(props)} />;
 }
 
 function TableBody(props: PublicProps<ComponentProps<'tbody'>>) {
@@ -28,7 +31,7 @@ function TableFooter(props: PublicProps<ComponentProps<'tfoot'>>) {
     return (
         <tfoot
             data-slot="table-footer"
-            className="border-t bg-muted/50 font-medium [&>tr]:last:border-b-0"
+            className="border-t bg-muted font-medium [&>tr]:last:border-b-0"
             {...controlProps(props)}
         />
     );
@@ -38,7 +41,7 @@ function TableRow(props: PublicProps<ComponentProps<'tr'>>) {
     return (
         <tr
             data-slot="table-row"
-            className="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"
+            className="border-b motion-safe:transition-colors in-[tbody]:hover:bg-row-hover has-aria-expanded:bg-row-selected data-[state=selected]:bg-row-selected"
             {...controlProps(props)}
         />
     );
@@ -52,7 +55,7 @@ function TableHead({
         <th
             data-slot="table-head"
             className={cn(
-                'h-10 px-2 align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0',
+                'h-10 px-3 align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0',
                 align === 'end' ? 'text-end' : align === 'center' ? 'text-center' : 'text-start'
             )}
             {...controlProps(props)}
@@ -68,7 +71,7 @@ function TableCell({
         <td
             data-slot="table-cell"
             className={cn(
-                'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0',
+                'px-3 py-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0',
                 align === 'end' ? 'text-end' : align === 'center' ? 'text-center' : 'text-start'
             )}
             {...controlProps(props)}

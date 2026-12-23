@@ -39,6 +39,49 @@ For [sketches](docs/src/drawing/index.mdx) and [React illustrations](docs/src/dr
 
 <br />
 
+## Theme
+
+[Theme tokens](core/src/brand/styles.css) follow the system color scheme by default.
+Set `data-theme="light"` or `data-theme="dark"` on a container to override it.
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--background` | `#F8F8F8` | `#000000` | Page and sidebar |
+| `--dashboard` | `#FFFFFF` | `#202020` | Dashboard canvas and toolbar |
+| `--card` | `#FFFFFF` | `#252525` | Cards, tables and popovers |
+| `--foreground` | `#171717` | `#EFEFEF` | Main text |
+| `--muted` | `#F5F5F5` | `#2B2B2B` | Table headers and secondary surfaces |
+| `--muted-foreground` | `#606060` | `#B4B4B4` | Secondary text and focus borders |
+| `--border` | `#E5E5E5` | `#3C3C3C` | Dividers |
+| `--input` | `#858585` | `#808080` | Control borders |
+| `--checkbox-border` | `#767676` | `#999999` | Unchecked boxes |
+| `--input-fill` | `#DDDDDD` | `#333333` | Control fill before opacity |
+| `--row-hover` | `#EEEEEE` | `#333333` | Hovered rows |
+| `--row-selected` | `#FFF2DC` | `#40321E` | Selected rows and current grid page |
+| `--sidebar-accent` | `#EEEEEE` | `#151515` | Sidebar hover |
+| `--sidebar-active` | `#E2E2E2` | `#242424` | Current sidebar item |
+| `--primary` | `#A65D00` | `#FFB020` | Primary actions, active icons and tab underline |
+| `--primary-foreground` | `#FFFFFF` | `#0A0A0A` | Primary action text |
+| `--destructive` | `#58413E` | `#DCC0BC` | Destructive actions |
+| `--success` | `#374C36` | `#B4CDB2` | Success |
+| `--warning` | `#524622` | `#D7C59C` | Warning |
+| `--info` | `#0064E0` | `#0064E0` | Information accent |
+| `--badge-warning` | `#FFF2D5` | `#382C16` | Warning badge |
+| `--badge-warning-foreground` | `#764500` | `#F5C76B` | Warning badge text |
+| `--badge-info` | `#E0F4F7` | `#1C3035` | Information badge |
+| `--badge-info-foreground` | `#155363` | `#80D4DF` | Information badge text |
+| `--badge-success` | `#E2F6E9` | `#193225` | Success badge |
+| `--badge-success-foreground` | `#195534` | `#86D9A6` | Success badge text |
+| `--chart-1` | `#A65D00` | `#FFB020` | First series (primary) |
+| `--chart-2` | `#0F766E` | `#5CC8B0` | Second series |
+| `--chart-3` | `#7C3AED` | `#A78BFA` | Third series |
+| `--chart-4` | `#2563EB` | `#60A5FA` | Fourth series |
+| `--chart-5` | `#BE185D` | `#F472B6` | Fifth series |
+
+When changing tokens, update this table and check the [orders dashboard](docs/src/layouts/orders.jsx)
+in both themes. Aim for at least **4.5:1** contrast for normal text and **3:1**
+for essential control boundaries and focus indicators. Check the rendered colors after opacity.
+
 ## Create a documentation site
 
 ```sh

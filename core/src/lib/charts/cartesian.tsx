@@ -40,13 +40,14 @@ export function CartesianChart<Row extends object>({
                 accessibilityLayer
                 margin={{ top: padding, right: padding, bottom: padding, left: padding }}
             >
-                {axes && <recharts.CartesianGrid vertical={false} />}
+                {axes && <recharts.CartesianGrid vertical={false} stroke="var(--border)" />}
                 <recharts.XAxis
                     dataKey="category"
                     hide={!axes}
                     axisLine={false}
                     tickLine={false}
                     tickMargin={8}
+                    tick={{ fill: 'var(--muted-foreground)' }}
                     tickFormatter={xTickFormatter}
                 />
                 <recharts.YAxis
@@ -54,6 +55,7 @@ export function CartesianChart<Row extends object>({
                     axisLine={false}
                     tickLine={false}
                     width={48}
+                    tick={{ fill: 'var(--muted-foreground)' }}
                     tickFormatter={yTickFormatter}
                 />
                 {children(prepared.series)}

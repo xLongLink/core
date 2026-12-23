@@ -61,6 +61,7 @@ function App() {
 
     const page = pages.find(({ url }) => url === pathname);
     const content = page && <page.Content components={docsComponents} />;
+    if (page?.standalone) return <Suspense fallback={<output>Loading…</output>}>{content}</Suspense>;
     return (
         <Documentation
             {...layout}

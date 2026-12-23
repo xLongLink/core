@@ -10,8 +10,8 @@ import { cn } from '../utils.js';
 // A blank Lucide glyph retains the requested dimensions while an icon loads.
 const emptyIcon = createLucideIcon({ size: 24, node: [] });
 
-const iconSizes = { sm: 'size-4', md: 'size-5', lg: 'size-6' };
-const tileSizes = { sm: 'sm', md: 'default', lg: 'lg' } as const;
+const iconSizes = { sm: 'size-4', md: 'size-5', lg: 'size-6', xl: 'size-7' };
+const tileSizes = { sm: 'sm', md: 'default', lg: 'lg', xl: 'xl' } as const;
 const iconColors = {
     default: 'text-foreground',
     muted: 'text-muted-foreground',
@@ -44,7 +44,7 @@ export function Icon({
     ...props
 }: Omit<PublicProps<ComponentProps<'svg'>>, 'size'> & {
     icon: IconName;
-    size?: 'sm' | 'md' | 'lg';
+    size?: keyof typeof iconSizes;
     tile?: NonNullable<ComponentProps<typeof IconTile>['variant']>;
     tone?: keyof typeof iconColors;
 }) {

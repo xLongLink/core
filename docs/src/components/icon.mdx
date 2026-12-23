@@ -38,7 +38,7 @@ export function Example() {
               justify="center"
               gap={4}
             >
-              {['sm', 'md', 'lg'].map((size) => (
+              {['sm', 'md', 'lg', 'xl'].map((size) => (
                 <Icon key={size} icon={icon} size={size} />
               ))}
             </Stack>
@@ -131,7 +131,7 @@ export function Example() {
               justify="center"
               gap={4}
             >
-              {['sm', 'md', 'lg'].map((size) => (
+              {['sm', 'md', 'lg', 'xl'].map((size) => (
                 <Icon key={size} icon={icon} size={size} />
               ))}
             </Stack>
@@ -189,6 +189,6 @@ export function Example() {
 | Prop | Type | Default |
 | --- | --- | --- |
 | `icon` | `IconName` | - |
-| `size` | `"sm" \| "lg" \| "md"` | `"md"` |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` |
 | `tile` | `"outline" \| "elevated" \| "soft" \| "solid" \| "frame"` | - |
 | `tone` | `"default" \| "muted" \| "primary" \| "secondary" \| "outline" \| "warning" \| "success" \| "destructive"` | - |

@@ -163,9 +163,9 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
     const sortIcon =
         canSort &&
         (isSorted === 'desc' ? (
-            <ArrowDownIcon className="size-3.25" aria-hidden="true" />
+            <ArrowDownIcon className="size-3.25 text-primary" aria-hidden="true" />
         ) : isSorted === 'asc' ? (
-            <ArrowUpIcon className="size-3.25" aria-hidden="true" />
+            <ArrowUpIcon className="size-3.25 text-primary" aria-hidden="true" />
         ) : (
             <ChevronsUpDownIcon className="mt-px size-3.25" aria-hidden="true" />
         ));

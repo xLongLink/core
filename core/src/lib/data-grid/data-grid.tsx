@@ -1110,7 +1110,7 @@ function DataGrid<TFeatures extends TableFeatures, TData extends object>({
             rowRounded: false,
             stripped: false,
             headerSticky: false,
-            headerBackground: false,
+            headerBackground: true,
             footerBackground: false,
             headerBorder: true,
             width: 'fixed',

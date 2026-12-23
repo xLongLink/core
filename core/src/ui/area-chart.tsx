@@ -19,7 +19,7 @@ export function AreaChart<Row extends object>({
                         <defs>
                             {series.map((item, index) => (
                                 <linearGradient key={item.key} id={`area-${id}-${index}`} x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor={item.color} stopOpacity={0.15} />
+                                    <stop offset="0%" stopColor={item.color} stopOpacity={0.12} />
                                     <stop offset="100%" stopColor={item.color} stopOpacity={0} />
                                 </linearGradient>
                             ))}
@@ -33,7 +33,7 @@ export function AreaChart<Row extends object>({
                             type={curve}
                             stroke={item.color}
                             fill={fill === 'gradient' ? `url(#area-${id}-${index})` : item.color}
-                            fillOpacity={fill === 'gradient' ? 1 : 0.15}
+                            fillOpacity={fill === 'gradient' ? 1 : 0.1}
                             activeDot={props.tooltip ?? false}
                             connectNulls={false}
                             isAnimationActive={false}

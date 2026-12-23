@@ -67,7 +67,7 @@ function GridBody({ pageSize }: { pageSize?: number }) {
     const sizes = [5, 10, 25, 50, 100];
     if (pageSize && !sizes.includes(pageSize)) sizes.push(pageSize);
     return (
-        <Frame padding="none" footer={<DataGridPagination sizes={sizes.sort((a, b) => a - b)} />}>
+        <Frame variant="ghost" padding="none" footer={<DataGridPagination sizes={sizes.sort((a, b) => a - b)} />}>
             <DataGridScrollArea orientation="horizontal">
                 <gridTable.DataGridTable />
             </DataGridScrollArea>
