@@ -11,7 +11,6 @@ import { cn } from '../utils.js';
 const emptyIcon = createLucideIcon({ size: 24, node: [] });
 
 const iconSizes = { sm: 'size-4', md: 'size-5', lg: 'size-6', xl: 'size-7' };
-const tileSizes = { sm: 'sm', md: 'default', lg: 'lg', xl: 'xl' } as const;
 const iconColors = {
     default: 'text-foreground',
     muted: 'text-muted-foreground',
@@ -85,7 +84,7 @@ export function Icon({
     return tile ? (
         <IconTile
             variant={tile}
-            size={tileSizes[size]}
+            size={size}
             className={tone ? (tile === 'solid' ? solidColors[tone] : iconColors[tone]) : undefined}
         >
             {glyph}

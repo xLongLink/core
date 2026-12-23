@@ -10,6 +10,31 @@ import { Button } from '../src/ui/button';
 import { Link } from '../src/ui/link';
 import { actAsync, withMounted } from './render';
 
+it('uses medium sizing for buttons while inline links stay unsized unless requested', async () => {
+    await withMounted(
+        <>
+            <Button>Save</Button>
+            <Button size="md">Save</Button>
+            <Button size={null}>Save</Button>
+            <Link href="/orders">Orders</Link>
+            <Link href="/orders" size={null}>
+                Orders
+            </Link>
+            <Link href="/orders" size="md">
+                Orders
+            </Link>
+        </>,
+        (root) => {
+            const [button, medium, unsized] = root.querySelectorAll('button');
+            expect(button.className).toBe(medium.className);
+            expect(button.className).not.toBe(unsized.className);
+            const [link, inline, sized] = root.querySelectorAll('a');
+            expect(link.className).toBe(inline.className);
+            expect(link.className).not.toBe(sized.className);
+        }
+    );
+});
+
 it('turns a breadcrumb ancestor into the current page after navigation', async () => {
     function Trail() {
         const items = [

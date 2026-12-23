@@ -62,8 +62,7 @@ const iconTileVariants = cva(
             size: {
                 xs: '[--icon-tile-size:--spacing(6)] [--icon-tile-icon-size:--spacing(3.5)] [--icon-tile-inset:--spacing(0.5)]',
                 sm: '[--icon-tile-size:--spacing(8)] [--icon-tile-icon-size:--spacing(4)] [--icon-tile-inset:--spacing(0.5)]',
-                default:
-                    '[--icon-tile-size:--spacing(10)] [--icon-tile-icon-size:--spacing(4.5)] [--icon-tile-inset:--spacing(0.75)]',
+                md: '[--icon-tile-size:--spacing(10)] [--icon-tile-icon-size:--spacing(4.5)] [--icon-tile-inset:--spacing(0.75)]',
                 lg: '[--icon-tile-size:--spacing(12)] [--icon-tile-icon-size:--spacing(5.5)] [--icon-tile-inset:--spacing(0.75)]',
                 xl: '[--icon-tile-size:--spacing(14)] [--icon-tile-icon-size:--spacing(7)] [--icon-tile-inset:--spacing(1)]'
             },
@@ -75,7 +74,7 @@ const iconTileVariants = cva(
                 full: '[--icon-tile-radius:calc(infinity*1px)]'
             }
         },
-        defaultVariants: { variant: 'outline', size: 'default', radius: 'default' }
+        defaultVariants: { variant: 'outline', size: 'md', radius: 'default' }
     }
 );
 
@@ -88,7 +87,7 @@ interface IconTileProps extends useRender.ComponentProps<'span'> {
 function IconTile({
     className,
     variant = 'outline',
-    size = 'default',
+    size = 'md',
     radius = 'default',
     render,
     ...props

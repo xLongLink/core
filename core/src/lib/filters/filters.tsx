@@ -95,9 +95,9 @@ const filtersBarVariants = cva('flex flex-wrap items-center', {
         // call sites, which is what keeps the two ladders in step: a cva default
         // only applies to a value nobody passed, so a raw `"lg"` reaching here
         // would leave the bar with no gap at all.
-        size: { sm: 'gap-1.5', default: 'gap-2' }
+        size: { sm: 'gap-1.5', md: 'gap-2' }
     },
-    defaultVariants: { size: 'default' }
+    defaultVariants: { size: 'md' }
 });
 
 /* -------------------------------------------------------------------------- */
@@ -177,7 +177,7 @@ export interface FiltersProps<V = unknown, O = unknown> {
      * 7/8, vega 8/9). Chips need no `ButtonGroup` variant: `items-stretch` gives
      * the pill the height of its one definite-height child, the kebab.
      */
-    size?: 'sm' | 'default';
+    size?: FilterActionsContextValue['size'];
     disabled?: boolean;
     readOnly?: boolean;
 
@@ -247,7 +247,7 @@ export function Filters<V = unknown, O = unknown>({
     advancedMode = 'popover',
     advancedAlign = 'start',
     reorderable = false,
-    size = 'default',
+    size = 'md',
     disabled = false,
     readOnly = false,
     onBeforeQueryChange,

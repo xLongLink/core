@@ -27,7 +27,7 @@ export function Link(props: LinkProps) {
     const {
         variant = 'link',
         tone,
-        size = variant === 'link' ? null : 'default',
+        size = variant === 'link' ? null : undefined,
         ref,
         fullWidth,
         isExternalLink = false,

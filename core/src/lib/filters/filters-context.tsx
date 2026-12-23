@@ -48,7 +48,7 @@ export interface FilterActionsContextValue<V = unknown, O = unknown> {
     labels: FilterLabels;
     operatorCatalog: Record<FilterValueType, FilterOperator[]>;
     editors: FilterEditorRegistry;
-    size: 'sm' | 'default';
+    size: 'sm' | 'md';
     /** The bar is off: nothing operable, and the controls leave the tab order. */
     disabled: boolean;
     /** Readable and navigable, but not changeable. See `isFilterLocked`. */
@@ -176,7 +176,7 @@ export function filterReadOnlyProps(state: { disabled: boolean; readOnly: boolea
  *  pairing them keeps a row's kebab as tall as the cell beside it. */
 export interface FilterControlSizes {
     /** Labelled buttons: the row cells, both triggers, the panel footer. */
-    button: 'sm' | 'default';
+    button: FilterActionsContextValue['size'];
     /** Icon-only buttons, and also the CHIP's height: a chip is an
      *  `items-stretch` `ButtonGroup` and no style gives its text segment a
      *  height, so the segments stretch to the kebab, the one child that has one.
@@ -195,17 +195,17 @@ export interface FilterControlSizes {
  *  the style's own default control height (want taller, pick a taller STYLE),
  *  and `icon-xs` is a 20-24px square in most styles, too small for a chip's
  *  own label to clear. */
-const FILTER_CONTROL_SIZES: Record<'sm' | 'default', FilterControlSizes> = {
+const FILTER_CONTROL_SIZES: Record<FilterActionsContextValue['size'], FilterControlSizes> = {
     sm: { button: 'sm', icon: 'icon-sm' },
-    default: { button: 'default', icon: 'icon' }
+    md: { button: 'md', icon: 'icon' }
 };
 
 /** The pair for a bar's size, off anything with a `size`, so a
  *  consumer-composed chrome uses the same ladder as the shipped one. The
  *  fallback is for JavaScript callers: a `"lg"` TypeScript would have rejected
  *  must still draw buttons rather than throw on `.button`. */
-export function filterControlSizes(state: { size: 'sm' | 'default' }): FilterControlSizes {
-    return FILTER_CONTROL_SIZES[state.size] ?? FILTER_CONTROL_SIZES.default;
+export function filterControlSizes(state: Pick<FilterActionsContextValue, 'size'>): FilterControlSizes {
+    return FILTER_CONTROL_SIZES[state.size] ?? FILTER_CONTROL_SIZES.md;
 }
 
 const FilterActionsContext = React.createContext<FilterActionsContextValue | null>(null);

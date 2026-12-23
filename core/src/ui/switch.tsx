@@ -8,7 +8,7 @@ import { cn } from '../utils.js';
 
 /** Presents a labeled boolean control without duplicating checked state. */
 type Props = fields.BooleanProps<ComponentProps<typeof SwitchRoot>> & { size?: 'sm' | 'md' };
-function SwitchControl({ size = 'md', value, onChange, ...props }: Props & FieldOptions) {
+function SwitchControl({ size, value, onChange, ...props }: Props & FieldOptions) {
     const { field, control } = fields.splitFieldProps(props);
     return (
         <FieldFrame field={field} disabled={props.disabled} form={props.form} horizontal>
@@ -18,7 +18,7 @@ function SwitchControl({ size = 'md', value, onChange, ...props }: Props & Field
                     {...attributes}
                     checked={value}
                     onCheckedChange={(checked) => onChange?.(checked)}
-                    size={size === 'md' ? 'default' : size}
+                    size={size}
                     className={undefined}
                     style={undefined}
                     render={undefined}
@@ -30,17 +30,13 @@ function SwitchControl({ size = 'md', value, onChange, ...props }: Props & Field
 
 export const Switch = bindField<Props>(SwitchControl, () => false);
 
-function SwitchRoot({
-    className,
-    size = 'default',
-    ...props
-}: SwitchPrimitive.Root.Props & { size?: 'sm' | 'default' }) {
+function SwitchRoot({ className, size = 'md', ...props }: SwitchPrimitive.Root.Props & { size?: 'sm' | 'md' }) {
     return (
         <SwitchPrimitive.Root
             data-slot="switch"
             data-size={size}
             className={cn(
-                'peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-colors motion-reduce:transition-none outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50',
+                'peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-colors motion-reduce:transition-none outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=md]:h-[18.4px] data-[size=md]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50',
                 'not-disabled:not-data-disabled:not-aria-disabled:cursor-pointer',
                 className
             )}
@@ -48,7 +44,7 @@ function SwitchRoot({
         >
             <SwitchPrimitive.Thumb
                 data-slot="switch-thumb"
-                className="pointer-events-none block rounded-full bg-background ring-0 transition-transform motion-reduce:transition-none group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 ltr:data-checked:translate-x-[calc(100%-2px)] rtl:data-checked:-translate-x-[calc(100%-2px)] data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
+                className="pointer-events-none block rounded-full bg-background ring-0 transition-transform motion-reduce:transition-none group-data-[size=md]/switch:size-4 group-data-[size=sm]/switch:size-3 ltr:data-checked:translate-x-[calc(100%-2px)] rtl:data-checked:-translate-x-[calc(100%-2px)] data-checked:bg-primary-foreground data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
             />
         </SwitchPrimitive.Root>
     );

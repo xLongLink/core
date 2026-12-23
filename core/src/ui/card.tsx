@@ -237,11 +237,7 @@ export function Card({
     );
 }
 
-function CardRoot({
-    className,
-    size = 'default',
-    ...props
-}: React.ComponentProps<'div'> & { size?: 'default' | 'sm' }) {
+function CardRoot({ className, size = 'md', ...props }: React.ComponentProps<'div'> & { size?: 'sm' | 'md' }) {
     return (
         <div
             data-slot="card"

@@ -43,7 +43,7 @@ export function Example() {
       >
         <Button size="xs">Extra small</Button>
         <Button size="sm">Small</Button>
-        <Button>Default</Button>
+        <Button size="md">Medium</Button>
         <Button size="lg">Large</Button>
       </Stack>
       <Stack
@@ -90,7 +90,7 @@ export function Example() {
         <Button size="icon-sm" aria-label="Add (small)">
           <Icon icon="plus" size="sm" />
         </Button>
-        <Button size="icon" aria-label="Add (default)">
+        <Button size="icon" aria-label="Add (medium)">
           <Icon icon="plus" size="md" />
         </Button>
         <Button size="icon-lg" aria-label="Add (large)">
@@ -177,7 +177,7 @@ export function Example() {
       >
         <Button size="xs">Extra small</Button>
         <Button size="sm">Small</Button>
-        <Button>Default</Button>
+        <Button size="md">Medium</Button>
         <Button size="lg">Large</Button>
       </Stack>
       <Stack
@@ -224,7 +224,7 @@ export function Example() {
         <Button size="icon-sm" aria-label="Add (small)">
           <Icon icon="plus" size="sm" />
         </Button>
-        <Button size="icon" aria-label="Add (default)">
+        <Button size="icon" aria-label="Add (medium)">
           <Icon icon="plus" size="md" />
         </Button>
         <Button size="icon-lg" aria-label="Add (large)">
@@ -266,7 +266,7 @@ export function Example() {
 | `nativeButton` | `boolean` | `true` |
 | `children` | `ReactNode` | - |
 | `variant` | `"primary" \| "accent" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "link"` | `"primary"` |
-| `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg" \| null` | `null` for links, `"default"` otherwise |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "icon-xs" \| "icon-sm" \| "icon" \| "icon-lg" \| null` | `null` for `variant="link"`, `"md"` otherwise |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` |
 | `name` | `string` | - |
 | `value` | `string \| number \| readonly string[]` | - |

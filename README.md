@@ -82,6 +82,28 @@ When changing tokens, update this table and check the [orders dashboard](docs/sr
 in both themes. Aim for at least **4.5:1** contrast for normal text and **3:1**
 for essential control boundaries and focus indicators. Check the rendered colors after opacity.
 
+## Spacing
+
+Use `gap` between siblings and `padding` inside a container. The parent owns the gap.
+`Stack` and `Grid` default to `gap={3}`. Their spacing props and `Box` padding use
+[multiples of `--spacing`](core/src/lib/spacing.ts), which defaults to `0.25rem`.
+
+| Units | At a 16px root | Starting point in Core |
+| --- | --- | --- |
+| `0`–`1` | 0–4px | Label and value, title and subtitle |
+| `2` | 8px | Related actions or badges |
+| `3` | 12px | Repeated rows or an icon beside a label |
+| `4` | 16px | Card content, page gutters or adjacent cards |
+| `6` | 24px | Distinct sections or the gap before a side panel |
+
+For example, the [company detail view](docs/src/layouts/orders.jsx) uses `gap={1}` between
+the name and subtitle, `gap={4}` between the icon and text, and `gap={6}` between sections.
+These are starting points. Check the grouping with wrapped text and a narrow container.
+
+`Stack` with `container` already supplies responsive padding. Use `paddingInline` or
+`paddingBlock` to adjust one axis. `Box` dimensions use CSS sizes: `width={16}` sets
+16px, while `padding={4}` uses four spacing units.
+
 ## Create a documentation site
 
 ```sh

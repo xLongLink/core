@@ -281,10 +281,8 @@ function EditorFooter({
     labels,
     host
 }: Pick<FilterEditorProps, 'labels' | 'host'> & { onCancel: () => void; onCommit: () => void }) {
-    // The ONE ladder, not a hardcoded rung: `size="sm"` here measured 4px short
-    // of the bar's own controls at `size="default"` in all eight styles.
     const actions = useContext(FilterActionsContext);
-    const sizes = filterControlSizes({ size: actions?.size ?? 'default' });
+    const sizes = filterControlSizes({ size: actions?.size ?? 'md' });
 
     // The create host advances on commit and has Back; amend must offer discard.
     if (host === 'create') return null;
