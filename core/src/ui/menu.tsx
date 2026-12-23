@@ -94,30 +94,32 @@ export function Menu({
     }
 
     return (
-        <div
-            className="grid min-w-0 grid-cols-[260px_minmax(0,1fr)] items-start gap-3 max-[768px]:grid-cols-[minmax(0,1fr)]"
-            style={{ gap: spacing(gap) }}
-        >
-            <nav className="flex min-w-0 flex-col gap-0.5 pe-4 pb-2 font-sans max-[768px]:pe-0" aria-label={label}>
-                {items.map((item) =>
-                    item.type === 'group' ? (
-                        <div
-                            role="group"
-                            aria-label={item.label}
-                            className="flex min-w-0 flex-col gap-0.5 pb-1"
-                            key={`group:${item.label}`}
-                        >
-                            <div className="truncate pb-1 pe-2 text-xs font-medium text-muted-foreground">
-                                {item.label}
+        <div className="@container w-full min-w-0">
+            <div
+                className="grid min-w-0 grid-cols-1 items-start gap-3 @3xl:grid-cols-[260px_minmax(0,1fr)]"
+                style={{ gap: spacing(gap) }}
+            >
+                <nav className="flex min-w-0 flex-col gap-0.5 pb-2 font-sans @3xl:pe-4" aria-label={label}>
+                    {items.map((item) =>
+                        item.type === 'group' ? (
+                            <div
+                                role="group"
+                                aria-label={item.label}
+                                className="flex min-w-0 flex-col gap-0.5 pb-1"
+                                key={`group:${item.label}`}
+                            >
+                                <div className="truncate pb-1 pe-2 text-xs font-medium text-muted-foreground">
+                                    {item.label}
+                                </div>
+                                {item.items.map(renderEntry)}
                             </div>
-                            {item.items.map(renderEntry)}
-                        </div>
-                    ) : (
-                        renderEntry(item)
-                    )
-                )}
-            </nav>
-            <div className="flex min-w-0 flex-col">{active?.content}</div>
+                        ) : (
+                            renderEntry(item)
+                        )
+                    )}
+                </nav>
+                <div className="flex min-w-0 flex-col">{active?.content}</div>
+            </div>
         </div>
     );
 }

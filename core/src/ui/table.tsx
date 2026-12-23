@@ -12,7 +12,7 @@ function Table({ wrap = false, ...props }: PublicProps<ComponentProps<'table'>> 
             <table
                 data-slot="table"
                 data-wrap={wrap || undefined}
-                className="w-full caption-bottom text-sm data-wrap:[&_td]:whitespace-normal"
+                className="w-full caption-bottom text-sm wrap-normal data-wrap:[&_td]:whitespace-normal"
                 {...controlProps(props)}
             />
         </div>

@@ -89,7 +89,7 @@ import type {
 /*                                  Variants                                  */
 /* -------------------------------------------------------------------------- */
 
-const filtersBarVariants = cva('flex flex-wrap items-center', {
+const filtersBarVariants = cva('flex min-w-0 max-w-full flex-wrap items-center', {
     variants: {
         // The rungs `FILTER_CONTROL_SIZES` holds, fed the RESOLVED rung at both
         // call sites, which is what keeps the two ladders in step: a cva default

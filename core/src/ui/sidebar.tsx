@@ -22,7 +22,7 @@ const SIDEBAR_WIDTH_ICON = '3rem';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 
 function SidebarProvider({ children, ...props }: PublicProps<React.ComponentProps<'div'>>) {
-    const isMobile = useMediaQuery('(width < 768px)');
+    const isMobile = useMediaQuery('(width < 48rem)');
     const [openMobile, setOpenMobile] = useState(false);
 
     const [open, setOpen] = useState(true);

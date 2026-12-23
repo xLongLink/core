@@ -47,6 +47,7 @@ export function CartesianChart<Row extends object>({
                     axisLine={false}
                     tickLine={false}
                     tickMargin={8}
+                    minTickGap={24}
                     tick={{ fill: 'var(--muted-foreground)' }}
                     tickFormatter={xTickFormatter}
                 />
@@ -54,7 +55,7 @@ export function CartesianChart<Row extends object>({
                     hide={!axes}
                     axisLine={false}
                     tickLine={false}
-                    width={48}
+                    width="auto"
                     tick={{ fill: 'var(--muted-foreground)' }}
                     tickFormatter={yTickFormatter}
                 />

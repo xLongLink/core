@@ -4,23 +4,38 @@ icon: filter
 section: Forms
 ---
 
-import { Box, Filters } from '@xlonglink/core/ui';
+import { createFilterQuery, Filters } from '@xlonglink/core/ui';
+import { ResponsivePreview } from '../../responsive-preview.jsx';
 
 export function Example() {
-  return <Filters fields={[{ id: 'city', label: 'City' }]} />;
+  return (
+    <Filters
+      fields={[{ id: 'city', label: 'City' }]}
+      defaultQuery={createFilterQuery([
+        { type: 'rule', id: 'location', path: ['city'], operator: 'contains', value: 'San Fernando del Valle de Catamarca' }
+      ])}
+    />
+  );
 }
 
-<Box role="region" aria-label="Filters preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
+<ResponsivePreview label="Filters preview">
   <Example />
-</Box>
+</ResponsivePreview>
 
 ## Example
 
 ```jsx
-import { Filters } from '@xlonglink/core/ui';
+import { createFilterQuery, Filters } from '@xlonglink/core/ui';
 
 export function Example() {
-  return <Filters fields={[{ id: 'city', label: 'City' }]} />;
+  return (
+    <Filters
+      fields={[{ id: 'city', label: 'City' }]}
+      defaultQuery={createFilterQuery([
+        { type: 'rule', id: 'location', path: ['city'], operator: 'contains', value: 'San Fernando del Valle de Catamarca' }
+      ])}
+    />
+  );
 }
 ```
 

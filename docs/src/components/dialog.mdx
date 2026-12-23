@@ -9,26 +9,31 @@ import { Box, Button, Dialog, Field, Input } from '@xlonglink/core/ui';
 
 export function Example() {
   const [open, setOpen] = useState(false);
+  const [reference, setReference] = useState('PO-871');
+  const [draft, setDraft] = useState(reference);
 
   return (
     <Dialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next) => {
+        if (next) setDraft(reference);
+        setOpen(next);
+      }}
       title="Order details"
       description="Review this order before continuing."
-      trigger={<Button variant="outline">Open dialog</Button>}
+      trigger={<Button variant="outline">Edit reference</Button>}
       footer={
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setOpen(false)}
-        >
-          Done
-        </Button>
+        <>
+          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={() => {
+            setReference(draft);
+            setOpen(false);
+          }}>Save reference</Button>
+        </>
       }
     >
       <Field name="reference" label="Reference">
-        <Input defaultValue="PO-871" />
+        <Input value={draft} onChange={setDraft} />
       </Field>
     </Dialog>
   );
@@ -46,26 +51,31 @@ import { Button, Dialog, Field, Input } from '@xlonglink/core/ui';
 
 export function Example() {
   const [open, setOpen] = useState(false);
+  const [reference, setReference] = useState('PO-871');
+  const [draft, setDraft] = useState(reference);
 
   return (
     <Dialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next) => {
+        if (next) setDraft(reference);
+        setOpen(next);
+      }}
       title="Order details"
       description="Review this order before continuing."
-      trigger={<Button variant="outline">Open dialog</Button>}
+      trigger={<Button variant="outline">Edit reference</Button>}
       footer={
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setOpen(false)}
-        >
-          Done
-        </Button>
+        <>
+          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={() => {
+            setReference(draft);
+            setOpen(false);
+          }}>Save reference</Button>
+        </>
       }
     >
       <Field name="reference" label="Reference">
-        <Input defaultValue="PO-871" />
+        <Input value={draft} onChange={setDraft} />
       </Field>
     </Dialog>
   );

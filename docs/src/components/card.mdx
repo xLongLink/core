@@ -6,6 +6,7 @@ section: Layout components
 
 import { useState } from 'react';
 import { AreaChart, Box, Button, Card } from '@xlonglink/core/ui';
+import { ResponsivePreview } from '../../responsive-preview.jsx';
 
 export function Example() {
   const [months, setMonths] = useState(6);
@@ -50,6 +51,7 @@ export function Example() {
             series={[{ key: 'requests', label: 'Requests' }]}
             legend={false}
             axes
+            padding={24}
             tooltip
             aria-label="Monthly API requests"
           />
@@ -59,9 +61,9 @@ export function Example() {
   );
 }
 
-<Box role="region" aria-label="Card preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
+<ResponsivePreview label="Card preview">
   <Example />
-</Box>
+</ResponsivePreview>
 
 ## Example
 
@@ -112,6 +114,7 @@ export function Example() {
             series={[{ key: 'requests', label: 'Requests' }]}
             legend={false}
             axes
+            padding={24}
             tooltip
             aria-label="Monthly API requests"
           />
@@ -125,6 +128,7 @@ export function Example() {
 ## Properties
 
 Cards reduce horizontal padding below 24rem. Long text wraps inside the card.
+Actions move below the heading when the header runs out of space.
 
 | Prop | Type | Default |
 | --- | --- | --- |
