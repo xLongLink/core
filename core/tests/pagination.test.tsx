@@ -78,9 +78,11 @@ it('keeps middle pages reachable and clamps previous navigation after results sh
         if (!adjacent || !filter || !previous) throw new Error('Expected result controls');
         await actAsync(() => user.click(adjacent));
         expect(selected).toHaveBeenLastCalledWith(11);
+        expect(output.querySelector('[role="status"]')?.textContent).toBe('');
         await actAsync(() => user.click(filter));
+        expect(output.querySelector('[aria-current]')?.textContent).toBe('2');
         await actAsync(() => user.click(previous));
-        expect(selected).toHaveBeenLastCalledWith(2);
+        expect(selected).toHaveBeenLastCalledWith(1);
         expect(output.querySelector('[aria-label="Go to next page"]')?.getAttribute('aria-disabled')).toBe('true');
     });
 });

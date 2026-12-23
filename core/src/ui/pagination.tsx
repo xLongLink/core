@@ -16,14 +16,14 @@ export function Pagination(props: {
     /** Accessible navigation label; defaults to Pagination. */
     label?: string;
 }) {
-    const [announcement, setAnnouncement] = useState('');
-    const { page } = props;
+    const [requestedPage, setRequestedPage] = useState<number>();
 
     // Keep page counts finite and retain the existing positive-integer page-size fallback.
     const pageSize = Number.isFinite(props.pageSize) ? Math.max(1, Math.floor(props.pageSize)) : 10;
     const totalPages = Math.ceil(props.totalItems / pageSize);
 
     if (!Number.isFinite(totalPages) || totalPages <= 0) return null;
+    const page = Number.isFinite(props.page) ? Math.min(totalPages, Math.max(1, Math.floor(props.page))) : 1;
 
     // Keep long collections bounded while retaining direct access to their first and last pages.
     const start = totalPages <= 7 || page <= 4 ? 1 : page >= totalPages - 3 ? totalPages - 4 : page - 1;
@@ -41,13 +41,13 @@ export function Pagination(props: {
     function select(target: number) {
         const nextPage = Math.min(totalPages, Math.max(1, target));
         props.onPageChange(nextPage);
-        setAnnouncement(`Page ${nextPage} of ${totalPages}`);
+        setRequestedPage(nextPage);
     }
 
     // Native buttons change local data rather than pretending that each page has a URL.
     return (
-        <PaginationRoot aria-label={props.label ?? 'Pagination'}>
-            <PaginationContent className="flex-wrap">
+        <PaginationRoot aria-label={props.label ?? 'Pagination'} className="@container">
+            <PaginationContent>
                 <PaginationItem>
                     <Button
                         type="button"
@@ -61,9 +61,12 @@ export function Pagination(props: {
                         <ChevronLeft className="rtl:rotate-180" aria-hidden="true" />
                     </Button>
                 </PaginationItem>
+                <PaginationItem className="px-2 text-sm tabular-nums @min-[19rem]:hidden">
+                    {page} / {totalPages}
+                </PaginationItem>
                 {pages.map((item) =>
                     item !== 'before' && item !== 'after' ? (
-                        <PaginationItem key={item}>
+                        <PaginationItem key={item} className="hidden @min-[19rem]:block">
                             <Button
                                 type="button"
                                 variant={item === page ? 'outline' : 'ghost'}
@@ -76,7 +79,7 @@ export function Pagination(props: {
                             </Button>
                         </PaginationItem>
                     ) : (
-                        <PaginationItem key={item}>
+                        <PaginationItem key={item} className="hidden @min-[19rem]:block">
                             <PaginationEllipsis />
                         </PaginationItem>
                     )
@@ -96,7 +99,7 @@ export function Pagination(props: {
                 </PaginationItem>
             </PaginationContent>
             <span className="sr-only" role="status">
-                {announcement}
+                {requestedPage === props.page && page === props.page ? `Page ${page} of ${totalPages}` : ''}
             </span>
         </PaginationRoot>
     );
