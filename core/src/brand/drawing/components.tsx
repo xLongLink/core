@@ -1,4 +1,4 @@
-import { type ComponentPropsWithoutRef, type ReactNode, useId, useMemo } from 'react';
+import { type ComponentPropsWithoutRef, type CSSProperties, type ReactNode, useId, useMemo } from 'react';
 
 import { black, chalk, graphite, ink, silver } from '../constants.js';
 import { accent, hatch, pencil } from '../ink.js';
@@ -6,7 +6,7 @@ import { draw, hatchOpacity, strokeWidth } from './paths.js';
 
 type SvgProps = ComponentPropsWithoutRef<'svg'>;
 
-type SketchProps = SvgProps & { overlay?: ReactNode };
+type SketchProps = SvgProps & { overlay?: ReactNode; texture?: 'chalk' | 'graphite' };
 type DrawingProps = Omit<ComponentPropsWithoutRef<'g'>, 'children' | 'd'> & { d: string };
 
 // # Textures
@@ -56,20 +56,37 @@ export function HatchPattern({ id }: { id: string }) {
     );
 }
 
-// # Sketch
-export function Sketch({ children, overlay, ...props }: SketchProps) {
+export function useSketchTexture(texture: 'chalk' | 'graphite' = 'chalk') {
     const id = useId();
+    const patterned = texture === 'graphite';
+    return {
+        style: patterned ? ({ '--sketch-graphite': `url(#${id}-graphite)` } as CSSProperties) : undefined,
+        filter: `url(#${id}-chalk)`,
+        defs: (
+            <defs>
+                {patterned && <GraphitePattern id={`${id}-graphite`} />}
+                <ChalkFilter
+                    id={`${id}-chalk`}
+                    {...(patterned && { type: 'turbulence', baseFrequency: 0.12, scale: 3.5 })}
+                />
+            </defs>
+        )
+    };
+}
+
+// # Sketch
+export function Sketch({ children, overlay, texture = 'chalk', ...props }: SketchProps) {
+    const { defs, filter, style } = useSketchTexture(texture);
     return (
         <svg color={pencil} strokeWidth={strokeWidth.outline} {...props}>
-            <defs>
-                <ChalkFilter id={`${id}-chalk`} />
-            </defs>
+            {defs}
             <g
+                style={style}
                 fill="none"
                 stroke="currentColor"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                filter={`url(#${id}-chalk)`}
+                filter={filter}
             >
                 {children}
             </g>

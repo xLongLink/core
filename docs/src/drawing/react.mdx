@@ -26,3 +26,7 @@ export function Note() {
   );
 }
 ```
+
+`Sketch` uses chalk by default. Set `texture="graphite"` to use `fill="var(--sketch-graphite)"` inside the drawing.
+For a custom SVG, call `useSketchTexture('graphite')` from `@xlonglink/core/brand/drawing`.
+Render its `defs` inside the SVG and apply `style` and `filter` to the drawing group.

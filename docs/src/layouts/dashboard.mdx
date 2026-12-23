@@ -5,7 +5,25 @@ icon: panels-top-left
 order: 9
 ---
 
-Use `Dashboard` for application pages. It keeps the toolbar visible and opens the sidebar in a drawer on small screens.
+Use `CardLayout` for a full-page card. `Dashboard` remains an alias.
+For a sign-in page, place the form directly inside the card.
+
+```tsx
+import { CardLayout } from '@xlonglink/core/layouts';
+import { Stack } from '@xlonglink/core/ui';
+
+export function SignIn({ children }: { children: React.ReactNode }) {
+  return (
+    <CardLayout>
+      <Stack fill container="sm" justify="center" padding={4}>
+        {children}
+      </Stack>
+    </CardLayout>
+  );
+}
+```
+
+Add `navigation` to enable a sidebar. It opens in a drawer on small screens.
 
 [Open the orders dashboard](/layouts/orders) to try a `Table` inside a `Card` alongside a searchable `DataGrid`.
 Filter pending orders, select rows, and switch themes in the toolbar.
@@ -14,35 +32,26 @@ Use the sidebar to explore [charts](/layouts/orders?view=dashboard), [Table](/la
 
 ```tsx
 import '@xlonglink/core/styles.css';
-import { Dashboard } from '@xlonglink/core/layouts';
-import { Heading, SidebarMenu, SidebarMenuButton, SidebarMenuItem, Stack } from '@xlonglink/core/ui';
+import { CardLayout } from '@xlonglink/core/layouts';
+import { Heading, SidebarNavigation, Stack } from '@xlonglink/core/ui';
 import { Package } from 'lucide-react';
 
 export default function Orders({ loading = false }: { loading?: boolean }) {
   return (
-    <Dashboard
+    <CardLayout
       loading={loading}
       breadcrumb="Orders"
       navigation={
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              render={<a href="/orders" />}
-              aria-current="page"
-              tooltip="Orders"
-              isActive
-            >
-              <Package aria-hidden />
-              <span>Orders</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <SidebarNavigation
+          activeHref="/orders"
+          items={[{ href: '/orders', label: 'Orders', icon: <Package aria-hidden /> }]}
+        />
       }
     >
       <Stack fill container="5xl" padding={4}>
         <Heading level={1}>Orders</Heading>
       </Stack>
-    </Dashboard>
+    </CardLayout>
   );
 }
 ```
@@ -57,4 +66,6 @@ Use `<DashboardLoading fullPage />` to center the loader in the viewport before 
 
 Use `Stack fill` to occupy the space below the toolbar. Add `justify="center"` to center short content vertically. Longer pages scroll with the document.
 
-Use `useSidebar` from `@xlonglink/core/hooks` inside a navigation component to close the mobile drawer after client-side navigation.
+`SidebarNavigation` closes the drawer when a link opens in the current tab.
+Wrap related pages in `SidebarProvider` from `@xlonglink/core/ui` to keep their sidebar state across routes.
+Use `defaultOpen` for the initial desktop state or `open` and `onOpenChange` to control it.

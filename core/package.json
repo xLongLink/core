@@ -30,6 +30,7 @@
     "exports": {
         "./ui": "./dist/ui/index.js",
         "./hooks": "./dist/hooks/index.js",
+        "./icons": "./dist/icons.js",
         "./assets/*": "./assets/*",
         "./brand": "./dist/brand/index.js",
         "./brand/drawing": "./dist/brand/drawing/index.js",

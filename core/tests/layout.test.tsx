@@ -1,10 +1,14 @@
 import { expect, it } from 'bun:test';
 
 import { useState } from 'react';
+import { Link, MemoryRouter, useLocation } from 'react-router';
 
-import { Dashboard, DashboardLoading } from '../src/layouts/dashboard';
+import { CardLayout, Dashboard, DashboardLoading } from '../src/layouts/dashboard';
+import { Router } from '../src/router';
 import { Grid } from '../src/ui/grid';
 import { Item } from '../src/ui/item';
+import { SearchInput } from '../src/ui/search-input';
+import { SidebarNavigation, SidebarProvider } from '../src/ui/sidebar';
 import { Stack } from '../src/ui/stack';
 import { Tabs } from '../src/ui/tabs';
 import { actAsync, withMounted } from './render';
@@ -64,6 +68,107 @@ it('keeps dashboard content mounted when the sidebar collapses', async () => {
             expect(draft.value).toBe('Order 12');
         }
     );
+});
+
+it('retains the form draft when the standalone card toolbar is removed and restored', async () => {
+    function Page() {
+        const [toolbar, setToolbar] = useState(true);
+        return (
+            <CardLayout actions={toolbar ? <button type="button">Save</button> : null}>
+                <form>
+                    <input name="draft" />
+                    <button type="button" onClick={() => setToolbar(!toolbar)}>
+                        Toggle
+                    </button>
+                </form>
+            </CardLayout>
+        );
+    }
+
+    await withMounted(<Page />, async (output) => {
+        const input = output.querySelector('main input');
+        const toggle = output.querySelector<HTMLButtonElement>('form button');
+        if (!(input instanceof HTMLInputElement) || !toggle) throw new Error('Missing form controls');
+        input.value = 'Unsaved draft';
+        for (const visible of [false, true]) {
+            await actAsync(() => toggle.click());
+            expect(output.textContent?.includes('Save')).toBe(visible);
+            expect(output.querySelector('nav')).toBeNull();
+            expect(output.querySelector('input')).toBe(input);
+            expect(new FormData(output.querySelector('form')!).get('draft')).toBe('Unsaved draft');
+        }
+    });
+});
+
+it('lets the host control sidebar expansion', async () => {
+    const requests: boolean[] = [];
+    await withMounted(
+        <SidebarProvider open={false} onOpenChange={(open) => requests.push(open)}>
+            <CardLayout navigation={<SidebarNavigation items={[{ href: '/orders', label: 'Orders' }]} />} />
+        </SidebarProvider>,
+        async (output) => {
+            const toggle = output.querySelector<HTMLButtonElement>('button[aria-controls]');
+            if (!toggle) throw new Error('Missing sidebar toggle');
+            await actAsync(() => toggle.click());
+            expect(requests).toEqual([true]);
+            expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        }
+    );
+});
+
+it('dismisses the mobile drawer when a sidebar header link changes pages', async () => {
+    function Page() {
+        const { pathname } = useLocation();
+        return (
+            <CardLayout sidebarHeader={<Link to="/orders">Orders</Link>}>
+                <h1>{pathname}</h1>
+            </CardLayout>
+        );
+    }
+
+    const width = window.innerWidth;
+    try {
+        window.innerWidth = 390;
+        await withMounted(
+            <MemoryRouter>
+                <Router>
+                    <SidebarProvider>
+                        <Page />
+                    </SidebarProvider>
+                </Router>
+            </MemoryRouter>,
+            async (output) => {
+                const toggle = output.querySelector<HTMLButtonElement>('button[aria-controls]');
+                if (!toggle) throw new Error('Missing sidebar toggle');
+                await actAsync(() => toggle.click());
+                const link = document.querySelector<HTMLAnchorElement>('[role="dialog"] a');
+                if (!link) throw new Error('Missing mobile header link');
+                await actAsync(() => link.click());
+                expect(output.querySelector('h1')?.textContent).toBe('/orders');
+                expect(toggle.getAttribute('aria-expanded')).toBe('false');
+            }
+        );
+    } finally {
+        window.innerWidth = width;
+    }
+});
+
+it('clears a search and returns focus to the input', async () => {
+    function Search() {
+        const [value, setValue] = useState('Acme');
+        return <SearchInput aria-label="Search accounts" value={value} onChange={setValue} />;
+    }
+
+    await withMounted(<Search />, async (output) => {
+        const clear = output.querySelector<HTMLButtonElement>('button[aria-label="Clear Search accounts"]');
+        const input = output.querySelector('input');
+        if (!clear || !input) throw new Error('Missing search controls');
+        clear.focus();
+        await actAsync(() => clear.click());
+        expect(input.value).toBe('');
+        expect(document.activeElement).toBe(input);
+        expect(output.contains(clear)).toBe(false);
+    });
 });
 
 it('keeps a focused draft when an adaptive layout expands', async () => {

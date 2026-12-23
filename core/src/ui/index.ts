@@ -36,6 +36,8 @@ export { Link } from './link.js';
 export { Currency } from './currency.js';
 export { FileViewer } from './file-viewer.js';
 export { Frame } from './frame.js';
+export { SettingsSection, SettingsTable } from './settings.js';
+export { SearchInput } from './search-input.js';
 
 export { Form } from './form.js';
 export { Field } from './field.js';
@@ -113,6 +115,7 @@ export { Breadcrumbs, type BreadcrumbEntry } from './breadcrumbs.js';
 export {
     Sidebar,
     SidebarContent,
+    SidebarDropdownTrigger,
     SidebarFooter,
     SidebarGroup,
     SidebarGroupAction,
@@ -121,6 +124,7 @@ export {
     SidebarHeader,
     SidebarInput,
     SidebarInset,
+    type SidebarLink,
     SidebarMenu,
     SidebarMenuAction,
     SidebarMenuBadge,
@@ -130,6 +134,7 @@ export {
     SidebarMenuSub,
     SidebarMenuSubButton,
     SidebarMenuSubItem,
+    SidebarNavigation,
     SidebarProvider,
     SidebarRail,
     SidebarSeparator,
