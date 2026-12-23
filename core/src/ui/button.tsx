@@ -28,9 +28,9 @@ export function Button({ children, onClick, ...props }: ButtonProps) {
             disabled={isPending || submitting || props.disabled}
             focusableWhenDisabled={isPending || props.focusableWhenDisabled}
             aria-busy={isPending || props['aria-busy']}
-            className="relative"
+            className="relative min-h-min max-w-full wrap-anywhere whitespace-normal"
         >
-            <span className={isPending ? 'inline-flex items-center gap-[inherit] opacity-0' : 'contents'}>
+            <span className={isPending ? 'inline-flex min-w-0 items-center gap-[inherit] opacity-0' : 'contents'}>
                 {children}
             </span>
             {isPending && <Spinner aria-hidden="true" className="absolute" />}

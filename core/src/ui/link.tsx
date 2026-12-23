@@ -60,7 +60,7 @@ export function Link(props: LinkProps) {
         className: cn(
             buttonVariants({ variant, size }),
             variant === 'link' && tone === 'muted' && 'text-muted-foreground',
-            'max-w-full gap-1.5 align-baseline wrap-anywhere whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50',
+            'min-h-min max-w-full gap-1.5 align-baseline wrap-anywhere whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50',
             fullWidth && 'w-full'
         ),
         onAuxClick,
