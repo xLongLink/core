@@ -1,7 +1,7 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { PanelLeftIcon } from 'lucide-react';
+import { ChevronsUpDown, PanelLeftIcon } from 'lucide-react';
 import * as React from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -9,6 +9,7 @@ import { useMediaQuery } from '../hooks/use-media-query.js';
 import { SidebarContext, type SidebarContextProps, useSidebar } from '../hooks/use-sidebar.js';
 import { Button } from '../lib/native-button.js';
 import { Input } from '../lib/native-input.js';
+import { Anchor, PathContext } from '../lib/navigation.js';
 import { controlProps, type PublicProps } from '../lib/props.js';
 import { Separator } from '../lib/separator.js';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../lib/sheet.js';
@@ -21,16 +22,39 @@ const SIDEBAR_WIDTH_MOBILE = '18rem';
 const SIDEBAR_WIDTH_ICON = '3rem';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 
-function SidebarProvider({ children, ...props }: PublicProps<React.ComponentProps<'div'>>) {
-    const isMobile = useMediaQuery('(width < 768px)');
+function SidebarProvider({
+    children,
+    open: controlledOpen,
+    defaultOpen = true,
+    onOpenChange,
+    ...props
+}: PublicProps<React.ComponentProps<'div'>> & {
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}) {
+    const isMobile = useMediaQuery('(width < 48rem)');
+    const pathname = React.useContext(PathContext);
     const [openMobile, setOpenMobile] = useState(false);
 
-    const [open, setOpen] = useState(true);
+    useEffect(() => {
+        setOpenMobile(false);
+    }, [pathname]);
+
+    const [internalOpen, setInternalOpen] = useState(defaultOpen);
+    const open = controlledOpen ?? internalOpen;
+    const setOpen = useCallback(
+        (value: boolean) => {
+            if (controlledOpen === undefined) setInternalOpen(value);
+            onOpenChange?.(value);
+        },
+        [controlledOpen, onOpenChange]
+    );
 
     // Helper to toggle the sidebar.
     const toggleSidebar = useCallback(
-        () => (isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)),
-        [isMobile, setOpen, setOpenMobile]
+        () => (isMobile ? setOpenMobile((current) => !current) : setOpen(!open)),
+        [isMobile, open, setOpen]
     );
 
     // Adds a keyboard shortcut to toggle the sidebar.
@@ -407,6 +431,63 @@ function SidebarMenuButton({
             {comp}
             <TooltipContent side="right" align="center" hidden={state !== 'collapsed' || isMobile} {...content} />
         </Tooltip>
+    );
+}
+
+export type SidebarLink = { href: string; label: string; icon?: React.ReactNode; onPrefetch?: () => void };
+
+export function SidebarNavigation({ items, activeHref }: { items: readonly SidebarLink[]; activeHref?: string }) {
+    const { setOpenMobile } = useSidebar();
+    return (
+        <SidebarMenu>
+            {items.map(({ href, label, icon, onPrefetch }) => (
+                <SidebarMenuItem key={href}>
+                    <SidebarMenuButton
+                        render={<Anchor href={href} />}
+                        isActive={activeHref === href}
+                        tooltip={label}
+                        aria-label={label}
+                        aria-current={activeHref === href ? 'page' : undefined}
+                        onFocus={onPrefetch}
+                        onPointerEnter={onPrefetch}
+                        onClick={(event) => {
+                            if (
+                                event.defaultPrevented ||
+                                event.button !== 0 ||
+                                event.metaKey ||
+                                event.ctrlKey ||
+                                event.shiftKey ||
+                                event.altKey
+                            )
+                                return;
+                            setOpenMobile(false);
+                        }}
+                    >
+                        {icon}
+                        <span>{label}</span>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            ))}
+        </SidebarMenu>
+    );
+}
+
+export function SidebarDropdownTrigger({
+    avatar,
+    children,
+    ...props
+}: PublicProps<React.ComponentProps<'button'>> & { avatar: React.ReactNode; 'aria-label': string }) {
+    const { isMobile, open } = useSidebar();
+    return (
+        <SidebarMenuButton {...props} size="lg" type="button">
+            {avatar}
+            {(isMobile || open) && (
+                <>
+                    <span className="flex min-w-0 flex-1 flex-col">{children}</span>
+                    <ChevronsUpDown aria-hidden />
+                </>
+            )}
+        </SidebarMenuButton>
     );
 }
 

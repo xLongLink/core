@@ -1,5 +1,4 @@
-import { useSidebar } from '@xlonglink/core/hooks';
-import { Dashboard } from '@xlonglink/core/layouts';
+import { CardLayout } from '@xlonglink/core/layouts';
 import {
     AreaChart,
     Badge,
@@ -15,9 +14,7 @@ import {
     Item,
     Link as CoreLink,
     PieChart,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
+    SidebarNavigation,
     Stack,
     Table,
     TableBody,
@@ -31,7 +28,7 @@ import {
 } from '@xlonglink/core/ui';
 import { ArrowLeft, LayoutDashboard, Package, PanelsTopLeft, Table2, TableProperties } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 
 export const frontmatter = {
     title: 'Orders dashboard',
@@ -58,45 +55,30 @@ const sections = [
     { title: 'Item', icon: PanelsTopLeft, content: CompanyDetail }
 ];
 
+const links = [
+    { href: '/layouts/dashboard', label: 'Back to dashboard guide', icon: <ArrowLeft aria-hidden /> },
+    ...sections.map(({ title, icon: Glyph }) => ({
+        href: `?view=${title.toLowerCase()}`,
+        label: title,
+        icon: <Glyph aria-hidden />
+    }))
+];
+
 export default function Showcase() {
     const [params] = useSearchParams();
     const view = params.get('view') ?? 'orders';
     const { title, content: Content } = sections.find((section) => section.title.toLowerCase() === view) ?? sections[1];
     return (
-        <Dashboard breadcrumb={title} actions={<ThemeToggle />} navigation={<Navigation title={title} />}>
+        <CardLayout
+            breadcrumb={title}
+            actions={<ThemeToggle />}
+            navigation={<SidebarNavigation items={links} activeHref={`?view=${title.toLowerCase()}`} />}
+        >
             <Stack fill container="5xl" padding={4} gap={4}>
                 {Content !== CompanyDetail && <Heading level={1}>{title}</Heading>}
                 <Content />
             </Stack>
-        </Dashboard>
-    );
-}
-
-function Navigation({ title }) {
-    const { setOpenMobile } = useSidebar();
-    return (
-        <SidebarMenu>
-            <SidebarMenuItem>
-                <SidebarMenuButton render={<Link to="/layouts/dashboard" />} tooltip="Back to dashboard guide">
-                    <ArrowLeft aria-hidden />
-                    <span>Back to dashboard guide</span>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-            {sections.map(({ title: name, icon: Icon }) => (
-                <SidebarMenuItem key={name}>
-                    <SidebarMenuButton
-                        render={<Link to={`?view=${name.toLowerCase()}`} />}
-                        onClick={() => setOpenMobile(false)}
-                        tooltip={name}
-                        aria-current={title === name ? 'page' : undefined}
-                        isActive={title === name}
-                    >
-                        <Icon aria-hidden />
-                        <span>{name}</span>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-            ))}
-        </SidebarMenu>
+        </CardLayout>
     );
 }
 

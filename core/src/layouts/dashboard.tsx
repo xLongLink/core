@@ -1,7 +1,7 @@
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useContext, useId } from 'react';
 
 import { Loader } from '../brand/loader.js';
-import { useSidebar } from '../hooks/use-sidebar.js';
+import { SidebarContext, useSidebar } from '../hooks/use-sidebar.js';
 import { Separator } from '../ui/separator.js';
 import {
     Sidebar,
@@ -18,7 +18,7 @@ import {
 import { TooltipProvider } from '../ui/tooltip.js';
 import { cn } from '../utils.js';
 
-export type DashboardProps = {
+export type CardLayoutProps = {
     sidebarHeader?: ReactNode;
     navigation?: ReactNode;
     sidebarFooter?: ReactNode;
@@ -41,26 +41,28 @@ export function DashboardLoading({ label = 'Loading page', fullPage }: { label?:
     );
 }
 
+function hasContent(slot: ReactNode) {
+    return slot != null && typeof slot !== 'boolean';
+}
+
 /** Keeps the main surface mounted when the sidebar switches between a rail and a drawer. */
-export function Dashboard({ loading, children, ...props }: DashboardProps) {
+export function CardLayout({ loading, children, ...props }: CardLayoutProps) {
+    const sidebar = useContext(SidebarContext);
     const content = loading ? <DashboardLoading label={typeof loading === 'string' ? loading : undefined} /> : children;
-    if (props.navigation == null && props.sidebarHeader == null && props.sidebarFooter == null) {
+    if (!hasContent(props.navigation) && !hasContent(props.sidebarHeader) && !hasContent(props.sidebarFooter)) {
         return (
             <Surface breadcrumb={props.breadcrumb} actions={props.actions}>
                 {content}
             </Surface>
         );
     }
-    return (
-        <TooltipProvider>
-            <SidebarProvider>
-                <DashboardShell {...props}>{content}</DashboardShell>
-            </SidebarProvider>
-        </TooltipProvider>
-    );
+    const shell = <SidebarShell {...props}>{content}</SidebarShell>;
+    return <TooltipProvider>{sidebar ? shell : <SidebarProvider>{shell}</SidebarProvider>}</TooltipProvider>;
 }
 
-function DashboardShell({ sidebarHeader, navigation, sidebarFooter, breadcrumb, actions, children }: DashboardProps) {
+export { CardLayout as Dashboard, type CardLayoutProps as DashboardProps };
+
+function SidebarShell({ sidebarHeader, navigation, sidebarFooter, breadcrumb, actions, children }: CardLayoutProps) {
     const { state, isMobile, openMobile } = useSidebar();
     const collapsed = !isMobile && state === 'collapsed';
     const expanded = isMobile ? openMobile : !collapsed;
@@ -69,7 +71,7 @@ function DashboardShell({ sidebarHeader, navigation, sidebarFooter, breadcrumb, 
     return (
         <>
             <Sidebar collapsible="icon">
-                {sidebarHeader != null && (
+                {hasContent(sidebarHeader) && (
                     <>
                         <SidebarHeader>
                             <SidebarMenu>
@@ -86,7 +88,7 @@ function DashboardShell({ sidebarHeader, navigation, sidebarFooter, breadcrumb, 
                         </nav>
                     </SidebarGroup>
                 </SidebarContent>
-                {sidebarFooter != null && (
+                {hasContent(sidebarFooter) && (
                     <>
                         <SidebarSeparator />
                         <SidebarFooter>
@@ -97,23 +99,21 @@ function DashboardShell({ sidebarHeader, navigation, sidebarFooter, breadcrumb, 
                     </>
                 )}
             </Sidebar>
-            <main className="min-w-0 flex-1 pb-[env(safe-area-inset-bottom,0px)]">
-                <Surface
-                    collapsed={collapsed}
-                    trigger={
-                        <SidebarTrigger
-                            type="button"
-                            aria-controls={navId}
-                            aria-expanded={expanded}
-                            aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
-                        />
-                    }
-                    breadcrumb={breadcrumb}
-                    actions={actions}
-                >
-                    {children}
-                </Surface>
-            </main>
+            <Surface
+                collapsed={collapsed}
+                trigger={
+                    <SidebarTrigger
+                        type="button"
+                        aria-controls={navId}
+                        aria-expanded={expanded}
+                        aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+                    />
+                }
+                breadcrumb={breadcrumb}
+                actions={actions}
+            >
+                {children}
+            </Surface>
         </>
     );
 }
@@ -124,10 +124,10 @@ function Surface({
     breadcrumb,
     actions,
     children
-}: Pick<DashboardProps, 'breadcrumb' | 'actions' | 'children'> & { collapsed?: boolean; trigger?: ReactNode }) {
-    const toolbar = trigger != null || breadcrumb != null || actions != null;
+}: Pick<CardLayoutProps, 'breadcrumb' | 'actions' | 'children'> & { collapsed?: boolean; trigger?: ReactNode }) {
+    const toolbar = hasContent(trigger) || hasContent(breadcrumb) || hasContent(actions);
     return (
-        <div className="relative isolate grid min-h-dvh min-w-0 grid-cols-[minmax(0,1fr)]">
+        <main className="relative isolate grid min-h-dvh min-w-0 flex-1 grid-cols-[minmax(0,1fr)] pb-[env(safe-area-inset-bottom,0px)]">
             <div
                 aria-hidden="true"
                 className={cn(
@@ -141,7 +141,7 @@ function Surface({
                 {toolbar && (
                     <div className="sticky top-2 z-20 flex min-h-14 shrink-0 items-center gap-2 rounded-t-xl bg-dashboard px-4 text-muted-foreground">
                         {trigger}
-                        {trigger && breadcrumb != null && (
+                        {trigger && hasContent(breadcrumb) && (
                             <div className="flex h-5">
                                 <Separator orientation="vertical" />
                             </div>
@@ -159,6 +159,6 @@ function Surface({
                     collapsed && 'border-s-0'
                 )}
             />
-        </div>
+        </main>
     );
 }

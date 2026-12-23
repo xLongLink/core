@@ -9,7 +9,9 @@ const style: CSSProperties & Record<`--${string}`, string> = {
     '--border-radius': 'var(--radius)'
 };
 
-function Toaster({ ...props }: Pick<ComponentProps<typeof Sonner>, 'position' | 'duration' | 'visibleToasts'>) {
+function Toaster({
+    ...props
+}: Pick<ComponentProps<typeof Sonner>, 'id' | 'closeButton' | 'position' | 'duration' | 'visibleToasts'>) {
     return (
         <Sonner
             theme="system"
