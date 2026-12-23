@@ -52,6 +52,21 @@ export function Example() {
 }
 ```
 
+## Multiple selection
+
+<Box role="region" aria-label="Multiple selection preview" background="outline" padding={4}>
+  <Field label="Destinations">
+    <Combobox
+      multiple
+      defaultValue={['catamarca']}
+      options={[
+        { value: 'catamarca', label: 'San Fernando del Valle de Catamarca' },
+        { value: 'cordoba', label: 'Córdoba' }
+      ]}
+    />
+  </Field>
+</Box>
+
 ## Properties
 
 | Prop | Type | Default |

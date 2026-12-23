@@ -222,16 +222,8 @@ const ACTION_CONTROL_CLASS = cn(
     'data-[state=open]:inset-ring data-[state=open]:inset-ring-border'
 );
 
-/** The gap between sibling rows, one third of one measurement:
- * `FILTER_ROW_SEAM_PX` is HALF of it and the footer's `-mt-*` cancels it. */
 const FILTER_ROW_GAP_CLASS = 'gap-3';
 const FILTER_ROW_GAP_CANCEL_CLASS = '-mt-3';
-const FILTER_ROW_HALF_GAP_CLASS = {
-    // The slot names the BOUNDARY between two rows, which is the middle of the
-    // gap: 6px of it less HALF the rule's own 2px, so its CENTRE lands there.
-    before: 'data-[drop-edge=before]:after:mb-[5px]',
-    after: 'data-[drop-edge=after]:after:mt-[5px]'
-} as const;
 
 /** POPOVER: the popover content is `p-0`, so this IS the popup's own inner
  * padding. INLINE there is no popup, and a panel that pads itself as well is a
@@ -290,10 +282,8 @@ const DROP_SLOT_INDICATOR = cn(
     'data-drop-edge:after:h-0.5 data-drop-edge:after:rounded-full',
     'data-drop-edge:after:bg-primary',
     'data-drop-edge:after:z-10',
-    'data-[drop-edge=before]:after:bottom-full',
-    FILTER_ROW_HALF_GAP_CLASS.before,
-    'data-[drop-edge=after]:after:top-full',
-    FILTER_ROW_HALF_GAP_CLASS.after
+    'data-[drop-edge=before]:after:bottom-full data-[drop-edge=before]:after:mb-1.5 data-[drop-edge=before]:after:translate-y-1/2',
+    'data-[drop-edge=after]:after:top-full data-[drop-edge=after]:after:mt-1.5 data-[drop-edge=after]:after:-translate-y-1/2'
 );
 
 /** What a CONDITION row draws, which is what a group's row draws: the slot and

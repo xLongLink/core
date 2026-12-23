@@ -11,19 +11,24 @@ export function Example({ onSave = () => {} } = {}) {
   const form = useForm({
     defaultValues: { name: 'New order' }
   });
+  const { isDirty, isSubmitting, isSubmitSuccessful } = form.formState;
+  const save = form.handleSubmit(async (values) => {
+    await onSave(values);
+    form.resetField('name', { defaultValue: values.name });
+  });
 
   return (
-    <Form form={form} onSubmit={form.handleSubmit(onSave)}>
+    <Form form={form} onSubmit={save}>
       <Stack gap={4}>
         <Field
           name="name"
           label="Name"
           description="The order name."
         >
-          <Input />
+          <Input readOnly={isSubmitting} />
         </Field>
         <Button type="submit">Save</Button>
-        {form.formState.isSubmitSuccessful && (
+        {isSubmitSuccessful && !isDirty && (
           <Text role="status">Name saved.</Text>
         )}
         {form.formState.errors.root?.message && (
@@ -48,19 +53,24 @@ export function Example({ onSave = () => {} } = {}) {
   const form = useForm({
     defaultValues: { name: 'New order' }
   });
+  const { isDirty, isSubmitting, isSubmitSuccessful } = form.formState;
+  const save = form.handleSubmit(async (values) => {
+    await onSave(values);
+    form.resetField('name', { defaultValue: values.name });
+  });
 
   return (
-    <Form form={form} onSubmit={form.handleSubmit(onSave)}>
+    <Form form={form} onSubmit={save}>
       <Stack gap={4}>
         <Field
           name="name"
           label="Name"
           description="The order name."
         >
-          <Input />
+          <Input readOnly={isSubmitting} />
         </Field>
         <Button type="submit">Save</Button>
-        {form.formState.isSubmitSuccessful && (
+        {isSubmitSuccessful && !isDirty && (
           <Text role="status">Name saved.</Text>
         )}
         {form.formState.errors.root?.message && (

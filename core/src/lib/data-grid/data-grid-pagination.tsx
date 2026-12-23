@@ -113,9 +113,9 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
 
     const defaultProps: Partial<DataGridPaginationProps> = {
         sizes: [5, 10, 25, 50, 100],
-        sizesSkeleton: <Skeleton className="h-8 w-44" />,
+        sizesSkeleton: <Skeleton className="h-8 w-44 max-w-full" />,
         moreLimit: 5,
-        infoSkeleton: <Skeleton className="h-8 w-60" />,
+        infoSkeleton: <Skeleton className="h-8 w-60 max-w-full" />,
         rowsPerPageLabel: i18n.labels.rowsPerPage,
         previousPageLabel: i18n.labels.previousPage,
         nextPageLabel: i18n.labels.nextPage,
@@ -156,7 +156,9 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
                     mergedProps.sizesSkeleton
                 ) : (
                     <>
-                        <div className="text-muted-foreground text-sm">{mergedProps.rowsPerPageLabel}</div>
+                        <div className="text-center text-sm wrap-anywhere text-muted-foreground">
+                            {mergedProps.rowsPerPageLabel}
+                        </div>
                         <Select
                             value={`${pageSize}`}
                             onValueChange={(value) => {
@@ -221,6 +223,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
                                             aria-current={pageIndex === item.index ? 'page' : undefined}
                                             className={cn(
                                                 PAGE_BUTTON_WIDTH_CLASS,
+                                                '@max-2xs/pagination:hidden',
                                                 'px-1.5 text-sm',
                                                 'text-muted-foreground',
                                                 {
@@ -243,7 +246,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
                                         <Button
                                             key={`ellipsis-${item.direction}`}
                                             size="icon-sm"
-                                            className={btnBaseClasses}
+                                            className={cn(btnBaseClasses, '@max-2xs/pagination:hidden')}
                                             variant="ghost"
                                             aria-label={i18n.labels.goToPage(item.target + 1)}
                                             onClick={() => table.setPageIndex(item.target)}

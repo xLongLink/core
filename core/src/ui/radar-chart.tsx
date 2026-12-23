@@ -26,11 +26,12 @@ export function RadarChart<Row extends object>({
         <ChartFrame
             {...props}
             label="Radar chart"
+            polarLabels={axes}
             config={prepared.config}
             empty={!prepared.hasValues}
             error={prepared.error}
         >
-            <recharts.RadarChart data={prepared.rows} accessibilityLayer outerRadius="75%">
+            <recharts.RadarChart data={prepared.rows} accessibilityLayer outerRadius={axes ? '100%' : '75%'}>
                 {axes && <recharts.PolarGrid />}
                 <recharts.PolarAngleAxis dataKey="category" tick={axes} axisLine={axes} />
                 <recharts.PolarRadiusAxis axisLine={false} tick={false} />

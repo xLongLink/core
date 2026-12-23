@@ -524,7 +524,7 @@ const CodeBlockLineRow = memo(function CodeBlockLineRow({
                         /* Square, centred in the line box: height matches the width and
                the translate makes up the difference to the 24px line. Open
                regions read darker than folded ones. */
-                        'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 sticky z-20 inline-flex size-(--code-block-fold-width) shrink-0 translate-y-[calc((var(--code-block-line-height)-var(--code-block-fold-width))/2)] cursor-pointer items-center justify-center rounded-[4px] align-top outline-none focus-visible:ring-2',
+                        'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 sticky z-20 inline-flex size-(--code-block-fold-width) shrink-0 translate-y-[calc((var(--code-block-line-height)-var(--code-block-fold-width))/2)] cursor-pointer items-center justify-center rounded-xs align-top outline-none focus-visible:ring-2',
                         // Cancel the toggle width and gap so foldable lines stay aligned.
                         '-ml-[calc(var(--code-block-fold-width)+var(--spacing))]',
                         'mr-1',
@@ -613,7 +613,7 @@ const CodeBlockLineRow = memo(function CodeBlockLineRow({
                         /* An underline caret: a thin strip on the baseline, the shape a
                terminal uses, instead of a bold block that outweighs the text
                it follows. */
-                        className="ml-0.5 inline-block h-[0.12em] w-[0.55em] translate-y-[0.02em] animate-pulse rounded-[1px] bg-(--code-block-caret-color) motion-reduce:animate-none"
+                        className="ml-0.5 inline-block h-[0.12em] w-[0.55em] translate-y-[0.02em] animate-pulse rounded-full bg-(--code-block-caret-color) motion-reduce:animate-none"
                     />
                 ) : null}
             </span>
@@ -1648,7 +1648,7 @@ function CodeBlockLanguage({ className, children, ...props }: ComponentProps<'sp
             data-slot="code-block-language"
             data-unsupported={!resolvedLanguage || undefined}
             className={cn(
-                'border-border bg-muted/60 text-muted-foreground inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none uppercase',
+                'border-border bg-muted/60 text-muted-foreground inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 font-mono text-xs leading-none uppercase',
                 className
             )}
             {...props}

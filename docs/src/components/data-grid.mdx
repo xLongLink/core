@@ -65,6 +65,9 @@ Pass either `data` or `table`. Do not pass `columns` with `table`.
 
 Pass `data` to let DataGrid manage the table. Omit `columns` to infer them from the first row.
 
+Changing `pageSize` updates the grid. Users can also choose a size in the footer.
+Search keeps selected rows. Removing a row from `data` after loading clears its selection.
+
 | Prop | Type | Default |
 | --- | --- | --- |
 | `data` | `T[]` | - |
@@ -75,6 +78,8 @@ Pass `data` to let DataGrid manage the table. Omit `columns` to infer them from 
 | `selectable` | `boolean \| "single" \| "multiple"` | `false` |
 | `rowKey` | `keyof T` | `"id"` |
 | `onSelectionChange` | `(rows: T[]) => void` | - |
+| `isLoading` | `boolean` | `false` |
+| `emptyMessage` | `ReactNode` | - |
 
 #### Controlled table
 

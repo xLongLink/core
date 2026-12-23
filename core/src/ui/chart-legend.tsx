@@ -58,18 +58,20 @@ export function ChartLegend<Row extends object>({
                     <li
                         key={series?.[index].key ?? `${index}:${String(label)}`}
                         className={
-                            orientation === 'vertical' ? 'flex items-center gap-2 py-3' : 'flex items-center gap-1.5'
+                            orientation === 'vertical'
+                                ? 'flex min-w-0 items-center gap-2 py-3 wrap-anywhere'
+                                : 'flex max-w-full items-center gap-1.5 wrap-anywhere'
                         }
                     >
                         <span
                             aria-hidden="true"
-                            className="h-2 w-2 shrink-0 rounded-[2px]"
+                            className="size-2 shrink-0 rounded-xs"
                             style={{ backgroundColor: color(index) }}
                         />
                         {typeof value === 'number' ? (
                             <>
                                 <span className="min-w-0 flex-1">{String(label)}</span>
-                                <span className="font-medium tabular-nums">
+                                <span className="max-w-full font-medium tabular-nums">
                                     {formatValue ? formatValue(value) : value}
                                 </span>
                             </>

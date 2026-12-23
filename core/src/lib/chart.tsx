@@ -185,7 +185,7 @@ function ChartTooltipContent({
                                             !hideIndicator && (
                                                 <div
                                                     className={cn(
-                                                        'shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)',
+                                                        'shrink-0 rounded-xs border-(--color-border) bg-(--color-bg)',
                                                         {
                                                             'h-2.5 w-2.5': indicator === 'dot',
                                                             'w-1': indicator === 'line',
@@ -269,16 +269,13 @@ function ChartLegendContent({
                             // eslint-disable-next-line react/no-array-index-key -- Recharts entries can share names and data keys.
                             key={index}
                             className={cn(
-                                'flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground'
+                                'flex max-w-full items-center gap-1.5 wrap-anywhere [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground'
                             )}
                         >
                             {itemConfig?.icon && !hideIcon ? (
                                 <itemConfig.icon />
                             ) : (
-                                <div
-                                    className="h-2 w-2 shrink-0 rounded-[2px]"
-                                    style={{ backgroundColor: item.color }}
-                                />
+                                <div className="size-2 shrink-0 rounded-xs" style={{ backgroundColor: item.color }} />
                             )}
                             {itemConfig?.label}
                         </div>

@@ -1,5 +1,5 @@
 import { filterFn_includesString, type TableFeatures } from '@tanstack/react-table';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
 import { type ColumnDef, type RowSelectionState, useTable } from '../hooks/use-table.js';
 import * as gridHeader from '../lib/data-grid/data-grid-column-header.js';
@@ -88,7 +88,6 @@ function RowsGrid<Data extends object>({
     isLoading,
     emptyMessage
 }: RowsProps<Data>) {
-    const [initialPageSize] = useState(pageSize);
     const [selection, setSelection] = useState<RowSelectionState>({});
     const [search, setSearch] = useState('');
     const definitions = useMemo(() => {
@@ -164,6 +163,15 @@ function RowsGrid<Data extends object>({
         if (new Set(values).size !== values.length) throw new Error(`DataGrid requires unique ${key} values.`);
         return values;
     }, [data, rowKey, selectable]);
+    useEffect(() => {
+        const selectedCount = Object.keys(selection).length;
+        if (isLoading || !ids || !selectedCount) return;
+        const remaining = ids.filter((id) => selection[id]);
+        if (remaining.length === selectedCount) return;
+        setSelection(Object.fromEntries(remaining.map((id) => [id, true])));
+        onSelectionChange?.(data.filter((_, index) => selection[ids[index]]));
+    }, [data, ids, isLoading, onSelectionChange, selection]);
+
     const table = useTable({
         features: dataGrid.dataGridFeatures,
         data,
@@ -173,7 +181,7 @@ function RowsGrid<Data extends object>({
         getColumnCanGlobalFilter: () => true,
         enableRowSelection: Boolean(selectable),
         enableMultiRowSelection: selectable !== 'single',
-        initialState: { pagination: { pageIndex: 0, pageSize: initialPageSize } },
+        initialState: { pagination: { pageIndex: 0, pageSize } },
         state: { rowSelection: selection, globalFilter: searchable ? search.trim() : '' },
         onRowSelectionChange: (update) => {
             const next = typeof update === 'function' ? update(selection) : update;
@@ -181,6 +189,11 @@ function RowsGrid<Data extends object>({
             if (ids) onSelectionChange?.(data.filter((_, index) => next[ids[index]]));
         }
     });
+    const { setPageSize } = table;
+    useEffect(() => {
+        setPageSize(pageSize);
+    }, [pageSize, setPageSize]);
+
     return (
         <Stack>
             {searchable && (
@@ -202,7 +215,7 @@ function RowsGrid<Data extends object>({
                 emptyMessage={emptyMessage}
                 tableLayout={{ width: columns?.some((field) => field.width !== undefined) ? 'fixed' : 'auto' }}
             >
-                <GridBody pageSize={initialPageSize} />
+                <GridBody pageSize={pageSize} />
             </dataGrid.DataGrid>
         </Stack>
     );

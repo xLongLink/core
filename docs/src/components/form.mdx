@@ -16,15 +16,19 @@ export const Example = function OrderStatus({ onSave = () => {} } = {}) {
   const form = useForm({ defaultValues: { status: 'open' } });
   const { errors, isDirty, isSubmitting, isSubmitSuccessful } =
     form.formState;
+  const save = form.handleSubmit(async (values) => {
+    await onSave(values);
+    form.resetField('status', { defaultValue: values.status });
+  });
 
   return (
     <Box width={320} maxWidth="100%">
-      <Form form={form} onSubmit={form.handleSubmit(onSave)}>
+      <Form form={form} onSubmit={save}>
         <Stack gap={3}>
           <Field name="status" label="Status">
-            <Select options={statusOptions} />
+            <Select options={statusOptions} readOnly={isSubmitting} />
           </Field>
-          <Stack direction="horizontal" gap={2}>
+          <Stack direction="horizontal" wrap="wrap" gap={2}>
             <Button type="submit">Save</Button>
             <Button
               type="reset"
@@ -37,7 +41,7 @@ export const Example = function OrderStatus({ onSave = () => {} } = {}) {
           {errors.root?.message && (
             <Text role="alert">{errors.root.message}</Text>
           )}
-          {isSubmitSuccessful && (
+          {isSubmitSuccessful && !isDirty && (
             <Text role="status">Status saved.</Text>
           )}
         </Stack>
@@ -65,15 +69,19 @@ export const Example = function OrderStatus({ onSave = () => {} } = {}) {
   const form = useForm({ defaultValues: { status: 'open' } });
   const { errors, isDirty, isSubmitting, isSubmitSuccessful } =
     form.formState;
+  const save = form.handleSubmit(async (values) => {
+    await onSave(values);
+    form.resetField('status', { defaultValue: values.status });
+  });
 
   return (
     <Box width={320} maxWidth="100%">
-      <Form form={form} onSubmit={form.handleSubmit(onSave)}>
+      <Form form={form} onSubmit={save}>
         <Stack gap={3}>
           <Field name="status" label="Status">
-            <Select options={statusOptions} />
+            <Select options={statusOptions} readOnly={isSubmitting} />
           </Field>
-          <Stack direction="horizontal" gap={2}>
+          <Stack direction="horizontal" wrap="wrap" gap={2}>
             <Button type="submit">Save</Button>
             <Button
               type="reset"
@@ -86,7 +94,7 @@ export const Example = function OrderStatus({ onSave = () => {} } = {}) {
           {errors.root?.message && (
             <Text role="alert">{errors.root.message}</Text>
           )}
-          {isSubmitSuccessful && (
+          {isSubmitSuccessful && !isDirty && (
             <Text role="status">Status saved.</Text>
           )}
         </Stack>

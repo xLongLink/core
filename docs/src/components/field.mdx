@@ -9,15 +9,21 @@ import { useForm } from 'react-hook-form';
 
 export const Example = function Quantity({ onSave = () => {} } = {}) {
   const form = useForm({ defaultValues: { quantity: 1 } });
+  const { isDirty, isSubmitting, isSubmitSuccessful } = form.formState;
+  const save = form.handleSubmit(async (values) => {
+    await onSave(values);
+    form.resetField('quantity', { defaultValue: values.quantity });
+  });
 
   return (
-    <Form form={form} onSubmit={form.handleSubmit(onSave)}>
+    <Form form={form} onSubmit={save}>
       <Stack gap={3}>
         <Field name="quantity" label="Quantity">
           {({ value, onChange, ...control }) => (
             <Button
               {...control}
               type="button"
+              disabled={isSubmitting}
               onClick={() => onChange(value + 1)}
             >
               Add one ({value})
@@ -25,7 +31,7 @@ export const Example = function Quantity({ onSave = () => {} } = {}) {
           )}
         </Field>
         <Button type="submit">Save</Button>
-        {form.formState.isSubmitSuccessful && (
+        {isSubmitSuccessful && !isDirty && (
           <Text role="status">Quantity saved.</Text>
         )}
       </Stack>
@@ -33,7 +39,7 @@ export const Example = function Quantity({ onSave = () => {} } = {}) {
   );
 }
 
-<Box role="region" aria-label="Field preview" background="outline" padding={6} overflow="auto" align="center" justify="center">
+<Box role="region" aria-label="Field preview" background="outline" padding={4} overflow="auto" align="center" justify="center">
   <Example />
 </Box>
 
@@ -45,15 +51,21 @@ import { useForm } from 'react-hook-form';
 
 export const Example = function Quantity({ onSave = () => {} } = {}) {
   const form = useForm({ defaultValues: { quantity: 1 } });
+  const { isDirty, isSubmitting, isSubmitSuccessful } = form.formState;
+  const save = form.handleSubmit(async (values) => {
+    await onSave(values);
+    form.resetField('quantity', { defaultValue: values.quantity });
+  });
 
   return (
-    <Form form={form} onSubmit={form.handleSubmit(onSave)}>
+    <Form form={form} onSubmit={save}>
       <Stack gap={3}>
         <Field name="quantity" label="Quantity">
           {({ value, onChange, ...control }) => (
             <Button
               {...control}
               type="button"
+              disabled={isSubmitting}
               onClick={() => onChange(value + 1)}
             >
               Add one ({value})
@@ -61,7 +73,7 @@ export const Example = function Quantity({ onSave = () => {} } = {}) {
           )}
         </Field>
         <Button type="submit">Save</Button>
-        {form.formState.isSubmitSuccessful && (
+        {isSubmitSuccessful && !isDirty && (
           <Text role="status">Quantity saved.</Text>
         )}
       </Stack>
