@@ -1,0 +1,124 @@
+---
+title: Erste Schritte
+---
+
+import { Sketch, Stroke, Hatch } from '@xlonglink/core/brand/drawing';
+
+## Core installieren
+
+Core setzt React 19 und React DOM 19 voraus.
+
+```sh
+bun add @xlonglink/core
+```
+
+## Styles importieren
+
+Importiere das Stylesheet einmal in der Einstiegsdatei deiner React-App.
+
+```js
+import '@xlonglink/core/styles.css';
+```
+
+## Die erste Oberfläche zusammensetzen
+
+Platziere ein [Select](/components/select) und einen [Button](/components/button) in einem horizontalen [Stack](/components/stack).
+
+<Sketch
+    viewBox="0 0 560 198"
+    width="100%"
+    role="img"
+    aria-label="Eine Statusauswahl und ein Button zum Zurücksetzen bilden in einem horizontalen Stack zusammen einen Bestellfilter."
+    overlay={
+        <g fill="currentColor" textAnchor="middle" fontFamily="var(--longlink-handwriting)" fontSize="26" fontWeight="600">
+            <text x="84" y="30">Select</text>
+            <text x="84" y="189">Button</text>
+            <text x="401" y="48">Stack</text>
+            <text x="68" y="69">Status</text>
+            <text x="84" y="148">Reset</text>
+            <text x="332" y="110">Status</text>
+            <text x="479" y="110">Reset</text>
+        </g>
+    }>
+    <Stroke d="M20 39H148Q154 39 154 45V71Q154 79 148 79H20Q14 79 14 72V45Q14 39 20 39ZM121 56l8 8 8-8" />
+    <Stroke color="amber" d="M76 99h16M84 91v16" />
+    <Hatch d="M39 119H129V159H39Z" />
+    <Stroke color="amber" d="M174 99Q206 90 237 100M222 87L237 100 219 107" />
+    <Stroke d="M284 80H412Q418 80 418 86V112Q418 120 412 120H284Q278 120 278 113V86Q278 80 284 80ZM385 97l8 8 8-8" />
+    <Hatch d="M434 80H524V120H434Z" />
+    <Stroke color="amber" d="M261 78V62H541V78M261 122V138H541V122" />
+</Sketch>
+
+```jsx
+import { useState } from 'react';
+import { Button, Select, Stack } from '@xlonglink/core/ui';
+
+export function OrderFilter() {
+  const [status, setStatus] = useState(null);
+
+  return (
+    <Stack direction="horizontal" gap={2}>
+      <Select
+        aria-label="Status"
+        placeholder="Status"
+        value={status}
+        onChange={setStatus}
+        options={[
+          { value: 'open', label: 'Open' },
+          { value: 'closed', label: 'Closed' }
+        ]}
+      />
+      <Button onClick={() => setStatus(null)}>Reset</Button>
+    </Stack>
+  );
+}
+```
+
+## Das Theme anpassen
+
+Binde deine App in `ThemeProvider` ein und platziere `ThemeToggle` im Header.
+Core folgt dem Theme des Systems, bis im Umschalter Hell oder Dunkel gewählt wird.
+Die Wahl bleibt über Besuche hinweg erhalten und wird zwischen Tabs synchronisiert.
+
+```jsx
+import { ThemeProvider, ThemeToggle } from '@xlonglink/core/ui';
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <header>
+        <ThemeToggle />
+      </header>
+    </ThemeProvider>
+  );
+}
+```
+
+Innerhalb des Providers liefert `useTheme` aus `@xlonglink/core/hooks` die Werte `theme`, `resolvedTheme` und `setTheme`.
+`resolvedTheme` ist `undefined`, bis die Komponente gemountet ist, danach `light` oder `dark`.
+Mit `setTheme('system')` folgt Core wieder dem System.
+
+Überschreibe [Theme-Tokens von shadcn/ui](https://ui.shadcn.com/docs/theming) in deinem CSS nach dem Stylesheet von Core.
+
+```css
+:root {
+  --primary: oklch(0.42 0.12 160);
+  --primary-foreground: white;
+  --ring: var(--primary);
+  --radius: 0.375rem;
+}
+
+.dark {
+  --primary: oklch(0.83 0.14 160);
+  --primary-foreground: oklch(0.2 0.03 160);
+}
+```
+
+| Bereich | Tokens oder Einstellungen |
+| --- | --- |
+| Button, Badge | `--primary`, `--primary-foreground` |
+| Card | `--card`, `--card-foreground` |
+| Schriften | `--font-sans`, `--font-mono` |
+| `<html>` | `.light`, `.dark`; ohne Angabe gilt die Einstellung des Systems |
+| LongLink `data-theme` | `light`, `dark`, `system` |
+| Solution Views | Stylesheet des Hosts |
