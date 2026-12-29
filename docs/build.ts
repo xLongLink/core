@@ -7,7 +7,8 @@ import type { BunPlugin } from 'bun';
 import { VFile } from 'vfile';
 import { matter } from 'vfile-matter';
 
-import { pagePath } from './page-path';
+import { fallbackLanguage, fileLanguage, languages, localizedPath } from './languages';
+import { orphanTranslations, pagePath } from './page-path';
 
 async function loadGuide({ path: source, namespace }: Bun.OnLoadArgs): Promise<Bun.OnLoadResult> {
     const file = new VFile({ path: source, value: await Bun.file(source).text() });
@@ -36,6 +37,9 @@ const mdx: BunPlugin = {
 };
 
 if (import.meta.main) {
+    const files = Object.keys(import.meta.glob('./src/**/*.{md,mdx,jsx}'));
+    const orphans = orphanTranslations(files);
+    if (orphans.length > 0) throw new Error(`Translations without a source page: ${orphans.join(', ')}`);
     const base = '/core/';
     const dir = Bun.fileURLToPath(new URL('dist', import.meta.url));
     await rm(dir, { force: true, recursive: true });
@@ -49,8 +53,22 @@ if (import.meta.main) {
     });
     const template = await Bun.file(`${dir}/index.html`).text();
     const html = template.replace('<base href="/"', `<base href="${base}"`);
-    const pages = Object.keys(import.meta.glob('./src/**/*.{md,mdx,jsx}'));
-    await Promise.all(pages.map((file) => Bun.write(`${dir}${pagePath(file)}/index.html`, html)));
+    // Every page gets a static entry per language, so a direct link also opens a page that is not
+    // translated yet. Its `lang` names the language the reader will see.
+    const translated = new Set(files.map((file) => `${fileLanguage(file)}:${pagePath(file)}`));
+    const sources = files.filter((file) => fileLanguage(file) === fallbackLanguage);
+    await Promise.all(
+        languages.flatMap(({ code }) =>
+            sources.map((file) => {
+                const url = pagePath(file);
+                const lang = translated.has(`${code}:${url}`) ? code : fallbackLanguage;
+                return Bun.write(
+                    `${dir}${localizedPath(url, code)}/index.html`,
+                    html.replace(/<html lang="[^"]*"/u, `<html lang="${lang}"`)
+                );
+            })
+        )
+    );
 }
 
 export default mdx;
